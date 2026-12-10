@@ -279,7 +279,7 @@ public final class VoidSettings extends SettingHolder {
 	// The world around you (first person too).
 	public final BooleanSetting worldRibbons = add(new BooleanSetting("world_ribbons", "Light ribbons", false)
 		.description("Long ribbons of light drifting through the air around you, like an aurora you can walk through"));
-	public final EnumSetting<AuroraColor> ribbonColor = add(new EnumSetting<>("world_ribbon_color", "Ribbon colour", AuroraColor.CLASSIC));
+	public final EnumSetting<AuroraColor> ribbonColor = add(new EnumSetting<>("world_ribbon_color", "Colour", AuroraColor.CLASSIC));
 	public final SliderSetting ribbonAmount = add(new SliderSetting("world_ribbon_amount", "How many ribbons", 0.6, 0.2, 1.0, 0.05).percent());
 	public final BooleanSetting ribbonsByDay = add(new BooleanSetting("world_ribbons_day", "Also by day", true)
 		.description("Fainter in daylight, brightest at night"));

@@ -67,7 +67,7 @@ public final class Saturation extends Module {
 
 	public final EnumSetting<Style> style = add(new EnumSetting<>("style", "Style", Style.OUTLINE)
 		.description("Outline: a gold rim around the hunger icons covered by saturation"));
-	public final ColorSetting color = add(new ColorSetting("color", "Color", 0xFFFFD34D, false).accentable());
+	public final ColorSetting color = add(new ColorSetting("color", "Colour", 0xFFFFD34D, false).accentable());
 	public final BooleanSetting foodPreview = add(new BooleanSetting("food_preview", "Preview food you hold", true)
 		.description("The hunger and saturation it would give flash on the bar"));
 	public final BooleanSetting healthPreview = add(new BooleanSetting("health_preview", "Preview health", true)

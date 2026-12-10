@@ -17,10 +17,17 @@ A second jar built from the same code: **Kairo Void**, the dark, PvP-focused edi
 with one accent colour you pick (violet by default) and no glass; it has the same cosmetics and emotes as Kairo.
 What it adds is in the game itself, every part of it switchable in Visuals:
 
-- **Visuals panel:** every visual is a same-size tile with a picture, four to a row, in Presets, Combat, Crystals, Hand,
-  Screen, World & sky, Atmospheres and Interface (All shows them under headings), with a search, an on/off switch for
-  everything and Low / Medium / High / Insane quality presets at the top. Click a tile to switch it; the gear opens
-  its options.
+- **Visuals panel (since 0.5.0):** a list of compact rows (icon, name, switch, heart) beside the detail of the one you
+  pick: its picture, what it does in full, and its options. Groups: Favourites, Presets (a gallery of pictures, with
+  Copy my look and Paste a look), Combat, Hand, World, Sky, You and Screen, then Client → Interface as one page with
+  sections (Colours or Theme, Ring, HUD, Menus, Size, Motion, and a section for each addon tab). Related visuals share
+  one row (31 rows): Hit effects, Hit feel, Kills, Crystals, Weapon light, Held item, Ambient lights, Block effects,
+  Sky, Sky wonders, Aura, Movement effects, Lens and Motion each have one switch for the whole row (on while any part
+  is on; off and on again brings back the same parts) and a switch or style picker per part in the detail. Atmosphere
+  and Crystal style are picked from pictures. At the top: the switch for every visual (J), the "N on" pill (click it
+  to see only what's on), Low / Medium / High / Insane and a search that looks through every row, part and option
+  ("rift" opens Sky wonders with Rift lit). Every setting id is the same as before, so configs, share codes, presets
+  and favourites carry over; a star on an old row moves to its new row.
 - **Combat:** your weapon glows with energy when you swing and leaves a short streak of light (brighter on critical
   hits); a ripple bends the picture where your hit lands; what you hit flashes white; the picture holds for a split
   second on strong hits (only the picture, the game keeps running); hit colour, extra crit sparks; golden rays and a
@@ -114,7 +121,7 @@ New in 0.3.0, all drawn with Kairo's own geometry and shaders (no vanilla partic
   light scanning up it, a hologram grid, or frames pulsing outwards. It takes the outline's place, glides and reshapes
   smoothly from one block to the next and fades in and out (Glide between blocks; with Reduce motion it settles faster).
   High contrast outlines stay vanilla.
-- **Nametags** (Interface): Glass (a line of your colour under the name), Neon (a flowing colour and glowing bars),
+- **Nametags** (World): Glass (a line of your colour under the name), Neon (a flowing colour and glowing bars),
   Hologram (brackets and a scan line) or Shimmer (a light sweeping across). Minecraft still decides when a name shows
   and whether it shows through walls; the light around it never shows through blocks. Optionally your own name in F5.
 
@@ -134,7 +141,7 @@ confusion.
 
 The first-run setup shows this warning and lets you pick **Fewer flashes**, which tones down every flash: explosion
 and hit flashes, lightning (storms and the lightning kill effect), the totem blast, the hologram crystal's flicker and
-the low-health beat. You can change it any time (Visuals → Motion, or Visuals → Screen in Kairo Void), together
+the low-health beat. You can change it any time (Visuals → Motion, or Visuals → Interface → Motion in Kairo Void), together
 with **Reduce motion**.
 
 ## First-run setup
@@ -250,7 +257,7 @@ Like Material You on Android, the client can take its colours from your main men
 - **Swatches:** with a custom image, GIF (its first frame) or panorama as the background, Kairo reads 4 to 6 colours
   from it (the picture is shrunk, its colours grouped, and each group scored by how much of the picture it covers and
   how colourful it is; near-greys only count when the whole picture is grey). Minecraft's panorama and Kairo Void's
-  space scene have built-in palettes. They show in Visuals → Theme (Kairo Void: Interface → Wallpaper colours), in
+  space scene have built-in palettes. They show in Visuals → Theme (Kairo Void: Interface → Colours, or Theme with a theme addon), in
   the background picker of the main menu settings, and in the first-run colour step. Click one to make it your theme
   colour. Colours are read once per picture in the background, never every frame.
 - **Use wallpaper colours:** the theme colour follows your background: change the wallpaper and the client changes
@@ -382,13 +389,13 @@ The official ones live in [Mordsome/KairoAddons](https://github.com/Mordsome/Kai
 [Kairo Launcher](https://github.com/Mordsome/KairoLauncher) (choose for each whether it is for Kairo, Kairo Void or
 both), or by hand: put the addon's jar in `mods` next to Kairo.
 
-- **Themes** (Visuals → Theme; Kairo Void: Visuals → Interface → Themes): with an addon that adds themes, every theme
+- **Themes** (Visuals → Theme; Kairo Void: Visuals → Interface → Theme): with an addon that adds themes, every theme
   is shown as a picture drawn by the theme itself (a menu panel with a button, part of the ring, a HUD box); click one
   and the main menu, the pause menu, the ring, every Kairo menu and control, and the HUD all take it on. Kairo's own
   (glass, or Kairo Void's flat grey) is always the first picture. A theme you have just installed is switched on once;
   after that the choice is yours. The theme's own options follow the pictures. The official **Themes** addon has
   Glass, Minimal, Retro and Neon; Plastic Menus is a theme for the menus only.
-- **Right Shift opens** (Visuals → Ring; Kairo Void: Visuals → Interface → Menu style; since 0.4.0): with an addon
+- **Right Shift opens** (Visuals → Ring; Kairo Void: Visuals → Interface → Ring; since 0.4.0): with an addon
   that adds a home menu, Right Shift opens it instead of the ring, and Back in every page leads there. The official
   **Command Bar** is a search bar: your ring sections sit under it as big numbered tiles (1-8 open them), and typing
   finds pages, mods and their settings as you type. Arrows and Enter open a result, Tab (or a right-click) switches a

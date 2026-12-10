@@ -64,6 +64,11 @@ public interface EditionStyle {
 		return null;
 	}
 
+	/** Things a home menu's search finds besides pages and mods (Void: every visual and its parts). */
+	default List<dev.mordo.kairo.api.HomeMenu.Item> searchItems(MenuScreen menu) {
+		return List.of();
+	}
+
 	/** Extra settings a share code ("look code") carries. */
 	default List<SettingHolder> shareHolders() {
 		return List.of();

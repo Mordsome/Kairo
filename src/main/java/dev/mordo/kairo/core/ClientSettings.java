@@ -9,8 +9,8 @@ import dev.mordo.kairo.core.settings.SliderSetting;
 public final class ClientSettings extends SettingHolder {
 	public static final ClientSettings INSTANCE = new ClientSettings();
 
-	public final ColorSetting accent = add(new ColorSetting("accent", "Accent color", Edition.isVoid() ? 0xFF8B5CF6 : 0xFF7FD8FF, false));
-	public final ColorSetting pvpAccent = add(new ColorSetting("pvp_accent", "PvP accent color", 0xFFFF9A52, false));
+	public final ColorSetting accent = add(new ColorSetting("accent", "Accent colour", Edition.isVoid() ? 0xFF8B5CF6 : 0xFF7FD8FF, false));
+	public final ColorSetting pvpAccent = add(new ColorSetting("pvp_accent", "PvP accent colour", 0xFFFF9A52, false));
 	public final BooleanSetting accentEverywhere = add(new BooleanSetting("accent_everywhere", "Accent on every mod", false)
 		.description("Every mod colour (crosshair, outlines, keystrokes...) uses your accent, even ones you picked yourself"));
 
@@ -142,7 +142,7 @@ public final class ClientSettings extends SettingHolder {
 	public final BooleanSetting buttonGlow = add(new BooleanSetting("button_glow", "Hover glow", true)
 		.description("A soft accent glow under the button you point at"));
 	public final BooleanSetting buttonOutline = add(new BooleanSetting("button_outline", "Outline", true));
-	public final ColorSetting buttonColor = add(new ColorSetting("button_color", "Button color", 0x9E0E131B).themeBackground());
+	public final ColorSetting buttonColor = add(new ColorSetting("button_color", "Button colour", 0x9E0E131B).themeBackground());
 	public final EnumSetting<ClickEffect> buttonClick = add(new EnumSetting<>("button_click", "Click effect", ClickEffect.RIPPLE)
 		.description("What happens when you click a button"));
 

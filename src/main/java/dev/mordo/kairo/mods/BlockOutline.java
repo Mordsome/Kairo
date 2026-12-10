@@ -18,9 +18,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The outline around the block you're looking at: colour, thickness, rainbow, and an optional see-through fill. */
 public final class BlockOutline extends Module {
-	public final BooleanSetting accentColor = add(new BooleanSetting("accent_color", "Use accent color", true)
+	public final BooleanSetting accentColor = add(new BooleanSetting("accent_color", "Use accent colour", true)
 		.description("Follows the client accent (orange in PvP mode)"));
-	public final ColorSetting color = add(new ColorSetting("color", "Outline color", 0xE6FFFFFF).accentable()
+	public final ColorSetting color = add(new ColorSetting("color", "Outline colour", 0xE6FFFFFF).accentable()
 		.visibleWhen(() -> !accentColor.isOn()));
 	public final SliderSetting width = add(new SliderSetting("width", "Thickness", 1.5, 0.5, 4, 0.25).multiplier());
 	public final BooleanSetting rainbow = add(new BooleanSetting("rainbow", "Rainbow", false)

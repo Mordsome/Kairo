@@ -78,16 +78,16 @@ public final class Crosshair extends Module implements Previewable {
 	public final SliderSetting gap = add(new SliderSetting("gap", "Gap", 2, 0, 10, 0.5).unit("px")
 		.visibleWhen(() -> preset.get() != Preset.CUSTOM && preset.get() != Preset.DOT));
 	public final SliderSetting thickness = add(new SliderSetting("thickness", "Thickness", 1, 0.5, 5, 0.5).unit("px"));
-	public final ColorSetting color = add(new ColorSetting("color", "Color", 0xFFFFFFFF).accentable());
+	public final ColorSetting color = add(new ColorSetting("color", "Colour", 0xFFFFFFFF).accentable());
 	public final BooleanSetting outline = add(new BooleanSetting("outline", "Outline", true));
-	public final ColorSetting outlineColor = add(new ColorSetting("outline_color", "Outline color", 0xB3000000).visibleWhen(outline::isOn));
+	public final ColorSetting outlineColor = add(new ColorSetting("outline_color", "Outline colour", 0xB3000000).visibleWhen(outline::isOn));
 	public final BooleanSetting centerDot = add(new BooleanSetting("center_dot", "Center dot", false)
 		.visibleWhen(() -> preset.get() != Preset.CUSTOM && preset.get() != Preset.DOT));
 	public final EnumSetting<CooldownStyle> cooldown = add(new EnumSetting<>("cooldown", "Attack cooldown", CooldownStyle.VANILLA)
 		.description("Vanilla follows the game's Attack Indicator option"));
 
 	public Crosshair() {
-		super("crosshair", "Crosshair", "Custom shape, color and gap", Category.VISUAL, Icon.CROSSHAIR, true);
+		super("crosshair", "Crosshair", "Custom shape, colour and gap", Category.VISUAL, Icon.CROSSHAIR, true);
 		CustomWidgets.register(customPixels, host -> new PixelGrid(customPixels, GRID));
 	}
 

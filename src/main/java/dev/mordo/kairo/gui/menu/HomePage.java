@@ -147,6 +147,12 @@ final class HomePage extends Page implements HomeMenu.Context {
 				}
 			}
 		}
+		for (HomeMenu.Item visual : dev.mordo.kairo.part.PartHooks.style.searchItems(menu)) {
+			int score = score(q, visual.title(), visual.detail());
+			if (score > 0) {
+				found.add(new Scored(visual, score + 15));
+			}
+		}
 		found.sort(Comparator.comparingInt(Scored::score).reversed());
 		List<HomeMenu.Item> items = new ArrayList<>();
 		for (int i = 0; i < Math.min(limit, found.size()); i++) {

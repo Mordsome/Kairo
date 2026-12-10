@@ -51,6 +51,46 @@ public final class SettingsList {
 	private @Nullable Section header;
 	private java.util.function.@Nullable Function<Setting<?>, Widget> widgetFactory;
 
+	/**
+	 * A further block under the rows. A plain block (Void's Interface sections) has a small title; a part (one piece of
+	 * a merged visual) has its name, an optional switch and a line saying what it does. {@code visible} can hide it.
+	 */
+	private record Block(String title, @Nullable String description, @Nullable ToggleSwitch toggle, @Nullable Section header, List<Entry> entries,
+						 java.util.function.BooleanSupplier visible) {
+		boolean isPart() {
+			return description != null || toggle != null;
+		}
+	}
+
+	private final List<Block> blocks = new ArrayList<>();
+	private @Nullable String focus;
+	private boolean focusPending;
+
+	/** Adds a titled block under the rows, with its own section on top. */
+	public SettingsList then(String title, @Nullable Section header, List<Setting<?>> settings) {
+		List<Entry> list = new ArrayList<>();
+		for (Setting<?> setting : settings) {
+			if (!setting.isHidden() && !setting.id().equals("enabled")) {
+				list.add(Entry.of(setting));
+			}
+		}
+		blocks.add(new Block(title, null, null, header, list, () -> true));
+		return this;
+	}
+
+	/** Adds a part: its name and switch ({@code on} null for none), what it does, a picker and its own rows. */
+	public SettingsList part(String name, @Nullable String description, @Nullable Binding<Boolean> on, @Nullable Section header, List<Entry> entries,
+							 java.util.function.BooleanSupplier visible) {
+		blocks.add(new Block(name, description, on == null ? null : new ToggleSwitch(on), header, entries, visible));
+		return this;
+	}
+
+	/** Scrolls to the block with this title and lights its name up (null: none). */
+	public void focus(@Nullable String title) {
+		focus = title;
+		focusPending = title != null;
+	}
+
 	public SettingsList header(@Nullable Section header) {
 		this.header = header;
 		return this;
@@ -177,12 +217,83 @@ public final class SettingsList {
 					cy += row(g, entry, widget, override, x, cy, listW, mx, my, fade);
 				}
 			}
+			float focusAt = -1;
+			boolean first = header == null && title == null && entries.isEmpty();
+			for (Block block : blocks) {
+				if (!block.visible().getAsBoolean()) {
+					continue;
+				}
+				if (!first) {
+					cy += block.isPart() ? 22 : SECTION_GAP;
+				}
+				first = false;
+				boolean focused = block.title().equals(focus);
+				if (focused) {
+					focusAt = cy + scroll.value() - y;
+				}
+				if (block.isPart()) {
+					cy += partHeader(g, block, focused, x, cy, listW, mx, my, fade);
+				} else if (!block.title().isEmpty()) {
+					sectionLabel(g, block.title(), x, cy + 8, Theme.text(0.45f, fade));
+					cy += 26;
+				}
+				if (block.header() != null) {
+					float rowFade = fade;
+					cy += block.header().render(g, x, cy, listW, mx, my, fade, widget -> {
+						if (widget.y + widget.h > viewY && widget.y < viewY + viewH) {
+							put(widget, g, mx, my, rowFade);
+						}
+					}) + 8;
+				}
+				for (Entry entry : block.entries()) {
+					if (entry.setting().isVisible()) {
+						cy += row(g, entry, widget(entry.setting(), false), null, x, cy, listW, mx, my, fade);
+					}
+				}
+			}
+			if (focusPending && focusAt >= 0) {
+				focusTo = focusAt;
+			}
 		} finally {
 			g.disableScissor();
 		}
 		float contentHeight = cy + scroll.value() - y + 16;
 		scroll.setSizes(contentHeight, h);
+		if (focusPending && focusTo >= 0 && contentHeight > 0) {
+			scroll.jumpTo(focusTo - 8);
+			focusPending = false;
+			focusTo = -1;
+		}
 		scroll.drawBar(g, x + w, y, fade);
+	}
+
+	private float focusTo = -1;
+
+	/** A part's name (lit when focused), its switch and its line; returns the height used. */
+	private float partHeader(GuiGraphicsExtractor g, Block block, boolean focused, float x, float y, float w, float mx, float my, float fade) {
+		Shapes.rect(g, x, y - 10, w, 1, 0, Colors.argb(0.07f * fade, 0xFFFFFF));
+		if (focused) {
+			Shapes.rect(g, x - 10, y + 2, 3, 18, 1.5f, Colors.multiplyAlpha(Theme.accent(), fade));
+		}
+		float right = x + w;
+		if (block.toggle() != null) {
+			block.toggle().bounds(right - ToggleSwitch.WIDTH, y + 1, ToggleSwitch.WIDTH, ToggleSwitch.HEIGHT);
+			if (block.toggle().y + block.toggle().h > viewY && block.toggle().y < viewY + viewH) {
+				put(block.toggle(), g, mx, my, fade);
+			}
+			right -= ToggleSwitch.WIDTH + 16;
+		}
+		int nameColor = focused ? Colors.multiplyAlpha(Colors.lerp(Theme.accent(), 0xFFFFFFFF, 0.25f), fade) : Theme.text(1, fade);
+		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, Fonts.ellipsize(Typeface.OUTFIT_SEMIBOLD, block.title(), 14, right - x), x, y + 11, 14, nameColor);
+		float h = 26;
+		if (block.description() != null && !block.description().isEmpty()) {
+			for (String line : Fonts.wrap(Typeface.OUTFIT_REGULAR, block.description(), 10.5f, right - x)) {
+				Fonts.draw(g, Typeface.OUTFIT_REGULAR, line, x, y + h + 2, 10.5f, Theme.text(0.5f, fade));
+				h += 15;
+			}
+			h += 6;
+		}
+		return h;
 	}
 
 	private static void sectionLabel(GuiGraphicsExtractor g, String text, float x, float cy, int color) {

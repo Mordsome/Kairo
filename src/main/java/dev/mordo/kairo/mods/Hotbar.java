@@ -73,9 +73,9 @@ public final class Hotbar extends Module {
 	public final EnumSetting<HotbarStyle> style = add(new EnumSetting<>("style", "Hotbar style", HotbarStyle.PANEL));
 	public final ColorSetting background = add(new ColorSetting("background", "Background", 0xA00C1018).themeBackground()
 		.description("Behind the slots and the bars"));
-	public final BooleanSetting accentSelection = add(new BooleanSetting("accent_selection", "Selection in accent color", true)
+	public final BooleanSetting accentSelection = add(new BooleanSetting("accent_selection", "Selection in accent colour", true)
 		.description("Follows the client accent (orange in PvP mode)"));
-	public final ColorSetting selectionColor = add(new ColorSetting("selection_color", "Selection color", 0xFF7FD8FF, false).followsAccent()
+	public final ColorSetting selectionColor = add(new ColorSetting("selection_color", "Selection colour", 0xFF7FD8FF, false).followsAccent()
 		.visibleWhen(() -> !accentSelection.isOn()));
 	public final SliderSetting corner = add(new SliderSetting("corner", "Corner radius", 4, 0, 8, 0.5).unit("px"));
 	public final BooleanSetting slotNumbers = add(new BooleanSetting("slot_numbers", "Slot numbers", false));
@@ -87,15 +87,15 @@ public final class Hotbar extends Module {
 		.description("Same style for the other status icons"));
 	public final BooleanSetting numbers = add(new BooleanSetting("numbers", "Numbers on bars", true)
 		.visibleWhen(() -> healthStyle.get() == HealthStyle.BARS));
-	public final ColorSetting healthColor = add(new ColorSetting("health_color", "Health color", 0xFFFF4D5E, false));
-	public final ColorSetting absorptionColor = add(new ColorSetting("absorption_color", "Absorption color", 0xFFFFC94D, false));
-	public final ColorSetting armorColor = add(new ColorSetting("armor_color", "Armor color", 0xFFC9D4E0, false));
-	public final ColorSetting hungerColor = add(new ColorSetting("hunger_color", "Hunger color", 0xFFE8A04A, false));
-	public final ColorSetting airColor = add(new ColorSetting("air_color", "Air color", 0xFF7FD8FF, false));
+	public final ColorSetting healthColor = add(new ColorSetting("health_color", "Health colour", 0xFFFF4D5E, false));
+	public final ColorSetting absorptionColor = add(new ColorSetting("absorption_color", "Absorption colour", 0xFFFFC94D, false));
+	public final ColorSetting armorColor = add(new ColorSetting("armor_color", "Armor colour", 0xFFC9D4E0, false));
+	public final ColorSetting hungerColor = add(new ColorSetting("hunger_color", "Hunger colour", 0xFFE8A04A, false));
+	public final ColorSetting airColor = add(new ColorSetting("air_color", "Air colour", 0xFF7FD8FF, false));
 
 	// ---- XP ----
 	public final EnumSetting<XpStyle> xpStyle = add(new EnumSetting<>("xp_style", "XP bar", XpStyle.SLIM));
-	public final ColorSetting xpColor = add(new ColorSetting("xp_color", "XP color", 0xFF8CE05A, false)
+	public final ColorSetting xpColor = add(new ColorSetting("xp_color", "XP colour", 0xFF8CE05A, false)
 		.visibleWhen(() -> xpStyle.get() == XpStyle.SLIM));
 
 	// ---- animations ----

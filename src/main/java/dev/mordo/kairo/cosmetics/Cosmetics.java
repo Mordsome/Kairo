@@ -162,13 +162,13 @@ public final class Cosmetics extends Module {
 		.<ChoiceSetting>description("A built-in design, or any image")
 		.browseWith("Add image…", done -> FilePicker.importInto(capeFolder(), "Images", "png;jpg;jpeg;bmp",
 			file -> done.accept("file:" + file.getFileName()))));
-	public final ColorSetting capeColor = add(new ColorSetting("cape_color", "Cape color", 0xFF7FD8FF, false).followsAccent()
+	public final ColorSetting capeColor = add(new ColorSetting("cape_color", "Cape colour", 0xFF7FD8FF, false).followsAccent()
 		.description("Used by the Gradient, Stripes, Checker and Neon designs"));
-	public final ColorSetting capeColor2 = add(new ColorSetting("cape_color_2", "Cape second color", 0xFF0B1019, false));
+	public final ColorSetting capeColor2 = add(new ColorSetting("cape_color_2", "Cape second colour", 0xFF0B1019, false));
 
 	public final EnumSetting<WingStyle> wings = add(new EnumSetting<>("wings", "Wings", WingStyle.NONE));
-	public final ColorSetting wingColor = add(new ColorSetting("wing_color", "Wing color", 0xFFF4F8FB, false));
-	public final ColorSetting wingColor2 = add(new ColorSetting("wing_color_2", "Wing tip color", 0xFF7FD8FF, false).followsAccent());
+	public final ColorSetting wingColor = add(new ColorSetting("wing_color", "Wing colour", 0xFFF4F8FB, false));
+	public final ColorSetting wingColor2 = add(new ColorSetting("wing_color_2", "Wing tip colour", 0xFF7FD8FF, false).followsAccent());
 	public final SliderSetting wingSize = add(new SliderSetting("wing_size", "Wing size", 1.0, 0.5, 1.6, 0.05).multiplier());
 	public final SliderSetting wingFlap = add(new SliderSetting("wing_flap", "Flap speed", 1.0, 0, 3, 0.1).multiplier()
 		.description("0 = still"));
@@ -177,8 +177,8 @@ public final class Cosmetics extends Module {
 		.description("Always lit, even in the dark"));
 
 	public final EnumSetting<HatStyle> hat = add(new EnumSetting<>("hat", "Hat", HatStyle.NONE));
-	public final ColorSetting hatColor = add(new ColorSetting("hat_color", "Hat color", 0xFF1A1D24, false));
-	public final ColorSetting hatColor2 = add(new ColorSetting("hat_color_2", "Hat detail color", 0xFFFFC94D, false));
+	public final ColorSetting hatColor = add(new ColorSetting("hat_color", "Hat colour", 0xFF1A1D24, false));
+	public final ColorSetting hatColor2 = add(new ColorSetting("hat_color_2", "Hat detail colour", 0xFFFFC94D, false));
 	// Fit: every skin's head is different.
 	public final SliderSetting hatHeight = add(new SliderSetting("hat_height", "Hat height", 0, -4, 4, 0.25).unit("px")
 		.description("Move the hat up (+) or down (-)"));
@@ -197,8 +197,8 @@ public final class Cosmetics extends Module {
 		.<BooleanSetting>description("Ears flick now and then, sway a little and lie back when you run").visibleWhen(this::catEars));
 
 	public final EnumSetting<BandanaStyle> bandana = add(new EnumSetting<>("bandana", "Bandana", BandanaStyle.NONE));
-	public final ColorSetting bandanaColor = add(new ColorSetting("bandana_color", "Bandana color", 0xFFD7263D, false));
-	public final ColorSetting bandanaColor2 = add(new ColorSetting("bandana_color_2", "Bandana pattern color", 0xFFF4F8FB, false));
+	public final ColorSetting bandanaColor = add(new ColorSetting("bandana_color", "Bandana colour", 0xFFD7263D, false));
+	public final ColorSetting bandanaColor2 = add(new ColorSetting("bandana_color_2", "Bandana pattern colour", 0xFFF4F8FB, false));
 	public final EnumSetting<Pattern> bandanaPattern = add(new EnumSetting<>("bandana_pattern", "Bandana pattern", Pattern.DOTS));
 
 	public final EnumSetting<TrailStyle> trail = add(new EnumSetting<>("trail", "Trail", TrailStyle.NONE));

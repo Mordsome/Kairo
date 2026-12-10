@@ -78,6 +78,11 @@ final class VoidStyle implements EditionStyle {
 	}
 
 	@Override
+	public List<dev.mordo.kairo.api.HomeMenu.Item> searchItems(dev.mordo.kairo.gui.menu.MenuScreen menu) {
+		return ((VoidVisualsPage) menu.visualsPage()).searchItems();
+	}
+
+	@Override
 	public List<SettingHolder> shareHolders() {
 		return List.of(VoidSettings.INSTANCE);
 	}

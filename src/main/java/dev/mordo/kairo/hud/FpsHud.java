@@ -9,7 +9,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 /** Frames per second, coloured green / yellow / red. */
 public final class FpsHud extends HudElement {
 	public final BooleanSetting showLabel = add(new BooleanSetting("show_label", "Show label", true));
-	public final BooleanSetting colorByValue = add(new BooleanSetting("color_by_value", "Color by value", true)
+	public final BooleanSetting colorByValue = add(new BooleanSetting("color_by_value", "Colour by value", true)
 		.description("Green above the good threshold, red below the bad one"));
 	public final SliderSetting goodThreshold = add(new SliderSetting("good", "Good above", 120, 30, 360, 5)
 		.visibleWhen(colorByValue::isOn));

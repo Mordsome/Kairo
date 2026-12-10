@@ -60,8 +60,8 @@ public final class KeystrokesHud extends HudElement {
 		.visibleWhen(showMouse::isOn));
 	public final SliderSetting keySize = add(new SliderSetting("key_size", "Key size", 22, 14, 36, 1).unit("px"));
 	public final SliderSetting gap = add(new SliderSetting("gap", "Gap", 2, 0, 6, 1).unit("px"));
-	public final ColorSetting pressedColor = add(new ColorSetting("pressed_color", "Pressed color", 0xBFFFFFFF).accentable());
-	public final ColorSetting pressedTextColor = add(new ColorSetting("pressed_text_color", "Pressed text color", 0xFF000000));
+	public final ColorSetting pressedColor = add(new ColorSetting("pressed_color", "Pressed colour", 0xBFFFFFFF).accentable());
+	public final ColorSetting pressedTextColor = add(new ColorSetting("pressed_text_color", "Pressed text colour", 0xFF000000));
 	public final SliderSetting fadeTime = add(new SliderSetting("fade_time", "Press fade", 90, 0, 300, 10).unit("ms"));
 
 	private static final int W = 0, A = 1, S = 2, D = 3, LMB = 4, RMB = 5, SPACE = 6;

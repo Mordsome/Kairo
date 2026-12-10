@@ -11,7 +11,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 /** Your own latency to the server (as shown in the tab list), coloured from green to red. */
 public final class PingHud extends HudElement {
 	public final BooleanSetting showLabel = add(new BooleanSetting("show_label", "Show label", true));
-	public final BooleanSetting colorByValue = add(new BooleanSetting("color_by_value", "Color by latency", true));
+	public final BooleanSetting colorByValue = add(new BooleanSetting("color_by_value", "Colour by latency", true));
 
 	private static final int[] STEPS = {50, 100, 150, 250};
 	private static final int[] COLORS = {0xFF55FF7F, 0xFFB6F25A, 0xFFFFD45C, 0xFFFF9A52, 0xFFFF5555};

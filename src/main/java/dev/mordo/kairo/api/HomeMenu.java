@@ -95,7 +95,7 @@ public interface HomeMenu {
 	 * @param title  its name: "Visuals", "Keystrokes", "Show CPS"
 	 * @param detail a line under it: a page's description, a mod's description, the mod a setting belongs to
 	 * @param icon   its icon (draw with {@link dev.mordo.kairo.gui.IconRenderer})
-	 * @param kind   what it is: "Page", "Action", "Mod" or "Setting"
+	 * @param kind   what it is: "Page", "Action", "Mod", "Setting" or (Kairo Void, since 0.5.0) "Visual"
 	 * @param on     for things that are on or off (PvP mode, a mod): whether it is on now; null otherwise
 	 * @param open   runs it: opens the page or the mod's settings, or does the action
 	 * @param toggle for a mod: switches it on or off without leaving the menu; null otherwise

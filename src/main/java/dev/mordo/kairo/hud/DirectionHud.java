@@ -44,7 +44,7 @@ public final class DirectionHud extends HudElement {
 	public final BooleanSetting degrees = add(new BooleanSetting("degrees", "Show degrees", true));
 	public final BooleanSetting showWaypoints = add(new BooleanSetting("waypoints", "Waypoints on the bar", true)
 		.visibleWhen(() -> style.get() == Style.BAR));
-	public final ColorSetting northColor = add(new ColorSetting("north_color", "North color", 0xFFFF6B6B, false));
+	public final ColorSetting northColor = add(new ColorSetting("north_color", "North colour", 0xFFFF6B6B, false));
 
 	private static final String[] NAMES = {"S", "SW", "W", "NW", "N", "NE", "E", "SE"};
 
