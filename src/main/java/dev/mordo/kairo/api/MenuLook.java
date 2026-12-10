@@ -66,6 +66,16 @@ public interface MenuLook {
 		return false;
 	}
 
+	/**
+	 * True if, while this look is in use, controls should act when the left mouse button is released over them rather
+	 * than when it goes down (since Kairo 0.4.2). Lets a look stretch a held control before it acts. Asked every
+	 * time, so a look can let the player switch it. Controls that need the press itself (sliders, text fields,
+	 * anything dragged) and home menus keep acting on press.
+	 */
+	default boolean clickOnRelease() {
+		return false;
+	}
+
 	/** True while the menus are made to fill the screen (the "maximize" window button). */
 	static boolean maximized() {
 		return dev.mordo.kairo.gui.menu.PanelPage.maximized;

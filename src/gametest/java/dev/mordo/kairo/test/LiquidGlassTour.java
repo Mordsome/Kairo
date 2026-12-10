@@ -104,6 +104,33 @@ final class LiquidGlassTour {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot(P + "7_pause");
 
+			// Click on release (Kairo 0.4.2): holding "Options..." keeps the pause menu; letting go over it opens Options;
+			// dragging off and letting go elsewhere does nothing.
+			ctx.getInput().setCursorPos(480, 449);
+			ctx.waitTicks(3);
+			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(3);
+			ctx.getInput().setCursorPos(500, 452);
+			ctx.waitTicks(4);
+			ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK while holding Options...: {}", mc.gui.screen().getClass().getSimpleName()));
+			ctx.takeScreenshot(P + "7b_pause_held");
+			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK after letting go over it: {}", mc.gui.screen().getClass().getSimpleName()));
+			ctx.runOnClient(mc -> mc.gui.setScreen(new PauseScreen(true)));
+			ctx.waitTicks(15);
+			ctx.getInput().setCursorPos(480, 449);
+			ctx.waitTicks(3);
+			ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(3);
+			ctx.getInput().setCursorPos(640, 660);
+			ctx.waitTicks(3);
+			ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+			ctx.waitTicks(5);
+			ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK after dragging off and letting go: {}", mc.gui.screen().getClass().getSimpleName()));
+			ctx.runOnClient(mc -> mc.gui.setScreen(new PauseScreen(true)));
+			ctx.waitTicks(10);
+
 			// Each part off: Kairo's own glass on the menus, the panorama on the main menu.
 			ctx.runOnClient(mc -> {
 				setting("liquidglass_minecraft").set(cast(false));

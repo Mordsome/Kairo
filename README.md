@@ -121,7 +121,7 @@ Want more? [Kairo Addons](https://github.com/Mordsome/KairoAddons) are small ext
 2. Put these in your `mods` folder:
    - [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3
    - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (required)
-   - `kairo-0.4.1.jar` from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
+   - `kairo-0.4.2.jar` from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
 3. Start the game. A short setup runs the first time. In game, press **Right Shift**.
 
 Tested on Windows.

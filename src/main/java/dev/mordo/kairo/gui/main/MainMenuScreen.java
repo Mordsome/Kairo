@@ -568,17 +568,34 @@ public final class MainMenuScreen extends MainMenuBase {
 
 	// ---- input ----
 
+	/** With clicks on release (the menu look asks): what was pressed (-1 the PvP pill, 0+ a dock entry), or none. */
+	private static final int NOTHING_ARMED = -100;
+	private int armedContent = NOTHING_ARMED;
+
+	private boolean overPill(float x, float y) {
+		return x >= pillX && x <= pillX + pillW && y >= pillY && y <= pillY + 28;
+	}
+
 	@Override
 	protected boolean onContentClick(float x, float y, int button) {
-		if (button == InputConstants.MOUSE_BUTTON_LEFT && x >= pillX && x <= pillX + pillW && y >= pillY && y <= pillY + 28) {
-			PvpMode.toggle();
+		boolean release = button == InputConstants.MOUSE_BUTTON_LEFT && dev.mordo.kairo.api.Addons.clickOnRelease();
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && overPill(x, y)) {
+			if (release) {
+				armedContent = -1;
+			} else {
+				PvpMode.toggle();
+			}
 			return true;
 		}
 		switch (layout()) {
 			case DOCK -> {
 				int i = dock.click(x, y);
 				if (i >= 0 && button == InputConstants.MOUSE_BUTTON_LEFT) {
-					open(i);
+					if (release) {
+						armedContent = i;
+					} else {
+						open(i);
+					}
 					return true;
 				}
 			}
@@ -618,6 +635,17 @@ public final class MainMenuScreen extends MainMenuBase {
 
 	@Override
 	protected boolean onRelease(float x, float y, int button) {
+		if (armedContent != NOTHING_ARMED) {
+			// Let go over what was pressed: it acts now. Anywhere else: nothing.
+			int armed = armedContent;
+			armedContent = NOTHING_ARMED;
+			if (armed == -1 && overPill(x, y)) {
+				PvpMode.toggle();
+			} else if (armed >= 0 && layout() == MainMenuSettings.Layout.DOCK && dock.click(x, y) == armed) {
+				open(armed);
+			}
+			return true;
+		}
 		if (layout() == MainMenuSettings.Layout.DASHBOARD && dashboard.release(x, y)) {
 			return true;
 		}

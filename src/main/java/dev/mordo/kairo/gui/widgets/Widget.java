@@ -38,6 +38,14 @@ public abstract class Widget {
 		return enabled;
 	}
 
+	/**
+	 * True if this control needs the press itself (a slider, a text field, something dragged): it always gets the
+	 * click when the mouse button goes down, even while a menu look asks for clicks on release.
+	 */
+	public boolean actsOnPress() {
+		return false;
+	}
+
 	/** Called by the host; updates hover then draws. {@code fade} is the overall opacity 0..1. */
 	public final void render(GuiGraphicsExtractor g, float mx, float my, float fade, boolean hoverAllowed) {
 		hover.animateTo(enabled && hoverAllowed && contains(mx, my) ? 1 : 0, 140);

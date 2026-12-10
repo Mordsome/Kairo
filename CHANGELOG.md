@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2
+
+- **Click on release for looks:** a menu look can ask for controls to act when the mouse button is let go over them
+  instead of when it goes down (`MenuLook.clickOnRelease`), so a held control can stretch before it acts (Liquid
+  Glass). Pressing holds it; letting go over it clicks; letting go anywhere else cancels. Reaches Kairo's buttons,
+  tabs, rows, cards, toggles, chips, dropdowns and their lists, colour swatches, the ring's segments, the main menu's
+  PvP pill and dock, and Minecraft's own buttons (plain, checkbox, cycle, image) while Kairo restyles them. Sliders,
+  text fields, anything dragged, right and middle clicks, keys and addon home menus act on press as before. With
+  any other look nothing changes. Sockets version still 1.
+
 ## 0.4.1
 
 For the new theme addons: more for menu looks, and readable text on them.

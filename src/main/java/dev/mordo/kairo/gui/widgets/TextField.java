@@ -20,6 +20,12 @@ import java.util.function.Predicate;
 
 /** Single-line text input: typing, cursor keys, select-all, copy and paste. */
 public final class TextField extends Widget {
+	/** Needs the press itself (dragging, a caret): never waits for the release. */
+	@Override
+	public boolean actsOnPress() {
+		return true;
+	}
+
 	private final StringBuilder text = new StringBuilder();
 	private final String placeholder;
 	private final @Nullable Icon icon;

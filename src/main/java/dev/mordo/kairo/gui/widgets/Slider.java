@@ -15,6 +15,12 @@ import java.util.function.IntSupplier;
 
 /** Track, fill and knob, with the formatted value on the right. Drag, click or scroll to change. */
 public final class Slider extends Widget {
+	/** Needs the press itself (dragging, a caret): never waits for the release. */
+	@Override
+	public boolean actsOnPress() {
+		return true;
+	}
+
 	private static final float VALUE_WIDTH = 52;
 
 	private final SliderSetting meta;

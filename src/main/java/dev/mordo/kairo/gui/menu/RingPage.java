@@ -558,8 +558,8 @@ public final class RingPage extends Page {
 			return false;
 		}
 		int hit = hitTest(dx, dy);
-		if (hit >= 0 && spinEnabled()) {
-			// Could be a click or the start of a spin: decide on release.
+		if (hit >= 0 && (spinEnabled() || dev.mordo.kairo.api.Addons.clickOnRelease())) {
+			// Could be a click or the start of a spin (or the menu look wants clicks on release): decide on release.
 			pressing = true;
 			dragged = false;
 			pressHit = hit;
@@ -595,6 +595,9 @@ public final class RingPage extends Page {
 		if (!pressing) {
 			return false;
 		}
+		if (!spinEnabled()) {
+			return true; // only held for a click on release: no spinning
+		}
 		float angle = (float) Math.atan2(y - viewHeight / 2, x - viewWidth / 2);
 		float delta = (float) Math.IEEEremainder(angle - lastPointerAngle, Math.PI * 2);
 		lastPointerAngle = angle;
@@ -619,9 +622,13 @@ public final class RingPage extends Page {
 			return false;
 		}
 		pressing = false;
+		// With clicks on release (the menu look asks), only letting go over the same segment counts.
+		boolean overSame = !dev.mordo.kairo.api.Addons.clickOnRelease() || hitTest(x - viewWidth / 2, y - viewHeight / 2) == pressHit;
 		if (!dragged) {
 			spinVelocity = 0;
-			activate(sections[pressHit]);
+			if (overSame) {
+				activate(sections[pressHit]);
+			}
 		} else if (System.nanoTime() - lastDragNanos > 80_000_000L) {
 			spinVelocity = 0; // held still before letting go: no flick
 		}

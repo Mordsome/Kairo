@@ -105,9 +105,21 @@ public final class WidgetHost {
 
 	// ---- input ----
 
+	/** A control pressed while the menu look wants clicks on release: it acts if the button is let go over it. */
+	private @Nullable Widget armed;
+
+	/** True if a left click on {@code widget} should wait for the release (the menu look asks, and the widget can). */
+	private static boolean armsOnPress(Widget widget, int button) {
+		return button == InputConstants.MOUSE_BUTTON_LEFT && !widget.actsOnPress() && dev.mordo.kairo.api.Addons.clickOnRelease();
+	}
+
 	public boolean mouseClicked(float mx, float my, int button) {
+		armed = null;
 		if (hasPopup()) {
-			if (popup.contains(mx, my)) {
+			if (popup.contains(mx, my) && armsOnPress(popup, button)) {
+				armed = popup;
+				captured = popup;
+			} else if (popup.contains(mx, my)) {
 				popup.mouseClicked(mx, my, button);
 				captured = popup;
 			} else {
@@ -121,6 +133,12 @@ public final class WidgetHost {
 		}
 		for (int i = previous.size() - 1; i >= 0; i--) {
 			Widget widget = previous.get(i);
+			if (widget.isEnabled() && widget.contains(mx, my) && armsOnPress(widget, button)) {
+				// Held, not clicked yet: it acts when the button is let go over it (see mouseReleased).
+				armed = widget;
+				captured = widget;
+				return true;
+			}
 			if (widget.isEnabled() && widget.contains(mx, my) && widget.mouseClicked(mx, my, button)) {
 				focus(widget.focusable() ? widget : null);
 				captured = widget;
@@ -134,7 +152,23 @@ public final class WidgetHost {
 	public boolean mouseReleased(float mx, float my, int button) {
 		Widget target = captured;
 		captured = null;
+		if (target != null && target == armed && button == InputConstants.MOUSE_BUTTON_LEFT) {
+			armed = null;
+			// Let go over it: the click happens now. Anywhere else: nothing (dragged off to cancel).
+			if (target.isEnabled() && target.contains(mx, my) && target.mouseClicked(mx, my, button)) {
+				if (target != popup) {
+					focus(target.focusable() ? target : null);
+				}
+				target.mouseReleased(mx, my, button);
+			}
+			return true;
+		}
 		return target != null && target.mouseReleased(mx, my, button);
+	}
+
+	/** True while a control is held, waiting for the release to act. */
+	public boolean isArmed(Widget widget) {
+		return armed == widget;
 	}
 
 	public boolean mouseDragged(float mx, float my, int button) {

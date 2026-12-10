@@ -12,6 +12,12 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * Left-drag paints, right-drag erases.
  */
 public final class PixelGrid extends Widget {
+	/** Needs the press itself (dragging, a caret): never waits for the release. */
+	@Override
+	public boolean actsOnPress() {
+		return true;
+	}
+
 	private static final float CELL = 11;
 
 	private final TextSetting value;

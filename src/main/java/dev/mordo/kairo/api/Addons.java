@@ -337,6 +337,20 @@ public final class Addons {
 		return HUD_LOOKS.get(id);
 	}
 
+	/** True while the menu look in use wants controls to act on release (MenuLook.clickOnRelease). */
+	public static boolean clickOnRelease() {
+		MenuLook look = activeLook();
+		if (look == null) {
+			return false;
+		}
+		try {
+			return look.clickOnRelease();
+		} catch (Throwable t) {
+			lookFailed(look, t);
+			return false;
+		}
+	}
+
 	/** A HUD look threw while drawing: Kairo's own look takes over until the game is restarted. */
 	public static void hudLookFailed(HudLook look, Throwable error) {
 		if (BROKEN_HUD.add(look.id())) {

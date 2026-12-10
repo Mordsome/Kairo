@@ -21,6 +21,12 @@ import java.util.List;
  * the selected one); Chroma and Gradient also get a speed bar. Edits apply live.
  */
 final class ColorPicker extends Popup {
+	/** Needs the press itself (dragging, a caret): never waits for the release. */
+	@Override
+	public boolean actsOnPress() {
+		return true;
+	}
+
 	private static final float PAD = 14;
 	private static final float TABS_H = 26;
 	private static final float SV_H = 120;

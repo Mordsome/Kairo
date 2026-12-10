@@ -57,6 +57,7 @@
 		"ScreenshotMixin",
 		"restyle.AbstractButtonMixin",
 		"restyle.ScreenDesktopMixin",
+		"restyle.ClickOnReleaseMixin",
 		"restyle.AbstractSliderButtonMixin",
 		"restyle.CheckboxMixin",
 		"restyle.EditBoxMixin",

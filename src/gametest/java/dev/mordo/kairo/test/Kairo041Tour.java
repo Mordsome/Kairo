@@ -26,7 +26,7 @@ import java.util.Map;
  */
 final class Kairo041Tour {
 	/** A light look that draws picked surfaces as solid ink blocks and asks for yellow text on them. */
-	static final class InvertingLook implements MenuLook {
+	static class InvertingLook implements MenuLook {
 		static boolean picked(int tint, int stroke) {
 			return coloured(tint) && Colors.alpha(tint) > 30 || coloured(stroke) && Colors.alpha(stroke) > 150;
 		}
