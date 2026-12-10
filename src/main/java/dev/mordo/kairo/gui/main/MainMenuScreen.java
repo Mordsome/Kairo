@@ -362,8 +362,8 @@ public final class MainMenuScreen extends MainMenuBase {
 		float left = Math.max(56, viewWidth * 0.066f);
 		float rise = Animation.motion((1 - fade) * 16, 0);
 
-		// Wordmark.
-		int accent = Theme.accent();
+		// Wordmark (accent darkened on a light menu look, so the small line still reads).
+		int accent = Theme.accentText();
 		String welcome = "WELCOME BACK, " + mc.getUser().getName().toUpperCase(Locale.ROOT);
 		Fonts.draw(g, Typeface.MONO_BOLD, welcome, left, 186 + rise, 9, Colors.multiplyAlpha(accent, fade), Fonts.Align.LEFT, 2.4f, false);
 		float wordSize = 78;
@@ -522,8 +522,8 @@ public final class MainMenuScreen extends MainMenuBase {
 	private static void card(GuiGraphicsExtractor g, float x, float y, float h, String kicker, Icon icon, float a) {
 		Shapes.shadow(g, x, y + 10, CARD_W, h, 20, 24, Colors.argb(0.3f * a, 0));
 		Shapes.glassRect(g, x, y, CARD_W, h, 20, Theme.glassTint(), 0x2EFFFFFF, 1.25f, a);
-		IconRenderer.draw(g, icon, x + 28, y + 26, 13, Colors.multiplyAlpha(Theme.accent(), a), 2.2f);
-		Fonts.draw(g, Typeface.MONO_BOLD, kicker, x + 42, y + 26, 8.5f, Colors.multiplyAlpha(Theme.accent(), a), Fonts.Align.LEFT, 2f, false);
+		IconRenderer.draw(g, icon, x + 28, y + 26, 13, Colors.multiplyAlpha(Theme.accentText(), a), 2.2f);
+		Fonts.draw(g, Typeface.MONO_BOLD, kicker, x + 42, y + 26, 8.5f, Colors.multiplyAlpha(Theme.accentText(), a), Fonts.Align.LEFT, 2f, false);
 	}
 
 	/** Pulsing placeholder while something loads. */

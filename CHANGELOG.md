@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.4.1
+
+For the new theme addons: more for menu looks, and readable text on them.
+
+- **Text per surface:** a menu look can give text on one of its surfaces its own colour (`MenuLook.textColorOn`), so
+  a look that draws a picked item as a solid dark block keeps its label readable. Kairo asks for it everywhere text
+  sits on a surface it drew through the look: its buttons, tabs, lists, cards, the sidebar, popups, toasts, the
+  ring (segments, centre, mode pill, key hints, which now follow the look instead of always being light) and the
+  labels of Minecraft's own buttons.
+- **Accent text on light looks:** the small accent-coloured lines on the main menu ("Welcome back", "Jump back in",
+  "Quick join") darken until they read on a light look.
+- **Liquid glass for looks:** `Shapes.liquidGlass` and `Shapes.liquidGlassSector` draw glass that bends the picture
+  behind it near its edges, with a thin colour fringe, a gradient tint, a rim lit from a point (the cursor) and a
+  soft glow. Without a screen open (the HUD) it draws without bending, so the world isn't blurred every frame.
+- **The pointer for looks:** `dev.mordo.kairo.api.Pointer` tells a look where the cursor is and whether the left
+  button is held, on Kairo's screens and Minecraft's own.
+- Sockets version still 1 (everything only adds).
+
 ## 0.4.0
 
 A lighter plain Kairo, new mods and fixes. Kairo Void keeps everything built in.

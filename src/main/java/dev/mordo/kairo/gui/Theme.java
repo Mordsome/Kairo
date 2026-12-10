@@ -78,16 +78,88 @@ public final class Theme {
 		return ClientSettings.INSTANCE.glassTint.argb();
 	}
 
+	// ---- text on a surface the look drew ----
+
+	/** The surface last drawn through the look (Shapes.surface sets it, widgets clear it): its tint and stroke. */
+	private static boolean onSurface;
+	private static int surfaceTint;
+	private static int surfaceStroke;
+
+	/** Text drawn from now on sits on this surface (until {@link #clearSurface}): Theme.text asks the look about it. */
+	public static void onSurface(int tint, int stroke) {
+		onSurface = true;
+		surfaceTint = tint;
+		surfaceStroke = stroke;
+	}
+
+	/**
+	 * The look's text colour for whatever surface text is being drawn on now (its textColorOn for the current surface,
+	 * else its one text colour), or 0 for Kairo's own.
+	 */
+	public static int surfaceText() {
+		return onSurface ? lookTextOn(surfaceTint, surfaceStroke) : lookText();
+	}
+
+	/**
+	 * The accent colour for text and small marks: the accent itself, or, while a menu look with dark text (light
+	 * surfaces) is in use, the accent darkened until it reads at 4.5:1 on a light surface.
+	 */
+	public static int accentText() {
+		int accent = accent();
+		int look = lookText();
+		if (look == 0 || dev.mordo.kairo.render.ColorScience.luminance(look) > 0.2) {
+			return accent;
+		}
+		return dev.mordo.kairo.render.ColorScience.ensureContrast(accent, 0xFFEDEDED, 1f, 4.5);
+	}
+
+	/** Text drawn from now on isn't on a particular surface. */
+	public static void clearSurface() {
+		onSurface = false;
+	}
+
+	/**
+	 * The look's text colour for a surface it drew with {@code tint} and {@code stroke}: its textColorOn, else its
+	 * textColor, else 0 (no look, or a look that keeps Kairo's own text). Opaque ARGB.
+	 */
+	public static int lookTextOn(int tint, int stroke) {
+		dev.mordo.kairo.api.MenuLook look = dev.mordo.kairo.api.Addons.activeLook();
+		if (look == null) {
+			return 0;
+		}
+		try {
+			int on = look.textColorOn(tint, stroke);
+			if (on != 0) {
+				return 0xFF000000 | on;
+			}
+			int all = look.textColor();
+			return all == 0 ? 0 : 0xFF000000 | all;
+		} catch (Throwable t) {
+			dev.mordo.kairo.api.Addons.lookFailed(look, t);
+			return 0;
+		}
+	}
+
+	/** Text on a surface drawn with {@code tint} and {@code stroke}: as {@link #text(float, float)}, asking the look about that surface. */
+	public static int textOn(int tint, int stroke, float opacity, float fade) {
+		int look = lookTextOn(tint, stroke);
+		return look != 0 ? Colors.withAlpha(look, opacity * fade) : text(opacity, fade);
+	}
+
+	public static int textOn(int tint, int stroke, float alpha) {
+		return textOn(tint, stroke, alpha, 1);
+	}
+
 	public static int text(float alpha) {
 		refresh();
-		int look = lookText();
+		int look = onSurface ? lookTextOn(surfaceTint, surfaceStroke) : lookText();
 		return Colors.withAlpha(look != 0 ? look : alpha >= 0.8f ? TEXT : TEXT_SOFT, alpha);
 	}
 
 	/** Text colour at a fraction of full opacity, also multiplied by an outer fade. */
 	public static int text(float opacity, float fade) {
 		refresh();
-		int look = lookText();
+		int look = onSurface ? lookTextOn(surfaceTint, surfaceStroke) : lookText();
 		return Colors.withAlpha(look != 0 ? look : opacity >= 0.8f ? TEXT : TEXT_SOFT, opacity * fade);
 	}
 

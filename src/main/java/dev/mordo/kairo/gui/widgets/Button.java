@@ -90,6 +90,11 @@ public final class Button extends Widget {
 		}
 		float radius = Math.min(10, h / 2);
 		Shapes.surface(g, x, y, w, h, radius, fill, stroke, stroke == 0 ? 0 : 1, alpha);
+		// A menu look may draw this button its own way (a picked one inverted, say): its text colour for it wins.
+		int onLook = Theme.lookTextOn(fill, stroke);
+		if (onLook != 0) {
+			fg = onLook;
+		}
 		float contentW = (icon != null ? 16 : 0) + (icon != null && !label.isEmpty() ? 8 : 0)
 			+ (label.isEmpty() ? 0 : Fonts.width(Typeface.OUTFIT_SEMIBOLD, label, textSize));
 		float cx = x + (w - contentW) / 2;

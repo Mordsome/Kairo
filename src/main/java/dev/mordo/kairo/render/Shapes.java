@@ -130,6 +130,7 @@ public final class Shapes {
 			// An addon's menu look draws it; if it breaks, Kairo's own look takes over.
 			try {
 				look.sector(g, cx, cy, innerR, outerR, midAngle, halfAngle, gap, cornerRadius, tint, stroke, strokeWidth, opacity);
+				dev.mordo.kairo.gui.Theme.onSurface(tint, stroke);
 				return;
 			} catch (Throwable t) {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);
@@ -215,6 +216,8 @@ public final class Shapes {
 		if (look != null) {
 			try {
 				look.panel(g, x, y, w, h, radius, fill, stroke, strokeWidth, opacity);
+				// Text drawn next sits on this surface: the look may want it in another colour (textColorOn).
+				dev.mordo.kairo.gui.Theme.onSurface(fill, stroke);
 				return;
 			} catch (Throwable t) {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);
@@ -255,6 +258,122 @@ public final class Shapes {
 			gap, cornerRadius, tint, stroke, strokeWidth, opacity, 1);
 	}
 
+	// ---- liquid glass (since 0.4.1) ----
+
+	/**
+	 * How a piece of liquid glass looks. Colours are ARGB; lengths are in the caller's units (before the pose).
+	 *
+	 * @param tintTop     the tint at the top of the glass (alpha: how strongly it tints)
+	 * @param tintBottom  the tint at the bottom (a vertical gradient between the two)
+	 * @param stroke      a thin edge line (0 for none)
+	 * @param strokeWidth its width (up to 15.9)
+	 * @param refraction  how far the picture behind is pushed near the edge (0 = none; about 6 to 14 looks right; up to 32)
+	 * @param edge        how wide the bending band along the edge is (up to 127)
+	 * @param dispersion  0 to 1: how much red, green and blue are pulled apart in that band (a thin rainbow fringe)
+	 * @param rim         0 to 1: brightness of the highlight along the edge, brightest where it faces the light
+	 * @param lightX      where the light comes from (the cursor, say), in the caller's units like x and y; NaN = the top left
+	 * @param lightY      the same, y
+	 * @param glow        0 to 1: a soft glow inside the glass around the light point
+	 * @param glowColor   its colour
+	 */
+	public record LiquidGlass(int tintTop, int tintBottom, int stroke, float strokeWidth, float refraction, float edge,
+							  float dispersion, float rim, float lightX, float lightY, float glow, int glowColor) {
+	}
+
+	/** True when liquid glass can bend the world behind it right now (a screen is open and the blur works). */
+	private static boolean liquidBlur() {
+		return Blur.isAvailable() && net.minecraft.client.Minecraft.getInstance().gui.screen() != null;
+	}
+
+	/** Stroke width (sixteenths, 8 bits) and edge band (whole units, 7 bits), packed where the shader expects them. */
+	private static float packStrokeEdge(LiquidGlass glass, float maxEdge) {
+		int stroke = Math.clamp(Math.round(glass.strokeWidth() * 16), 0, 255);
+		// The band never reaches the middle: bands from opposite edges meeting would leave a crease.
+		int edge = Math.clamp(Math.round(Math.min(glass.edge(), maxEdge)), 0, 127);
+		return ((edge << 8) | stroke) / 64f;
+	}
+
+	/** The light point as a fraction of the shape's size (-4..4 in 1/16 steps, 7 bits each), packed for the light pass. */
+	private static float packLight(float lx, float ly, float size) {
+		int qx = Math.clamp(Math.round((lx / Math.max(size, 0.001f) + 4) * 16), 0, 127);
+		int qy = Math.clamp(Math.round((ly / Math.max(size, 0.001f) + 4) * 16), 0, 127);
+		return ((qx << 7) | qy) / 64f;
+	}
+
+	private static int liquidFlags(int type, LiquidGlass glass) {
+		return type | (Math.clamp(Math.round(glass.dispersion() * 127), 0, 127) << 5);
+	}
+
+	/**
+	 * A rounded rectangle of liquid glass: the picture behind bends near its edges (refraction) with a thin colour
+	 * fringe (dispersion), under a gradient tint, with a rim lit from the light point and a soft glow around it. Works
+	 * under any pose (a control stretched while held, say). Never calls a look (a look calls this from panel()).
+	 *
+	 * <p>The bending needs Kairo's blurred copy of the world, which exists while a screen is open. With no screen
+	 * (the HUD, say) or without the blur, the glass is drawn without bending: tint, edge, rim and glow only, so calling
+	 * it from {@code HudLook.box} doesn't make the game blur the world every frame.
+	 */
+	public static void liquidGlass(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, LiquidGlass glass, float opacity) {
+		if (w <= 0 || h <= 0 || opacity <= 0) {
+			return;
+		}
+		float hw = w / 2;
+		float hh = h / 2;
+		float m = margin();
+		float cx = x + hw;
+		float cy = y + hh;
+		boolean blur = liquidBlur();
+		submit(g, blur ? KairoPipelines.GLASS : KairoPipelines.SHAPE, blur ? Blur.glassTexture() : TextureSetup.noTexture(),
+			cx, cy, 1, 0, -hw - m, -hh - m, hw + m, hh + m, glass.tintTop(), glass.tintBottom(), glass.stroke(), packStrokeEdge(glass, Math.min(hw, hh) * 0.8f),
+			liquidFlags(ShapeElement.LIQUID_RECT, glass), hw, hh, radius, 0, 0, opacity, 1 + Math.clamp(glass.refraction(), 0f, 32f) / 32f);
+		if (glass.rim() > 0 || glass.glow() > 0) {
+			float lx = Float.isNaN(glass.lightX()) ? -hw : glass.lightX() - cx;
+			float ly = Float.isNaN(glass.lightY()) ? -hh : glass.lightY() - cy;
+			submit(g, KairoPipelines.SHAPE, TextureSetup.noTexture(), cx, cy, 1, 0, -hw - m, -hh - m, hw + m, hh + m,
+				Colors.withAlpha(glass.glowColor(), Math.clamp(glass.glow(), 0f, 1f)), Colors.withAlpha(glass.glowColor(), Math.clamp(glass.glow(), 0f, 1f)),
+				Colors.withAlpha(0xFFFFFFFF, Math.clamp(glass.rim(), 0f, 1f)), packLight(lx, ly, Math.max(hw, hh)),
+				ShapeElement.LIGHT_RECT, hw, hh, radius, 0, 0, opacity, 1);
+		}
+	}
+
+	/** A ring segment of liquid glass (arguments as for {@link #glassSector}); see {@link #liquidGlass}. */
+	public static void liquidGlassSector(GuiGraphicsExtractor g, float cx, float cy, float innerR, float outerR, float midAngle,
+										 float halfAngle, float gap, float cornerRadius, LiquidGlass glass, float opacity) {
+		if (opacity <= 0) {
+			return;
+		}
+		float m = margin();
+		float x0;
+		float halfH;
+		if (halfAngle < Math.PI / 2) {
+			x0 = innerR * (float) Math.cos(halfAngle) - m;
+			halfH = outerR * (float) Math.sin(halfAngle) + m;
+		} else {
+			x0 = -outerR - m;
+			halfH = outerR + m;
+		}
+		float cos = (float) Math.cos(midAngle);
+		float sin = (float) Math.sin(midAngle);
+		// A segment is rotated, so "top to bottom" is taken where its middle points: down-facing ones take the bottom tint.
+		int tint = Colors.lerp(glass.tintTop(), glass.tintBottom(), 0.5f + 0.5f * sin);
+		boolean blur = liquidBlur();
+		submit(g, blur ? KairoPipelines.GLASS : KairoPipelines.SHAPE, blur ? Blur.glassTexture() : TextureSetup.noTexture(),
+			cx, cy, cos, sin, x0, -halfH, outerR + m, halfH, tint, tint, glass.stroke(), packStrokeEdge(glass, (outerR - innerR) * 0.4f),
+			liquidFlags(ShapeElement.LIQUID_SECTOR, glass), innerR, outerR, halfAngle, gap / 2, cornerRadius, opacity,
+			1 + Math.clamp(glass.refraction(), 0f, 32f) / 32f);
+		if (glass.rim() > 0 || glass.glow() > 0) {
+			// The light point in the segment's own (rotated) space.
+			float wx = Float.isNaN(glass.lightX()) ? -outerR : glass.lightX() - cx;
+			float wy = Float.isNaN(glass.lightY()) ? -outerR : glass.lightY() - cy;
+			float lx = wx * cos + wy * sin;
+			float ly = -wx * sin + wy * cos;
+			int glowColor = Colors.withAlpha(glass.glowColor(), Math.clamp(glass.glow(), 0f, 1f));
+			submit(g, KairoPipelines.SHAPE, TextureSetup.noTexture(), cx, cy, cos, sin, x0, -halfH, outerR + m, halfH,
+				glowColor, glowColor, Colors.withAlpha(0xFFFFFFFF, Math.clamp(glass.rim(), 0f, 1f)), packLight(lx, ly, outerR),
+				ShapeElement.LIGHT_SECTOR, innerR, outerR, halfAngle, gap / 2, cornerRadius, opacity, 1);
+		}
+	}
+
 	/** Kairo's own blurred menu background, whatever look is in use (see {@link #kairoGlass}). */
 	public static void kairoBackdrop(GuiGraphicsExtractor g, float opacity, float dim, float vignette) {
 		if (!Blur.isAvailable()) {
@@ -277,6 +396,7 @@ public final class Shapes {
 		if (look != null) {
 			try {
 				look.panel(g, x, y, w, h, radius, tint, stroke, strokeWidth, opacity);
+				dev.mordo.kairo.gui.Theme.onSurface(tint, stroke);
 				return;
 			} catch (Throwable t) {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);

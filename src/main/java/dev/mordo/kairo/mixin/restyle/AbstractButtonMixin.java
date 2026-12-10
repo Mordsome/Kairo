@@ -65,6 +65,7 @@ abstract class AbstractButtonMixin {
 
 	@Inject(method = "extractWidgetRenderState", at = @At("TAIL"))
 	private void kairo$animateInEnd(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+		dev.mordo.kairo.gui.Theme.clearSurface();
 		if (kairo$pushed) {
 			g.pose().popMatrix();
 			((AbstractWidget) (Object) this).setAlpha(kairo$alpha);
@@ -77,7 +78,7 @@ abstract class AbstractButtonMixin {
 		target = "Lnet/minecraft/client/gui/components/AbstractButton;getMessage()Lnet/minecraft/network/chat/Component;"))
 	private net.minecraft.network.chat.Component kairo$labelColour(AbstractButton button) {
 		net.minecraft.network.chat.Component message = button.getMessage();
-		int colour = dev.mordo.kairo.gui.Theme.lookText();
+		int colour = dev.mordo.kairo.gui.Theme.surfaceText();
 		if (colour == 0 || !VanillaStyle.enabled()) {
 			return message;
 		}

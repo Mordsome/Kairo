@@ -1,5 +1,6 @@
 package dev.mordo.kairo.gui.widgets;
 
+import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.render.Animation;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
@@ -40,7 +41,12 @@ public abstract class Widget {
 	/** Called by the host; updates hover then draws. {@code fade} is the overall opacity 0..1. */
 	public final void render(GuiGraphicsExtractor g, float mx, float my, float fade, boolean hoverAllowed) {
 		hover.animateTo(enabled && hoverAllowed && contains(mx, my) ? 1 : 0, 140);
-		draw(g, mx, my, fade);
+		Theme.clearSurface();
+		try {
+			draw(g, mx, my, fade);
+		} finally {
+			Theme.clearSurface();
+		}
 	}
 
 	protected abstract void draw(GuiGraphicsExtractor g, float mx, float my, float fade);

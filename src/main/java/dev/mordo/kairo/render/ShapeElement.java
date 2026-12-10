@@ -27,6 +27,10 @@ final class ShapeElement implements GuiElementRenderState {
 	static final int SEGMENT = 2;
 	static final int BACKDROP = 3;
 	static final int TRIANGLE = 4;
+	static final int LIQUID_RECT = 5;
+	static final int LIQUID_SECTOR = 6;
+	static final int LIGHT_RECT = 7;
+	static final int LIGHT_SECTOR = 8;
 	static final int FLAG_SOFT = 16;
 
 	private final RenderPipeline pipeline;

@@ -73,6 +73,7 @@ public abstract class KairoScreen extends Screen {
 
 	@Override
 	public final void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+		dev.mordo.kairo.gui.Theme.clearSurface();
 		updateUnit();
 		Minecraft mc = Minecraft.getInstance();
 		// Exact (sub-pixel) mouse position rather than the rounded ints.
@@ -90,6 +91,7 @@ public abstract class KairoScreen extends Screen {
 			RefSpace.pop(g);
 		}
 		Toasts.draw(g);
+		dev.mordo.kairo.gui.Theme.clearSurface();
 
 		if (closing && !swapScheduled && isCloseAnimationDone()) {
 			swapScheduled = true;

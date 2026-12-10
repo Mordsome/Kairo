@@ -49,6 +49,15 @@ public final class RingPage extends Page {
 	private static final int PVP_HOVER_TINT = Colors.rgba(214, 92, 24, 0.52f);
 	private static final int DARK_TEXT = 0xFF0C1018;
 
+	/**
+	 * Text on a surface the ring drew through the menu look ({@code tint}, {@code stroke}): the look's colour for it
+	 * (textColorOn, or its one text colour), or the ring's own light text.
+	 */
+	private static int ink(int tint, int stroke) {
+		int look = dev.mordo.kairo.gui.Theme.lookTextOn(tint, stroke);
+		return look != 0 ? look : TEXT;
+	}
+
 	// ---- timings (ms, scaled by the animation speed setting) ----
 	private static final float SEGMENT_IN = 550;
 	private static final float SEGMENT_STAGGER = 50;
@@ -332,7 +341,8 @@ public final class RingPage extends Page {
 		float labelR = (LABEL_R + push + HOVER_GROW * h / 2) * scale;
 		float lx = cx + (float) Math.cos(mid + rotation) * labelR;
 		float ly = cy + (float) Math.sin(mid + rotation) * labelR;
-		int textColor = Colors.withAlpha(TEXT, a);
+		int segmentInk = ink(tint, stroke);
+		int textColor = Colors.withAlpha(segmentInk, a);
 		boolean pill = section == RingSection.PVP || section == RingSection.EFFECTS;
 		float iconY = pill ? -24 : -14;
 
@@ -343,18 +353,18 @@ public final class RingPage extends Page {
 		if (alive() && h > 0.01f) {
 			Shapes.shadow(g, -14, iconY - 14 + bob, 28, 28, 14, 10, Colors.withAlpha(s.accent.argb(), 0.35f * h * a));
 		}
-		IconRenderer.draw(g, section.icon, 0, iconY + bob, 26, alive() ? Colors.lerp(textColor, Colors.withAlpha(0xFFFFFF, a), h) : textColor, 1.8f);
+		IconRenderer.draw(g, section.icon, 0, iconY + bob, 26, alive() && segmentInk == TEXT ? Colors.lerp(textColor, Colors.withAlpha(0xFFFFFF, a), h) : textColor, 1.8f);
 		Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, section.title, 0, iconY + 28, 17, textColor);
 		if (section == RingSection.PVP) {
-			drawPvpPill(g, 0, iconY + 50, a);
+			drawPvpPill(g, 0, iconY + 50, a, segmentInk);
 		} else if (section == RingSection.EFFECTS) {
-			drawPill(g, 0, iconY + 50, a, fx.value(), fxPop.value(), s.accent.argb());
+			drawPill(g, 0, iconY + 50, a, fx.value(), fxPop.value(), s.accent.argb(), segmentInk);
 		}
 		g.pose().popMatrix();
 	}
 
 	/** An OFF / ON pill in {@code color}. */
-	private static void drawPill(GuiGraphicsExtractor g, float x, float y, float alpha, float on, float popValue, int color) {
+	private static void drawPill(GuiGraphicsExtractor g, float x, float y, float alpha, float on, float popValue, int color, int ink) {
 		float pop = Animation.motion(0.86f + 0.14f * popValue, 1);
 		float w = 40;
 		float h = 18;
@@ -363,13 +373,13 @@ public final class RingPage extends Page {
 		g.pose().scale(pop, pop);
 		int bg = Colors.lerp(0x29FFFFFF, color | 0xFF000000, on);
 		Shapes.rect(g, -w / 2, -h / 2, w, h, h / 2, Colors.multiplyAlpha(bg, alpha));
-		Fonts.draw(g, Typeface.MONO_BOLD, "OFF", 0, 0, 9, Colors.withAlpha(TEXT, alpha * (1 - on)), Fonts.Align.CENTER, 1.2f, false);
+		Fonts.draw(g, Typeface.MONO_BOLD, "OFF", 0, 0, 9, Colors.withAlpha(ink, alpha * (1 - on)), Fonts.Align.CENTER, 1.2f, false);
 		Fonts.draw(g, Typeface.MONO_BOLD, "ON", 0, 0, 9, Colors.withAlpha(0xFFFFFFFF, alpha * on), Fonts.Align.CENTER, 1.2f, false);
 		g.pose().popMatrix();
 	}
 
 	/** OFF (white 16%) / ON (PvP accent, dark text) pill under the PvP label. */
-	private void drawPvpPill(GuiGraphicsExtractor g, float x, float y, float alpha) {
+	private void drawPvpPill(GuiGraphicsExtractor g, float x, float y, float alpha, int ink) {
 		float on = pvp.value();
 		float pop = Animation.motion(0.86f + 0.14f * pillPop.value(), 1);
 		int pvpAccent = ClientSettings.INSTANCE.pvpAccent.argb();
@@ -380,7 +390,7 @@ public final class RingPage extends Page {
 		g.pose().scale(pop, pop);
 		int bg = Colors.lerp(0x29FFFFFF, pvpAccent, on);
 		Shapes.rect(g, -w / 2, -h / 2, w, h, h / 2, Colors.multiplyAlpha(bg, alpha));
-		Fonts.draw(g, Typeface.MONO_BOLD, "OFF", 0, 0, 9, Colors.withAlpha(TEXT, alpha * (1 - on)), Fonts.Align.CENTER, 1.2f, false);
+		Fonts.draw(g, Typeface.MONO_BOLD, "OFF", 0, 0, 9, Colors.withAlpha(ink, alpha * (1 - on)), Fonts.Align.CENTER, 1.2f, false);
 		Fonts.draw(g, Typeface.MONO_BOLD, "ON", 0, 0, 9, Colors.withAlpha(DARK_TEXT, alpha * on), Fonts.Align.CENTER, 1.2f, false);
 		g.pose().popMatrix();
 	}
@@ -441,9 +451,10 @@ public final class RingPage extends Page {
 		float block = lines.size() * 15;
 		float top = -12 - block / 2 + dy;
 		Fonts.draw(g, Typeface.MONO_BOLD, kicker, 0, top - 22, 8.5f, Colors.multiplyAlpha(kickerColor, alpha), Fonts.Align.CENTER, 2f, false);
-		Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, title, 0, top + 4, 28, Colors.withAlpha(TEXT, alpha));
+		int centreInk = ink(ClientSettings.INSTANCE.glassTint.argb(), OUTLINE);
+		Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, title, 0, top + 4, 28, Colors.withAlpha(centreInk, alpha));
 		for (int i = 0; i < lines.size(); i++) {
-			Fonts.drawCentered(g, Typeface.OUTFIT_REGULAR, lines.get(i), 0, top + 32 + i * 15, 11.5f, Colors.withAlpha(TEXT, alpha * 0.72f));
+			Fonts.drawCentered(g, Typeface.OUTFIT_REGULAR, lines.get(i), 0, top + 32 + i * 15, 11.5f, Colors.withAlpha(centreInk, alpha * 0.72f));
 		}
 	}
 
@@ -470,12 +481,14 @@ public final class RingPage extends Page {
 		float midY = py + pillH / 2;
 		Shapes.shadow(g, dotX - 3.5f, midY - 3.5f, 7, 7, 3.5f, 5, Colors.multiplyAlpha(dot, 0.7f * a));
 		Shapes.circle(g, dotX, midY, 3.5f, Colors.multiplyAlpha(dot, a));
-		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "Normal mode", dotX + 11, midY, textSize, Colors.withAlpha(TEXT, a * (1 - on)));
-		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "PvP mode", dotX + 11, midY, textSize, Colors.withAlpha(TEXT, a * on));
+		int pillInk = ink(s.glassTint.argb(), 0x2EFFFFFF);
+		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "Normal mode", dotX + 11, midY, textSize, Colors.withAlpha(pillInk, a * (1 - on)));
+		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "PvP mode", dotX + 11, midY, textSize, Colors.withAlpha(pillInk, a * on));
 
 		// Top-right: version.
 		Fonts.draw(g, Typeface.MONO_MEDIUM, ClientInfo.MC_VERSION + " · " + ClientInfo.SHORT_VERSION, viewWidth - 28, midY, 10,
-			Colors.withAlpha(TEXT, a * 0.75f), Fonts.Align.RIGHT, 0.8f, false);
+			dev.mordo.kairo.gui.Theme.lookText() != 0 ? Colors.withAlpha(dev.mordo.kairo.gui.Theme.lookText(), a * 0.75f) : Colors.withAlpha(TEXT, a * 0.75f),
+			Fonts.Align.RIGHT, 0.8f, false);
 
 		drawHints(g, viewHeight - 44 + slide, a);
 	}
@@ -500,9 +513,10 @@ public final class RingPage extends Page {
 			float capW = keyCapWidth(i);
 			Shapes.glassRect(g, x, y, w, HINT_H, 7, tint, 0x1FFFFFFF, 1f, alpha);
 			Shapes.rect(g, x + 5, y + 5, capW, HINT_H - 10, 4, Colors.argb(0.10f * alpha, 0xFFFFFF), Colors.argb(0.22f * alpha, 0xFFFFFF), 1f);
-			Fonts.draw(g, Typeface.MONO_BOLD, HINT_KEYS[i], x + 5 + capW / 2, y + HINT_H / 2, HINT_CAP_SIZE, Colors.withAlpha(TEXT, alpha),
+			int hintInk = ink(tint, 0x1FFFFFFF);
+			Fonts.draw(g, Typeface.MONO_BOLD, HINT_KEYS[i], x + 5 + capW / 2, y + HINT_H / 2, HINT_CAP_SIZE, Colors.withAlpha(hintInk, alpha),
 				Fonts.Align.CENTER, 1, false);
-			Fonts.draw(g, Typeface.OUTFIT_MEDIUM, HINT_LABELS[i], x + 5 + capW + 8, y + HINT_H / 2, HINT_LABEL_SIZE, Colors.withAlpha(TEXT, alpha * 0.85f));
+			Fonts.draw(g, Typeface.OUTFIT_MEDIUM, HINT_LABELS[i], x + 5 + capW + 8, y + HINT_H / 2, HINT_LABEL_SIZE, Colors.withAlpha(hintInk, alpha * 0.85f));
 			x += w + HINT_GAP;
 		}
 	}

@@ -37,6 +37,8 @@ public final class VanillaStyle {
 		}
 		try {
 			look.panel(g, x, y, w, h, radius, tint, stroke, 1, opacity);
+			// The button's label (drawn next by Minecraft) sits on this surface.
+			Theme.onSurface(tint, stroke);
 			return true;
 		} catch (Throwable t) {
 			dev.mordo.kairo.api.Addons.lookFailed(look, t);

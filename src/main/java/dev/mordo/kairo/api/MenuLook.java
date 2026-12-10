@@ -72,6 +72,15 @@ public interface MenuLook {
 	}
 
 	/**
+	 * The colour for text drawn on a surface this look drew with {@code tint} and {@code stroke} (the same values
+	 * Kairo passed to panel() or sector() for it), opaque ARGB; 0 means textColor(). Lets a look that inverts some
+	 * surfaces (a black picked item on light cards, say) keep the text on them readable. Since Kairo 0.4.1.
+	 */
+	default int textColorOn(int tint, int stroke) {
+		return 0;
+	}
+
+	/**
 	 * The colour for text on the look's surfaces, opaque ARGB, or 0 to keep Kairo's own (light) text. A look with light
 	 * surfaces returns a dark colour here: Kairo's menus use it, and so do the labels of Minecraft's own buttons.
 	 */

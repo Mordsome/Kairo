@@ -25,12 +25,24 @@ public class VisualTour implements FabricClientGameTest {
 			new HudFlickerProbe().run(ctx);
 			return;
 		}
+		if (ShowcaseTour.flag("tour-041")) {
+			new Kairo041Tour().run(ctx);
+			return;
+		}
 		if (ShowcaseTour.flag("tour-loading")) {
 			new LoadingTour().run(ctx);
 			return;
 		}
 		if (ShowcaseTour.flag("tour-kairo98")) {
 			new Kairo98Tour().run(ctx);
+			return;
+		}
+		if (ShowcaseTour.flag("tour-liquidglass")) {
+			new LiquidGlassTour().run(ctx);
+			return;
+		}
+		if (ShowcaseTour.flag("tour-overload")) {
+			new OverloadTour().run(ctx);
 			return;
 		}
 		if (ShowcaseTour.flag("tour-commandbar")) {

@@ -59,6 +59,7 @@ public final class HudManager {
 	}
 
 	public static void renderAll(GuiGraphicsExtractor g, boolean preview) {
+		dev.mordo.kairo.gui.Theme.clearSurface();
 		for (HudElement element : ELEMENTS) {
 			if (isShown(element)) {
 				prepare(element, preview);
