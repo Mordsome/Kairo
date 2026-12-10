@@ -31,7 +31,7 @@ abstract class BlockOutlineMixin {
 		BlockOutline mod = ModuleManager.get(BlockOutline.class);
 		BlockOutlineRenderState state = levelState.blockOutlineRenderState;
 		// Kairo Void's block overlay (gliding from block to block) takes the outline's place. High contrast stays vanilla.
-		if (dev.mordo.kairo.render.VoidWorldFx.overlayReplacesOutline() && (state == null || !state.highContrast())) {
+		if (dev.mordo.kairo.part.PartHooks.style.outlineReplaced() && (state == null || !state.highContrast())) {
 			ci.cancel();
 			return;
 		}

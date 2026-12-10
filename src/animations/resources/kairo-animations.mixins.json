@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "dev.mordo.kairo.animations.mixin",
+	"plugin": "dev.mordo.kairo.animations.mixin.PartGate",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"FirstPersonAnimationMixin",
+		"HeldOutlineMixin",
+		"LivingEntitySwingMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

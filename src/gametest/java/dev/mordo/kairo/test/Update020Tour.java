@@ -310,7 +310,7 @@ final class Update020Tour {
 		ctx.runOnClient(mc -> {
 			MenuScreen menu = (MenuScreen) mc.gui.screen();
 			if (Edition.isVoid()) {
-				menu.voidVisuals().openVisual("Wallpaper colours");
+				((dev.mordo.kairo.gui.menu.VoidVisualsPage) menu.visualsPage()).openVisual("Wallpaper colours");
 			} else {
 				menu.visuals().select(5);
 			}

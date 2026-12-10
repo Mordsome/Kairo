@@ -76,7 +76,7 @@ public final class EmoteWheelScreen extends KairoScreen {
 		if (!favourites.isEmpty()) {
 			pages.add(new Page("Favourites", favourites));
 		}
-		for (Emotes.Kind kind : Emotes.Kind.values()) {
+		for (Emotes.Kind kind : Emotes.kinds()) {
 			pages.add(new Page(kind.label(), Emotes.of(kind)));
 		}
 		page = 0;

@@ -75,11 +75,15 @@ public final class CosmeticsPage extends PanelPage {
 	/** Emotes: one grid per page (dances, reactions...), hearts on your favourites (right-click a tile). */
 	private void emoteCategory(Cosmetics c) {
 		int index = categories.size();
-		SettingsList list = SettingsList.forSettings(host, "OPTIONS", List.of(c.emoteKey, c.emoteCamera, c.emoteBurst,
-			c.music1Name, c.music1, c.music1Bpm, c.music1Offset, c.music1Dance, c.music2Name, c.music2, c.music2Bpm, c.music2Offset, c.music2Dance,
-			c.musicVolume), false);
+		List<dev.mordo.kairo.core.settings.Setting<?>> options = new ArrayList<>(List.of(c.emoteKey, c.emoteCamera, c.emoteBurst));
+		if (Emotes.music != null) {
+			options.addAll(List.of(c.music1Name, c.music1, c.music1Bpm, c.music1Offset, c.music1Dance, c.music2Name, c.music2, c.music2Bpm,
+				c.music2Offset, c.music2Dance, c.musicVolume));
+		}
+		SettingsList list = SettingsList.forSettings(host, "OPTIONS", options, false);
+		List<Emotes.Kind> kinds = Emotes.kinds();
 		List<List<Tile>> groups = new ArrayList<>();
-		for (Emotes.Kind kind : Emotes.Kind.values()) {
+		for (Emotes.Kind kind : kinds) {
 			groups.add(emoteTiles(Emotes.of(kind)));
 		}
 		list.header((g, x, y, w, mx, my, fade, put) -> {
@@ -87,9 +91,8 @@ public final class CosmeticsPage extends PanelPage {
 			Fonts.draw(g, Typeface.OUTFIT_REGULAR, "Click to try one. Right-click to add it to your favourites (the first page of the wheel).", x, y + 6, 11,
 				Theme.text(0.55f, fade));
 			h += 24;
-			Emotes.Kind[] kinds = Emotes.Kind.values();
-			for (int i = 0; i < kinds.length; i++) {
-				Fonts.draw(g, Typeface.MONO_BOLD, kinds[i].label().toUpperCase(java.util.Locale.ROOT), x, y + h + 8, 8.5f, Theme.text(0.5f, fade),
+			for (int i = 0; i < kinds.size(); i++) {
+				Fonts.draw(g, Typeface.MONO_BOLD, kinds.get(i).label().toUpperCase(java.util.Locale.ROOT), x, y + h + 8, 8.5f, Theme.text(0.5f, fade),
 					Fonts.Align.LEFT, 2f, false);
 				h += 22;
 				h += layoutTiles(groups.get(i), g, x, y + h, w, fade, put) + 16;

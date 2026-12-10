@@ -89,7 +89,7 @@ final class NewFeaturesTour {
 			ctx.runOnClient(mc -> {
 				var menu = (dev.mordo.kairo.gui.menu.MenuScreen) mc.gui.screen();
 				if (isVoid) {
-					menu.voidVisuals().select(page);
+					((dev.mordo.kairo.gui.menu.VoidVisualsPage) menu.visualsPage()).select(page);
 				} else {
 					menu.visuals().select(page);
 				}

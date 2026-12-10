@@ -21,14 +21,4 @@ abstract class MinecraftMixin {
 		return all;
 	}
 
-	@org.spongepowered.asm.mixin.Shadow
-	private int missTime;
-
-	/** Kairo Void: an energy slash when you swing at the air or at something (not when you start mining). */
-	@org.spongepowered.asm.mixin.injection.Inject(method = "startAttack", at = @At("HEAD"))
-	private void kairo$slash(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
-		if (missTime <= 0) {
-			dev.mordo.kairo.render.VoidFx.onAttackKey((Minecraft) (Object) this);
-		}
-	}
 }

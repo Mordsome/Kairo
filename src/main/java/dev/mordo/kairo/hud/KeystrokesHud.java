@@ -162,7 +162,7 @@ public final class KeystrokesHud extends HudElement {
 	}
 
 	private static boolean ripples() {
-		return dev.mordo.kairo.render.Visuals.on() && dev.mordo.kairo.core.VoidSettings.INSTANCE.keyRipples.isOn();
+		return dev.mordo.kairo.render.Visuals.on() && dev.mordo.kairo.part.PartHooks.style.keyRipples();
 	}
 
 	/**

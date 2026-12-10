@@ -120,19 +120,14 @@ public final class MenuScreen extends KairoScreen {
 		return visuals;
 	}
 
-	private @Nullable VoidVisualsPage voidVisuals;
-
-	/** Kairo Void's card-grid Visuals page. */
-	public VoidVisualsPage voidVisuals() {
-		if (voidVisuals == null) {
-			voidVisuals = new VoidVisualsPage(this);
-		}
-		return voidVisuals;
-	}
+	private @Nullable Page editionVisuals;
 
 	/** The Visuals page for this edition. */
 	public Page visualsPage() {
-		return dev.mordo.kairo.core.Edition.isVoid() ? voidVisuals() : visuals();
+		if (editionVisuals == null) {
+			editionVisuals = dev.mordo.kairo.part.PartHooks.style.visualsPage(this);
+		}
+		return editionVisuals != null ? editionVisuals : visuals();
 	}
 
 	public SettingsPage settings() {

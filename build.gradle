@@ -9,6 +9,11 @@ base {
 	archivesName = project.archives_base_name
 }
 
+def kairoVersion = project.mod_version
+def versionParts = kairoVersion.tokenize('.')
+// Part addons are 2.<Kairo minor>.<Kairo patch>: always above the old unlock-only 1.0.0, one per Kairo build.
+def partVersion = "2.${versionParts[1]}.${versionParts.size() > 2 ? versionParts[2] : '0'}"
+
 repositories {
 	// Modrinth maven, only used to pull Sodium onto the dev runtime classpath.
 	exclusiveContent {
@@ -80,12 +85,41 @@ if (providers.gradleProperty('nokairo').isPresent()) {
 	}
 }
 
-// Add -Paddons=<jar or folder>[;<more>] to any run to load Kairo addons the way the launcher does (Fabric's
+// Dev runs load parts the way players get them: runClient is plain Kairo, runVoidClient (and -Pvoid) is Kairo Void
+// with its three parts, -Pmusic adds the Music addon, -Pparts=animations,combat-effects adds those to plain Kairo.
+// Add -Paddons=<jar or folder>[;<more>] to load other Kairo addons the way the launcher does (Fabric's
 // fabric.addMods), without copying them into run/mods.
-if (providers.gradleProperty('addons').isPresent()) {
-	def addonPaths = providers.gradleProperty('addons').get()
-	loom.runs.configureEach {
-		vmArg "-Dfabric.addMods=${addonPaths}"
+def partFile = { String task -> layout.buildDirectory.file("libs/parts/${[voidPartJar: 'kairo-void-visuals-' + project.mod_version, animationsJar: 'kairo-addon-animations-' + partVersion, combatEffectsJar: 'kairo-addon-combat-effects-' + partVersion, musicJar: 'kairo-addon-music-' + partVersion][task]}.jar").get().asFile.absolutePath }
+def partTasks = { boolean asVoid ->
+	def list = asVoid ? ['voidPartJar', 'animationsJar', 'combatEffectsJar'] : []
+	if (providers.gradleProperty('parts').isPresent()) {
+		providers.gradleProperty('parts').get().tokenize(',').each {
+			def t = [animations: 'animationsJar', 'combat-effects': 'combatEffectsJar', music: 'musicJar'][it.trim()]
+			if (t != null && !list.contains(t)) list << t
+		}
+	}
+	if (providers.gradleProperty('music').isPresent() && !list.contains('musicJar')) list << 'musicJar'
+	return list
+}
+def extraMods = { boolean asVoid ->
+	def paths = partTasks(asVoid).collect { partFile(it) }
+	if (providers.gradleProperty('addons').isPresent()) {
+		paths << providers.gradleProperty('addons').get()
+	}
+	return paths.join(File.pathSeparator)
+}
+def allVoid = providers.gradleProperty('void').isPresent()
+loom.runs.configureEach { run ->
+	boolean asVoid = allVoid || run.name == 'voidClient'
+	def mods = extraMods(asVoid)
+	if (!mods.isEmpty()) {
+		run.vmArg "-Dfabric.addMods=${mods}"
+	}
+}
+afterEvaluate {
+	tasks.matching { it.name.startsWith('run') }.configureEach { t ->
+		boolean asVoid = allVoid || t.name == 'runVoidClient'
+		t.dependsOn partTasks(asVoid)
 	}
 }
 
@@ -115,30 +149,92 @@ java {
 	withSourcesJar()
 }
 
-// Kairo Void: the same classes and assets, plus an edition marker and its own name. Built next to the main jar.
+// ---- Parts (since 0.5.0) ----
+// Each jar only carries what it uses. src/main is shared; the other source sets are parts that plug into it (see
+// dev.mordo.kairo.part.KairoPart) and never the other way round:
+//   void           Kairo Void's visuals, its Visuals page and shaders
+//   animations     attack, mining and inspect animations, held item looks
+//   combatEffects  hit particles, kill effects, the hit flash, damage numbers
+//   music          Now Playing, Music Visualiser, music emotes and the media helper
+// kairo-<v>.jar is main. kairo-void-<v>.jar is main with void, animations and combatEffects nested inside.
+// kairo-addon-animations / -combat-effects / -music-<2.minor.patch>.jar are the addon jars the Kairo Launcher installs.
+
+def voidSet = sourceSets.create('void')
+def animationsSet = sourceSets.create('animations')
+def combatSet = sourceSets.create('combatEffects')
+def musicSet = sourceSets.create('music')
+[animationsSet, combatSet, musicSet].each { set ->
+	set.compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+}
+// Void may use the two parts it always carries; the parts never use Void.
+voidSet.compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output + animationsSet.output + combatSet.output
+
+[voidSet, animationsSet, combatSet, musicSet].each { set ->
+	tasks.named(set.processResourcesTaskName, ProcessResources) {
+		inputs.property 'version', kairoVersion
+		inputs.property 'partVersion', partVersion
+		filesMatching('fabric.mod.json') {
+			expand 'version': kairoVersion, 'partVersion': partVersion
+		}
+	}
+}
+
+// One jar per part. The part's own fabric.mod.json says which Kairo build it belongs to.
+def partJar = { String name, String fileName, SourceSet set, String ver ->
+	tasks.register(name, Jar) {
+		group = 'build'
+		description = "Builds the ${fileName} part jar."
+		archiveBaseName = fileName
+		archiveVersion = ver
+		destinationDirectory = layout.buildDirectory.dir('libs/parts')
+		from(set.output)
+		from('LICENSE') {
+			rename { 'LICENSE_kairo' }
+		}
+		manifest {
+			attributes('Fabric-Mapping-Namespace': 'official', 'Fabric-Minecraft-Version': project.minecraft_version)
+		}
+	}
+}
+partJar('voidPartJar', 'kairo-void-visuals', voidSet, kairoVersion)
+partJar('animationsJar', 'kairo-addon-animations', animationsSet, partVersion)
+partJar('combatEffectsJar', 'kairo-addon-combat-effects', combatSet, partVersion)
+partJar('musicJar', 'kairo-addon-music', musicSet, partVersion)
+def builtIntoVoid = ['voidPartJar', 'animationsJar', 'combatEffectsJar']
+
+// Kairo Void: Kairo's own classes and assets under its own name, an edition marker, and its three parts nested
+// (Fabric's jar-in-jar), so the code of each exists only once.
 tasks.register('voidJar', Jar) {
 	group = 'build'
-	description = 'Builds the Kairo Void jar from the same code.'
+	description = 'Builds the Kairo Void jar: Kairo with Void, Animations and Combat Effects built in.'
 	archiveBaseName = 'kairo-void'
+	dependsOn builtIntoVoid
+	def nested = builtIntoVoid.collect { tasks.named(it).flatMap { it.archiveFileName } }
 	from(sourceSets.main.output) {
 		filesMatching('fabric.mod.json') {
+			def names = nested.collect { it.get() }
 			filter { String line ->
+				def jarsLine = '\t"jars": [' + names.collect { '{ "file": "META-INF/jars/' + it + '" }' }.join(', ') + '],'
 				line.replace('"name": "Kairo Client"', '"name": "Kairo Void"')
 					.replaceAll('"description": ".*"', '"description": "The dark, PvP-focused edition of Kairo: flat grey menus and over-the-top combat, sky and menu visuals. Visual and client-side only, no cheats."')
+					.replace('\t"environment": "client",', '\t"environment": "client",\n' + jarsLine)
 			}
 		}
+	}
+	into('META-INF/jars') {
+		builtIntoVoid.each { from(tasks.named(it)) }
 	}
 	// The same namespace marker Loom puts on the main jar (26.x is unobfuscated: official names).
 	manifest {
 		attributes('Fabric-Mapping-Namespace': 'official', 'Fabric-Minecraft-Version': project.minecraft_version)
 	}
-	from('src/void/resources')
+	from('src/void/edition')
 	from('LICENSE') {
 		rename { 'LICENSE_kairo' }
 	}
 	from('THIRD_PARTY_NOTICES.md')
 }
-tasks.named('assemble') { dependsOn 'voidJar' }
+tasks.named('assemble') { dependsOn 'voidJar', 'animationsJar', 'combatEffectsJar', 'musicJar' }
 
 // Ship the licence inside the jar (GPL-3.0 asks for it to travel with the program).
 jar {
@@ -152,3 +248,7 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = 'UTF-8'
 }
+
+// The visual tests open Void's pages and the parts' settings, so they compile against every part. At run time the
+// parts come in as mods (see above), never twice.
+sourceSets.gametest.compileClasspath += sourceSets.getByName('void').output + sourceSets.animations.output + sourceSets.combatEffects.output + sourceSets.music.output

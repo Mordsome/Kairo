@@ -16,7 +16,7 @@ abstract class GuiRendererMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;prepare()V"))
 	private void kairo$blurBeforeGui(CallbackInfo ci) {
 		dev.mordo.kairo.render.background.MenuBackground.renderIfRequested(); // custom image/GIF backdrop first
-		dev.mordo.kairo.render.background.VoidPanorama.renderIfRequested(); // or Void's drawn space scene
+		dev.mordo.kairo.part.PartHooks.run(dev.mordo.kairo.part.PartHooks.BEFORE_GUI); // or Void's drawn space scene
 		Blur.renderIfRequested();
 	}
 }

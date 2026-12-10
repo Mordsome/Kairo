@@ -185,6 +185,8 @@ public final class ClientSettings extends SettingHolder {
 	public final dev.mordo.kairo.core.settings.TextSetting favouriteScreenshots = add(new dev.mordo.kairo.core.settings.TextSetting(
 		"favourite_screenshots", "Favourite screenshots", "", 20000).hidden());
 	public final BooleanSetting addonsNoticeShown = add(new BooleanSetting("addons_notice_shown", "Addons notice shown", false).hidden());
+	/** 0.5.0: the notice also covers Music (in both editions). */
+	public final BooleanSetting musicNoticeShown = add(new BooleanSetting("music_notice_shown", "Music notice shown", false).hidden());
 	// Shortcut buttons into Kairo's menus (see MenuShortcuts), each one switchable.
 	public final BooleanSetting pauseKairoButton = add(new BooleanSetting("pause_kairo_button", "Pause menu: Kairo button", true)
 		.description("Opens the ring"));

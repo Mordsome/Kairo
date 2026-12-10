@@ -17,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import java.util.Set;
+import dev.mordo.kairo.animations.HandAnimations;
 
 /**
  * Showcase screenshots for the README and the release page (build/tour-showcase): the menus, then a normal world with
@@ -296,7 +297,7 @@ final class ShowcaseTour {
 			ctx.runOnClient(mc -> {
 				var menu = (MenuScreen) mc.gui.screen();
 				if (isVoid) {
-					menu.voidVisuals().select(page);
+					((dev.mordo.kairo.gui.menu.VoidVisualsPage) menu.visualsPage()).select(page);
 				} else {
 					menu.visuals().select(page);
 				}
@@ -411,19 +412,19 @@ final class ShowcaseTour {
 		long[] t0 = new long[1];
 		ctx.runOnClient(mc -> {
 			t0[0] = System.nanoTime();
-			dev.mordo.kairo.render.HandAnimations.testClock = t0[0];
+			dev.mordo.kairo.animations.HandAnimations.testClock = t0[0];
 			dev.mordo.kairo.render.VoidFx.testClock = t0[0];
 		});
 		input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(1);
 		ctx.runOnClient(mc -> {
-			dev.mordo.kairo.render.HandAnimations.testClock = t0[0] + 70_000_000L;
+			dev.mordo.kairo.animations.HandAnimations.testClock = t0[0] + 70_000_000L;
 			dev.mordo.kairo.render.VoidFx.testClock = t0[0] + 90_000_000L;
 		});
 		ctx.waitTicks(2);
 		shot("32_hit");
 		ctx.runOnClient(mc -> {
-			dev.mordo.kairo.render.HandAnimations.testClock = 0;
+			dev.mordo.kairo.animations.HandAnimations.testClock = 0;
 			dev.mordo.kairo.render.VoidFx.testClock = 0;
 		});
 		ctx.waitTicks(15);
@@ -520,18 +521,18 @@ final class ShowcaseTour {
 		long[] t0 = new long[1];
 		ctx.runOnClient(mc -> {
 			t0[0] = System.nanoTime();
-			dev.mordo.kairo.render.HandAnimations.testClock = t0[0];
+			dev.mordo.kairo.animations.HandAnimations.testClock = t0[0];
 		});
 		input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		ctx.waitTicks(1);
 		for (int ms : new int[]{30, 55, 85}) {
-			ctx.runOnClient(mc -> dev.mordo.kairo.render.HandAnimations.testClock = t0[0] + ms * 1_000_000L);
+			ctx.runOnClient(mc -> dev.mordo.kairo.animations.HandAnimations.testClock = t0[0] + ms * 1_000_000L);
 			ctx.waitTicks(2);
 			shot("46_energy_blade_" + ms);
 		}
-		ctx.runOnClient(mc -> dev.mordo.kairo.render.HandAnimations.testClock = 0);
+		ctx.runOnClient(mc -> dev.mordo.kairo.animations.HandAnimations.testClock = 0);
 		ctx.waitTicks(20);
-		for (var style : dev.mordo.kairo.core.VoidSettings.HudStyle.values()) {
+		for (var style : dev.mordo.kairo.hud.HudStyle.values()) {
 			ctx.runOnClient(mc -> vs.hudStyle.set(style));
 			input.holdKey(key(InputConstants.KEY_W));
 			ctx.waitTicks(2);

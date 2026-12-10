@@ -15,12 +15,4 @@ abstract class ItemActivationMixin {
 		return Math.max(1, Math.round(ticks * ModuleManager.get(TotemPops.class).duration()));
 	}
 
-	/** Kairo Void: the totem pop blast (golden rays and a slow ripple). */
-	@org.spongepowered.asm.mixin.injection.Inject(method = "activate", at = @org.spongepowered.asm.mixin.injection.At("HEAD"))
-	private void kairo$blast(net.minecraft.world.item.ItemStack stack, net.minecraft.util.RandomSource random,
-							   org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
-		if (stack.has(net.minecraft.core.component.DataComponents.DEATH_PROTECTION)) {
-			dev.mordo.kairo.render.VoidFx.onTotemPop();
-		}
-	}
 }

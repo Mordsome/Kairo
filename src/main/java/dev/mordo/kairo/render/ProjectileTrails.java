@@ -93,6 +93,6 @@ public final class ProjectileTrails {
 			double sin = Math.sin(a);
 			dev.mordo.kairo.render.LightParticles.add(level, i % 4 == 0 ? ParticleTypes.REVERSE_PORTAL : dust, at.x + cos * 0.3, at.y + 0.1, at.z + sin * 0.3, cos * 0.22, 0.01, sin * 0.22);
 		}
-		VoidFx.crystalPop(at.add(0, 0.5, 0));
+		dev.mordo.kairo.part.PartHooks.style.lightBurst(at.add(0, 0.5, 0));
 	}
 }

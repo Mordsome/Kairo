@@ -11,7 +11,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class EntityRemovalMixin {
 	@Inject(method = "onClientRemoval", at = @At("HEAD"))
 	private void kairo$crystalGone(CallbackInfo ci) {
-		dev.mordo.kairo.render.CrystalFx.removed((Entity) (Object) this);
+		for (var hook : dev.mordo.kairo.part.PartHooks.ENTITY_REMOVED) {
+			hook.accept((Entity) (Object) this);
+		}
 		dev.mordo.kairo.render.ProjectileTrails.removed((Entity) (Object) this);
 	}
 }

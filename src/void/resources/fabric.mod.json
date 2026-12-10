@@ -1,0 +1,30 @@
+{
+	"schemaVersion": 1,
+	"id": "kairo-void-visuals",
+	"version": "${version}",
+	"name": "Kairo Void visuals",
+	"description": "Kairo Void's in-game visuals, sky and Visuals page. Built into Kairo Void.",
+	"authors": [
+		"Mordsome"
+	],
+	"license": "GPL-3.0-only",
+	"environment": "client",
+	"entrypoints": {
+		"kairo:part": [
+			"dev.mordo.kairo.voidfx.VoidPart"
+		]
+	},
+	"mixins": [
+		{
+			"config": "kairo-void.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"kairo": "*",
+		"minecraft": "~26.3"
+	},
+	"custom": {
+		"kairo:part": { "id": "void", "kairo": "${version}" }
+	}
+}

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import dev.mordo.kairo.animations.HandAnimations;
 
 /**
  * Screenshots of Kairo Void (./gradlew runClientGameTest -Pvoid): its flat menus, trimmed wardrobe, and the
@@ -151,21 +152,21 @@ final class VoidTour {
 			long[] s0 = new long[1];
 			ctx.runOnClient(mc -> {
 				s0[0] = System.nanoTime();
-				dev.mordo.kairo.render.HandAnimations.testClock = s0[0];
+				dev.mordo.kairo.animations.HandAnimations.testClock = s0[0];
 			});
 			input.pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 			ctx.waitTicks(1);
 			for (int ms : new int[]{25, 50, 90}) {
-				ctx.runOnClient(mc -> dev.mordo.kairo.render.HandAnimations.testClock = s0[0] + ms * 1_000_000L);
+				ctx.runOnClient(mc -> dev.mordo.kairo.animations.HandAnimations.testClock = s0[0] + ms * 1_000_000L);
 				ctx.waitTicks(1);
 				ctx.takeScreenshot("void_19_blade_" + style.toLowerCase(java.util.Locale.ROOT) + "_" + ms);
 			}
-			ctx.runOnClient(mc -> dev.mordo.kairo.render.HandAnimations.testClock = 0);
+			ctx.runOnClient(mc -> dev.mordo.kairo.animations.HandAnimations.testClock = 0);
 			ctx.waitTicks(25);
 		}
 		ctx.runOnClient(mc -> dev.mordo.kairo.core.GameVisuals.INSTANCE.swingStyle.reset());
 		// HUD styles, with a key held (pop and ripple on the W key).
-		for (var style : dev.mordo.kairo.core.VoidSettings.HudStyle.values()) {
+		for (var style : dev.mordo.kairo.hud.HudStyle.values()) {
 			ctx.runOnClient(mc -> dev.mordo.kairo.core.VoidSettings.INSTANCE.hudStyle.set(style));
 			input.holdKey(key(InputConstants.KEY_W));
 			ctx.waitTicks(2);
@@ -330,7 +331,7 @@ final class VoidTour {
 		ctx.takeScreenshot("void_12_visuals");
 		for (int i = 1; i <= 8; i++) {
 			int index = i;
-			ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.MenuScreen) mc.gui.screen()).voidVisuals().select(index));
+			ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((dev.mordo.kairo.gui.menu.MenuScreen) mc.gui.screen()).visualsPage()).select(index));
 			ctx.waitTicks(16);
 			ctx.takeScreenshot("void_12_visuals_" + i);
 		}

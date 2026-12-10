@@ -91,6 +91,9 @@ public final class Addons {
 		for (EntrypointContainer<KairoAddon> container : all) {
 			ModMetadata meta = container.getProvider().getMetadata();
 			String id = meta.getId();
+			if (meta.containsCustomValue(dev.mordo.kairo.part.Parts.ENTRYPOINT)) {
+				continue; // a part of Kairo (Animations, Combat Effects, Music): started by Parts, listed with the addons there
+			}
 			String winner = pushedOut.get(addonId(id));
 			if (winner != null) {
 				Kairo.LOGGER.warn("Addon {} doesn't go together with {}: not loaded (turn one of them off in the launcher)", meta.getName(), winner);

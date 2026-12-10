@@ -1,0 +1,27 @@
+{
+	"required": true,
+	"package": "dev.mordo.kairo.voidfx.mixin",
+	"plugin": "dev.mordo.kairo.voidfx.mixin.PartGate",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"BlockBreakFxMixin",
+		"BlockPlaceFxMixin",
+		"EndCrystalRendererMixin",
+		"LivingEntityFlashMixin",
+		"LivingEntityLookMixin",
+		"LivingEntityRenderStateMixin",
+		"NametagMixin",
+		"OverlayTextureAccessor",
+		"VoidAttackMixin",
+		"VoidAvatarMixin",
+		"VoidHeldMixin",
+		"VoidParticleMixin",
+		"VoidTotemMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

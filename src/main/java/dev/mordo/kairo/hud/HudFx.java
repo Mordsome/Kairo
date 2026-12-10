@@ -1,8 +1,7 @@
 package dev.mordo.kairo.hud;
 
 import dev.mordo.kairo.core.Edition;
-import dev.mordo.kairo.core.VoidSettings;
-import dev.mordo.kairo.core.VoidSettings.HudStyle;
+import dev.mordo.kairo.hud.HudStyle;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
@@ -17,7 +16,7 @@ public final class HudFx {
 	}
 
 	public static HudStyle style() {
-		return dev.mordo.kairo.render.Visuals.on() ? VoidSettings.INSTANCE.hudStyle.get() : HudStyle.CLASSIC;
+		return dev.mordo.kairo.render.Visuals.on() ? dev.mordo.kairo.part.PartHooks.style.hudStyle() : HudStyle.CLASSIC;
 	}
 
 	public static boolean styled() {

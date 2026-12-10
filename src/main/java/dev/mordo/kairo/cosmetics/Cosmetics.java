@@ -227,7 +227,7 @@ public final class Cosmetics extends Module {
 		WIGGLE("Wiggle", Emotes.Emote.WIGGLE);
 
 		private final String label;
-		final Emotes.Emote emote;
+		public final Emotes.Emote emote;
 
 		MusicDance(String label, Emotes.Emote emote) {
 			this.label = label;

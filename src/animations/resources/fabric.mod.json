@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "kairo-addon-animations",
+	"version": "${partVersion}",
+	"name": "Kairo Addon: Animations",
+	"description": "Attack, mining and inspect animations, the swing trail, held item looks and the shimmer colour for Kairo.",
+	"authors": [
+		"Mordsome"
+	],
+	"license": "GPL-3.0-only",
+	"icon": "assets/kairo-addon-animations/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"kairo:part": [
+			"dev.mordo.kairo.animations.AnimationsPart"
+		],
+		"kairo:addon": [
+			"dev.mordo.kairo.animations.AnimationsPart"
+		]
+	},
+	"mixins": [
+		{
+			"config": "kairo-animations.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"kairo": "*",
+		"minecraft": "~26.3"
+	},
+	"custom": {
+		"kairo:part": { "id": "animations", "kairo": "${version}" },
+		"kairo:addon": { "api": 1, "editions": ["kairo", "void"] }
+	}
+}

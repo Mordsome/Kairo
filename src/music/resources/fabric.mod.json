@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "kairo-addon-music",
+	"version": "${partVersion}",
+	"name": "Kairo Addon: Music",
+	"description": "Now Playing, the Music Visualiser and music emotes for Kairo and Kairo Void.",
+	"authors": [
+		"Mordsome"
+	],
+	"license": "GPL-3.0-only",
+	"icon": "assets/kairo-addon-music/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"kairo:part": [
+			"dev.mordo.kairo.music.MusicPart"
+		],
+		"kairo:addon": [
+			"dev.mordo.kairo.music.MusicPart"
+		]
+	},
+	"depends": {
+		"kairo": "*",
+		"minecraft": "~26.3"
+	},
+	"custom": {
+		"kairo:part": { "id": "music", "kairo": "${version}" },
+		"kairo:addon": { "api": 1, "editions": ["kairo", "void"] }
+	}
+}

@@ -45,8 +45,9 @@ public interface AddonRegistrar {
 	void mod(Module mod);
 
 	/**
-	 * Turns on a part of plain Kairo that only comes with an addon (since Kairo 0.4.0): "animations" or
-	 * "combat-effects" (see {@link Features}). In Kairo Void everything is always there.
+	 * Kairo 0.4 only: turned on a part of plain Kairo that came with an addon ("animations" or "combat-effects"). Since
+	 * 0.5.0 the code lives in the addon itself, so this does nothing but ask the player to update the old addon.
 	 */
+	@Deprecated
 	void unlock(String feature);
 }

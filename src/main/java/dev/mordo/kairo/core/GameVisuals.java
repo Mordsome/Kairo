@@ -271,7 +271,7 @@ public final class GameVisuals extends SettingHolder {
 
 	public final dev.mordo.kairo.core.settings.KeybindSetting inspectKey = add(new dev.mordo.kairo.core.settings.KeybindSetting("inspect_key",
 		"Inspect key", dev.mordo.kairo.core.keybinds.Keybind.keyboard(com.mojang.blaze3d.platform.InputConstants.KEY_V))
-		.onPress(dev.mordo.kairo.render.HandAnimations::inspect)
+		.onPress(() -> dev.mordo.kairo.part.PartHooks.inspect.run())
 		.<dev.mordo.kairo.core.settings.KeybindSetting>description("Show off the item in your hand; attacking or using it stops"));
 	public final EnumSetting<InspectStyle> inspectStyle = add(new EnumSetting<>("inspect_style", "Inspect animation", InspectStyle.LOOK_OVER));
 
@@ -352,8 +352,7 @@ public final class GameVisuals extends SettingHolder {
 			return false;
 		}
 		return swingStyle.get() != SwingStyle.VANILLA || miningStyle.get() != MiningStyle.VANILLA
-			|| Math.abs(swingDuration.floatValue() - 1f) > 0.01f || swingTrail.isOn() || dev.mordo.kairo.render.HandAnimations.inspecting()
-			|| dev.mordo.kairo.render.VoidFx.energyBlades();
+			|| Math.abs(swingDuration.floatValue() - 1f) > 0.01f || swingTrail.isOn() || dev.mordo.kairo.part.PartHooks.handsBusy();
 	}
 
 	/** True when any screen effect is on. */

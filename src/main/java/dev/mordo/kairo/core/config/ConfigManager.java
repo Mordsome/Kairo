@@ -52,6 +52,11 @@ public final class ConfigManager {
 
 	private static volatile boolean dirty;
 	private static volatile long lastChange;
+	/**
+	 * Saved settings of mods and looks that aren't loaded right now (an addon that was removed, a part that is missing).
+	 * They are written back unchanged, so the choices come back when the addon does.
+	 */
+	private static JsonObject unknownHolders = new JsonObject();
 	/** While loading, setting changes must not schedule saves. */
 	private static boolean loading;
 
@@ -97,6 +102,9 @@ public final class ConfigManager {
 		root.addProperty("configVersion", CONFIG_VERSION);
 		root.addProperty("pvpMode", PvpMode.isActiveForReal());
 		JsonObject holders = new JsonObject();
+		for (var kept : unknownHolders.entrySet()) {
+			holders.add(kept.getKey(), kept.getValue());
+		}
 		for (SettingHolder holder : ModuleManager.allHolders()) {
 			holders.add(holder.id(), writeHolder(holder));
 		}
@@ -129,6 +137,7 @@ public final class ConfigManager {
 		Path file = profileFile(activeProfile);
 		loading = true;
 		try {
+			unknownHolders = new JsonObject();
 			resetAllSilently();
 			if (Files.exists(file)) {
 				JsonObject root = readJson(file);
@@ -169,10 +178,18 @@ public final class ConfigManager {
 
 		JsonObject holders = root.has("holders") && root.get("holders").isJsonObject()
 			? root.getAsJsonObject("holders") : new JsonObject();
+		java.util.Set<String> known = new java.util.HashSet<>();
 		for (SettingHolder holder : ModuleManager.allHolders()) {
+			known.add(holder.id());
 			JsonElement element = holders.get(holder.id());
 			if (element != null && element.isJsonObject()) {
 				readHolder(holder, element.getAsJsonObject());
+			}
+		}
+		unknownHolders = new JsonObject();
+		for (var entry : holders.entrySet()) {
+			if (!known.contains(entry.getKey()) && entry.getValue().isJsonObject()) {
+				unknownHolders.add(entry.getKey(), entry.getValue());
 			}
 		}
 	}

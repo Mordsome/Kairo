@@ -168,32 +168,19 @@ public final class WelcomeScreen extends MainMenuBase {
 	// ---- Kairo Void: a whole look, and how much of it ----
 
 	private void buildPresetStep() {
-		if (!dev.mordo.kairo.core.Edition.isVoid()) {
-			return;
-		}
-		String[] picks = {"Void", "Frostbite", "Hellfire", "Nebula", "Sakura", "Retrowave", "Abyssal", "Clean"};
-		for (String name : picks) {
-			for (dev.mordo.kairo.core.VoidPresets.Preset p : dev.mordo.kairo.core.VoidPresets.ALL) {
-				if (p.name().equals(name)) {
-					widgets(Kind.PRESET).add(new Card(p.name(), p.description(), () -> dev.mordo.kairo.core.VoidPresets.active(p),
-						() -> dev.mordo.kairo.core.VoidPresets.apply(p), (g, x, y, w, h, a) -> dev.mordo.kairo.gui.menu.VisualPreviews.preset(g, p, x, y, w, h, a)));
-				}
-			}
+		for (var pick : dev.mordo.kairo.part.PartHooks.style.welcomePresets()) {
+			var art = pick.art();
+			widgets(Kind.PRESET).add(new Card(pick.name(), pick.description(), pick.chosen(), pick.apply(),
+				art == null ? (g, x, y, w, h, a) -> { } : art::draw));
 		}
 	}
 
 	private void buildQualityStep() {
-		if (!dev.mordo.kairo.core.Edition.isVoid()) {
-			return;
-		}
-		var vs = dev.mordo.kairo.core.VoidSettings.INSTANCE;
-		var levels = dev.mordo.kairo.core.VoidSettings.Quality.values();
-		String[] lines = {"Blades and flashes, a light sky. For older PCs", "Shockwaves, hit-stop and the cosmic sky",
-			"Adds the planet, aurora and shooting stars", "Everything, turned up: deeper fog, brighter blades"};
-		for (int i = 0; i < 4; i++) {
-			var level = levels[i];
+		var levels = dev.mordo.kairo.part.PartHooks.style.welcomeQuality();
+		for (int i = 0; i < levels.size(); i++) {
+			var level = levels.get(i);
 			int index = i;
-			widgets(Kind.QUALITY).add(new Card(level.label(), lines[i], () -> vs.quality.get() == level, () -> vs.quality.set(level),
+			widgets(Kind.QUALITY).add(new Card(level.name(), level.description(), level.chosen(), level.apply(),
 				(g, x, y, w, h, a) -> qualityArt(g, index, x, y, w, h, a)));
 		}
 	}
@@ -786,17 +773,9 @@ public final class WelcomeScreen extends MainMenuBase {
 
 	/** A dimmed atmosphere scene that changes every few seconds (behind the Void column). */
 	private static void voidBackdrop(GuiGraphicsExtractor g, float x, float y, float w, float h, float a) {
-		var all = dev.mordo.kairo.core.VoidSettings.Atmosphere.values();
-		double t = System.currentTimeMillis() / 3500.0;
-		int i = (int) Math.floor(t) % (all.length - 1) + 1;
-		int next = i % (all.length - 1) + 1;
-		float k = (float) Math.clamp((t - Math.floor(t) - 0.8) / 0.2, 0, 1);
-		dev.mordo.kairo.gui.menu.VisualPreviews.atmosphere(g, all[i], x, y, w, h, a * 0.6f * (1 - k));
-		if (k > 0) {
-			dev.mordo.kairo.gui.menu.VisualPreviews.atmosphere(g, all[next], x, y, w, h, a * 0.6f * k);
-		}
-		Shapes.rect(g, x, y, w, h, dev.mordo.kairo.gui.widgets.VisualCard.ART_RADIUS, Colors.argb(0.45f * a, 0x000000));
+		dev.mordo.kairo.part.PartHooks.style.welcomeBackdrop(g, x, y, w, h, a);
 	}
+
 	private static String keyName() {
 		String name = dev.mordo.kairo.core.keybinds.ClientKeybinds.INSTANCE.openMenu.get().displayName().getString();
 		return name.toUpperCase(java.util.Locale.ROOT).replace("RIGHT ", "R").replace("LEFT ", "L");

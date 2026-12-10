@@ -2,7 +2,6 @@ package dev.mordo.kairo.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.Theme;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import org.joml.Vector3f;
@@ -16,17 +15,13 @@ public final class GlowGeo {
 	private GlowGeo() {
 	}
 
-	// ---- colours ----
-
-	/** A colour for an effect: {@code t} is a position 0..1 along it (rainbow and two-tone use it). */
-	public static int color(VoidSettings.FxColor mode, float t, float time) {
-		int accent = Theme.accent() | 0xFF000000;
-		return switch (mode) {
-			case ACCENT -> accent;
-			case RAINBOW -> Colors.hsv((t + time * 0.08f) % 1f, 0.7f, 1f);
-			case DUO -> Colors.lerp(accent, 0xFFFFFFFF, 0.5f + 0.5f * (float) Math.sin(t * Math.PI * 2 + time * 1.5));
-			case CUSTOM -> VoidSettings.INSTANCE.fxCustomColor.argb() | 0xFF000000;
-		};
+	/** A soft flat disc of light lying on the ground at the pose's origin (rare dropped items). */
+	public static void groundGlow(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, float radius, int color, float alpha) {
+		Vector3f c = new Vector3f(0, 0.02f, 0);
+		Vector3f x = new Vector3f(1, 0, 0);
+		Vector3f z = new Vector3f(0, 0, 1);
+		collector.submitCustomGeometry(poseStack, dev.mordo.kairo.cosmetics.Geo.glowType(),
+			(pose, b) -> disc(pose, b, c, x, z, radius, Colors.withAlpha(color, Math.min(1, alpha)), 24));
 	}
 
 	// ---- shapes ----

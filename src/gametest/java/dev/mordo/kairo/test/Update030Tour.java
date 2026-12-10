@@ -29,6 +29,9 @@ import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Random;
+import dev.mordo.kairo.music.MediaHelper;
+import dev.mordo.kairo.music.NowPlayingHud;
+import dev.mordo.kairo.music.VisualizerHud;
 
 /**
  * Kairo Void 0.3.0: the intro, the custom sky and living aurora, auras, glyphs, trails, your look, hit impacts,
@@ -627,8 +630,8 @@ final class Update030Tour {
 	private void newMods(ClientGameTestContext ctx, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext server) {
 		var time = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.TimeChanger.class);
 		var weather = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.WeatherChanger.class);
-		var playing = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.hud.NowPlayingHud.class);
-		var visualizer = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.hud.VisualizerHud.class);
+		var playing = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.music.NowPlayingHud.class);
+		var visualizer = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.music.VisualizerHud.class);
 		server.runCommand("time set 6000");
 		server.runCommand("weather clear");
 		server.runCommand("tp @p 0 -60 0 0 -20");
@@ -667,31 +670,31 @@ final class Update030Tour {
 		ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK weather back to real: rain {}", mc.level.getRainLevel(1)));
 		// Now Playing and the visualiser, fed with a stand-in song and sound (the test never starts the helper).
 		ctx.runOnClient(mc -> {
-			dev.mordo.kairo.sound.MediaHelper.testTrack = new dev.mordo.kairo.sound.MediaHelper.Track(true, true, 83_000, 225_000, "Spotify",
+			dev.mordo.kairo.music.MediaHelper.testTrack = new dev.mordo.kairo.music.MediaHelper.Track(true, true, 83_000, 225_000, "Spotify",
 				"A Song With A Rather Long Title That Has To Scroll", "Some Artist", 0, System.nanoTime());
 			turn(playing, true);
 			turn(visualizer, true);
 		});
-		for (var style : dev.mordo.kairo.hud.VisualizerHud.Style.values()) {
+		for (var style : dev.mordo.kairo.music.VisualizerHud.Style.values()) {
 			ctx.runOnClient(mc -> visualizer.style.set(style));
 			for (int i = 0; i < 6; i++) {
 				int frame = i + style.ordinal() * 6;
 				ctx.runOnClient(mc -> {
-					float[] bands = new float[dev.mordo.kairo.sound.MediaHelper.BANDS];
+					float[] bands = new float[dev.mordo.kairo.music.MediaHelper.BANDS];
 					for (int b = 0; b < bands.length; b++) {
 						bands[b] = (float) Math.clamp(0.5 + 0.3 * Math.sin(b * 0.5 + frame * 0.9) + 0.25 * Math.sin(b * 1.3 - frame * 0.5) - b * 0.008, 0.1, 1);
 					}
-					dev.mordo.kairo.sound.MediaHelper.testBands = bands;
+					dev.mordo.kairo.music.MediaHelper.testBands = bands;
 				});
 				ctx.waitTicks(1);
 			}
 			shot(ctx, "72_music_" + style.name().toLowerCase());
 		}
 		ctx.runOnClient(mc -> {
-			playing.layout.set(dev.mordo.kairo.hud.NowPlayingHud.Layout.LINE);
+			playing.layout.set(dev.mordo.kairo.music.NowPlayingHud.Layout.LINE);
 			visualizer.style.reset();
-			visualizer.paint.set(dev.mordo.kairo.hud.VisualizerHud.Paint.RAINBOW);
-			dev.mordo.kairo.sound.MediaHelper.testTrack = new dev.mordo.kairo.sound.MediaHelper.Track(true, false, 61_000, 0, "Chrome", "A video",
+			visualizer.paint.set(dev.mordo.kairo.music.VisualizerHud.Paint.RAINBOW);
+			dev.mordo.kairo.music.MediaHelper.testTrack = new dev.mordo.kairo.music.MediaHelper.Track(true, false, 61_000, 0, "Chrome", "A video",
 				"A channel", 0, System.nanoTime());
 		});
 		ctx.waitTicks(8);
@@ -701,8 +704,8 @@ final class Update030Tour {
 			visualizer.paint.reset();
 			turn(playing, false);
 			turn(visualizer, false);
-			dev.mordo.kairo.sound.MediaHelper.testTrack = null;
-			dev.mordo.kairo.sound.MediaHelper.testBands = null;
+			dev.mordo.kairo.music.MediaHelper.testTrack = null;
+			dev.mordo.kairo.music.MediaHelper.testBands = null;
 		});
 		ctx.waitTicks(3);
 	}
@@ -710,23 +713,23 @@ final class Update030Tour {
 	// ---- the real media helper (only with build/tour-media: it starts PowerShell and listens to this PC) ----
 
 	private void realMedia(ClientGameTestContext ctx) {
-		var playing = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.hud.NowPlayingHud.class);
-		var visualizer = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.hud.VisualizerHud.class);
+		var playing = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.music.NowPlayingHud.class);
+		var visualizer = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.music.VisualizerHud.class);
 		ctx.runOnClient(mc -> {
 			System.setProperty("kairo.media.inTests", "true");
-			Kairo.LOGGER.info("CHECK media helper before the mods are on: running {}", dev.mordo.kairo.sound.MediaHelper.running());
+			Kairo.LOGGER.info("CHECK media helper before the mods are on: running {}", dev.mordo.kairo.music.MediaHelper.running());
 			turn(playing, true);
 			turn(visualizer, true);
 		});
 		ctx.waitTicks(160);
 		ctx.runOnClient(mc -> {
-			var track = dev.mordo.kairo.sound.MediaHelper.track();
+			var track = dev.mordo.kairo.music.MediaHelper.track();
 			float loudest = 0;
-			for (float band : dev.mordo.kairo.sound.MediaHelper.bands()) {
+			for (float band : dev.mordo.kairo.music.MediaHelper.bands()) {
 				loudest = Math.max(loudest, band);
 			}
 			Kairo.LOGGER.info("CHECK media helper with the mods on: running {}, hearing {}, loudest band {}, something playing known {}, app '{}', length {} ms, cover {}",
-				dev.mordo.kairo.sound.MediaHelper.running(), dev.mordo.kairo.sound.MediaHelper.hearing(), loudest, track.known(), track.app(),
+				dev.mordo.kairo.music.MediaHelper.running(), dev.mordo.kairo.music.MediaHelper.hearing(), loudest, track.known(), track.app(),
 				track.lengthMs(), track.cover());
 		});
 		shot(ctx, "74_real_media");
@@ -736,7 +739,7 @@ final class Update030Tour {
 		});
 		ctx.waitTicks(30);
 		ctx.runOnClient(mc -> {
-			Kairo.LOGGER.info("CHECK media helper after the mods are off: running {}", dev.mordo.kairo.sound.MediaHelper.running());
+			Kairo.LOGGER.info("CHECK media helper after the mods are off: running {}", dev.mordo.kairo.music.MediaHelper.running());
 			System.clearProperty("kairo.media.inTests");
 		});
 	}
@@ -785,16 +788,16 @@ final class Update030Tour {
 		ctx.waitTicks(25);
 		shot(ctx, "59_visuals_favourites");
 		int you = VisualsGroups.YOU;
-		ctx.runOnClient(mc -> ((MenuScreen) mc.gui.screen()).voidVisuals().select(you));
+		ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).select(you));
 		ctx.waitTicks(20);
 		shot(ctx, "60_visuals_you");
-		ctx.runOnClient(mc -> ((MenuScreen) mc.gui.screen()).voidVisuals().select(2));
+		ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).select(2));
 		ctx.waitTicks(20);
 		shot(ctx, "61_visuals_combat");
-		ctx.runOnClient(mc -> ((MenuScreen) mc.gui.screen()).voidVisuals().openVisual("Custom sky"));
+		ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).openVisual("Custom sky"));
 		ctx.waitTicks(20);
 		shot(ctx, "62_custom_sky_card");
-		ctx.runOnClient(mc -> ((MenuScreen) mc.gui.screen()).voidVisuals().openVisual("Aura"));
+		ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).openVisual("Aura"));
 		ctx.waitTicks(20);
 		shot(ctx, "63_aura_card");
 		ctx.runOnClient(mc -> {

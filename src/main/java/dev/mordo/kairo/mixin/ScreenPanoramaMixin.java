@@ -16,8 +16,8 @@ abstract class ScreenPanoramaMixin {
 		if (MenuBackground.replacesPanorama()) {
 			MenuBackground.request();
 			ci.cancel();
-		} else if (dev.mordo.kairo.render.background.VoidPanorama.replaces()) {
-			dev.mordo.kairo.render.background.VoidPanorama.request();
+		} else if (dev.mordo.kairo.part.PartHooks.style.replacesPanorama()) {
+			dev.mordo.kairo.part.PartHooks.style.requestPanorama();
 			ci.cancel();
 		}
 	}

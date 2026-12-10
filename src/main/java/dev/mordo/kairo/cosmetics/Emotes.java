@@ -30,6 +30,45 @@ import java.util.Locale;
 public final class Emotes {
 	public static final int MAX_FAVOURITES = 12;
 
+	/** Music emotes: your own song and its beat (the Music addon). Without it the Music page and its emotes don't show. */
+	public interface Music {
+		String name(Emote emote, String fallback);
+
+		/** An emote started (a music one starts its song; any other stops the song). */
+		void start(Emote emote);
+
+		/** The dance a music emote does. */
+		Emote dance(Emote emote);
+
+		float bpm(Emote emote);
+
+		/** Beat offset in seconds. */
+		float offset(Emote emote);
+
+		void tick();
+
+		void stop();
+	}
+
+	/** Set by the Music addon while Kairo starts. */
+	public static @org.jspecify.annotations.Nullable Music music;
+
+	/** One of the two music emotes. */
+	public static boolean isMusic(@org.jspecify.annotations.Nullable Emote emote) {
+		return emote == Emote.MUSIC_1 || emote == Emote.MUSIC_2;
+	}
+
+	/** The pages that show: Music only with the Music addon. */
+	public static List<Kind> kinds() {
+		List<Kind> list = new ArrayList<>();
+		for (Kind kind : Kind.values()) {
+			if (kind != Kind.MUSIC || music != null) {
+				list.add(kind);
+			}
+		}
+		return list;
+	}
+
 	/** The pages emotes are sorted into. */
 	public enum Kind {
 		DANCES("Dances"),
@@ -114,7 +153,7 @@ public final class Emotes {
 		}
 
 		public String label() {
-			return MusicEmotes.isMusic(this) ? MusicEmotes.name(this, label) : label;
+			return isMusic(this) && music != null ? music.name(this, label) : label;
 		}
 
 		public Icon icon() {
@@ -130,15 +169,15 @@ public final class Emotes {
 		}
 	}
 
-	/** Every emote. */
+	/** Every emote there is (the music ones only with the Music addon). */
 	public static Emote[] available() {
-		return Emote.values();
+		return music != null ? Emote.values() : java.util.Arrays.stream(Emote.values()).filter(e -> !isMusic(e)).toArray(Emote[]::new);
 	}
 
 	/** The emotes on one page, in order. */
 	public static List<Emote> of(Kind kind) {
 		List<Emote> list = new ArrayList<>();
-		for (Emote e : Emote.values()) {
+		for (Emote e : available()) {
 			if (e.kind == kind) {
 				list.add(e);
 			}
@@ -150,6 +189,14 @@ public final class Emotes {
 
 	/** Your favourites, in the order you added them (unknown names are skipped). */
 	public static List<Emote> favourites() {
+		List<Emote> list = savedFavourites();
+		if (music == null) {
+			list.removeIf(Emotes::isMusic); // kept in the settings, shown again with the Music addon
+		}
+		return list;
+	}
+
+	private static List<Emote> savedFavourites() {
 		List<Emote> list = new ArrayList<>();
 		for (String name : Cosmetics.get().emoteFavourites.get().split(",")) {
 			try {
@@ -170,11 +217,11 @@ public final class Emotes {
 
 	/** Adds or removes a favourite. Returns false when the list is full. */
 	public static boolean toggleFavourite(Emote emote) {
-		List<Emote> list = favourites();
+		List<Emote> list = savedFavourites();
 		if (list.contains(emote)) {
 			list.remove(emote);
 		} else {
-			if (list.size() >= MAX_FAVOURITES) {
+			if (favourites().size() >= MAX_FAVOURITES) {
 				return false;
 			}
 			list.add(emote);
@@ -231,17 +278,19 @@ public final class Emotes {
 		startNanos = System.nanoTime();
 		ticks = 0;
 		burst();
-		MusicEmotes.start(emote);
+		if (music != null) {
+			music.start(emote);
+		}
 	}
 
 	/** The beat starts now (a music emote's song just started playing). */
-	static void restartClock() {
+	public static void restartClock() {
 		startNanos = System.nanoTime();
 	}
 
 	/** The dance actually shown: a music emote does the dance chosen for it. */
 	private static Emote shown() {
-		return MusicEmotes.isMusic(current) ? MusicEmotes.dance(current) : current;
+		return isMusic(current) && music != null ? music.dance(current) : current;
 	}
 
 	/** Plays on the stand-in player of a menu (no world needed). Joining a world stops it. */
@@ -261,7 +310,9 @@ public final class Emotes {
 	public static void stop() {
 		preview = false;
 		current = null;
-		MusicEmotes.stop();
+		if (music != null) {
+			music.stop();
+		}
 		if (savedCamera != null) {
 			Minecraft.getInstance().options.setCameraType(savedCamera);
 			savedCamera = null;
@@ -274,8 +325,8 @@ public final class Emotes {
 	 */
 	private static float elapsed() {
 		float seconds = (System.nanoTime() - startNanos) / 1e9f;
-		if (MusicEmotes.isMusic(current)) {
-			return Math.max(0, (seconds + MusicEmotes.offset(current)) * MusicEmotes.bpm(current) / 120f);
+		if (isMusic(current) && music != null) {
+			return Math.max(0, (seconds + music.offset(current)) * music.bpm(current) / 120f);
 		}
 		return seconds;
 	}
@@ -300,7 +351,9 @@ public final class Emotes {
 
 	/** Every client tick: ends finished emotes, and any emote once you move. */
 	static void tick() {
-		MusicEmotes.tick();
+		if (music != null) {
+			music.tick();
+		}
 		if (current == null) {
 			return;
 		}

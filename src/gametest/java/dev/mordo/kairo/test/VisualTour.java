@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import dev.mordo.kairo.animations.HandAnimations;
 
 /**
  * Walks through the client's screens in a fresh world and saves screenshots
@@ -1765,7 +1766,7 @@ public class VisualTour implements FabricClientGameTest {
 		for (int[] ins : inspects) {
 			ctx.runOnClient(mc -> {
 				v.inspectStyle.set(dev.mordo.kairo.core.GameVisuals.InspectStyle.values()[ins[0]]);
-				dev.mordo.kairo.render.HandAnimations.inspect();
+				dev.mordo.kairo.animations.HandAnimations.inspect();
 			});
 			ctx.waitTicks(ins[1]);
 			ctx.takeScreenshot("f_3" + ins[0] + "_inspect_" + v.inspectStyle.get().name().toLowerCase(java.util.Locale.ROOT));

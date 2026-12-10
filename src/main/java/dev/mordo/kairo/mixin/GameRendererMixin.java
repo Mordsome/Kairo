@@ -24,15 +24,19 @@ abstract class GameRendererMixin {
 	@Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;applyPostEffects()V", shift = At.Shift.AFTER))
 	private void kairo$screenFx(CallbackInfo ci) {
 		dev.mordo.kairo.render.ScreenFx.render();
-		dev.mordo.kairo.render.VoidFx.render();
+		dev.mordo.kairo.part.PartHooks.run(dev.mordo.kairo.part.PartHooks.SCREEN_PASS);
 	}
 
-	/** Kairo Void: cosmic sky, aurora, sunsets and depth fog, over the finished world and before the hand. */
+	/** Parts drawing over the finished world, before the hand (Kairo Void: the sky, the cinematic kill). */
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render3dHud(Lnet/minecraft/client/renderer/state/level/CameraRenderState;Lnet/minecraft/client/renderer/state/level/PlayerRenderState;Lnet/minecraft/client/renderer/state/OptionsRenderState;Z)V"))
-	private void kairo$voidSky(CallbackInfo ci) {
+	private void kairo$levelPass(CallbackInfo ci) {
+		if (dev.mordo.kairo.part.PartHooks.LEVEL_PASS.isEmpty()) {
+			return;
+		}
 		var level = ((GameRenderer) (Object) this).gameRenderState().levelRenderState;
-		dev.mordo.kairo.render.VoidSky.render(level.cameraRenderState, level.skyRenderState);
-		dev.mordo.kairo.render.VoidNoir.render(level.cameraRenderState); // the cinematic kill, when one is playing
+		for (var hook : dev.mordo.kairo.part.PartHooks.LEVEL_PASS) {
+			hook.accept(level.cameraRenderState, level.skyRenderState);
+		}
 	}
 
 	/** PvP mode option: no walking sway for the camera or the hand. */

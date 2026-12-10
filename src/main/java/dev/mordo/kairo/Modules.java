@@ -35,8 +35,6 @@ final class Modules {
 		ModuleManager.register(new FpsHud());
 		ModuleManager.register(new ArmorStatusHud());
 		ModuleManager.register(new dev.mordo.kairo.hud.DirectionHud());
-		ModuleManager.register(new dev.mordo.kairo.hud.NowPlayingHud());
-		ModuleManager.register(new dev.mordo.kairo.hud.VisualizerHud());
 		ModuleManager.register(new TotemPops());
 		ModuleManager.register(new HurtEffects());
 		ModuleManager.register(new HitSounds());

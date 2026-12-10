@@ -1,0 +1,29 @@
+{
+	"schemaVersion": 1,
+	"id": "kairo-addon-combat-effects",
+	"version": "${partVersion}",
+	"name": "Kairo Addon: Combat Effects",
+	"description": "Hit particles, kill effects, the hit flash and damage numbers for Kairo.",
+	"authors": [
+		"Mordsome"
+	],
+	"license": "GPL-3.0-only",
+	"icon": "assets/kairo-addon-combat-effects/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"kairo:part": [
+			"dev.mordo.kairo.combat.CombatPart"
+		],
+		"kairo:addon": [
+			"dev.mordo.kairo.combat.CombatPart"
+		]
+	},
+	"depends": {
+		"kairo": "*",
+		"minecraft": "~26.3"
+	},
+	"custom": {
+		"kairo:part": { "id": "combat-effects", "kairo": "${version}" },
+		"kairo:addon": { "api": 1, "editions": ["kairo", "void"] }
+	}
+}

@@ -2,7 +2,6 @@ package dev.mordo.kairo.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.Theme;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -56,7 +55,7 @@ public final class LightParticles {
 	private static Level lastLevel;
 
 	public static boolean active() {
-		return Visuals.on() && VoidSettings.INSTANCE.lightParticles.isOn();
+		return Visuals.on() && dev.mordo.kairo.part.PartHooks.style.lightParticles();
 	}
 
 	/** For Kairo's own effects: light when Light particles is on, a normal particle otherwise. */

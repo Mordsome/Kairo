@@ -53,7 +53,7 @@ public enum RingSection {
 
 	public String description() {
 		if (this == EFFECTS) {
-			return dev.mordo.kairo.core.VoidSettings.INSTANCE.master.isOn()
+			return dev.mordo.kairo.render.Visuals.on()
 				? "Every visual is on. Click for plain Minecraft."
 				: "Visuals are off. Click to bring them all back.";
 		}
@@ -139,7 +139,7 @@ public enum RingSection {
 
 	/** For an action: whether it is on now. */
 	public boolean isOn() {
-		return this == PVP ? PvpMode.isActive() : this == EFFECTS && dev.mordo.kairo.core.VoidSettings.INSTANCE.master.isOn();
+		return this == PVP ? PvpMode.isActive() : this == EFFECTS && dev.mordo.kairo.render.Visuals.on();
 	}
 
 	/** Does what the section does, from {@code menu}: opens its page, switches its action, or leaves for its screen. */

@@ -87,6 +87,6 @@ public final class ItemPhysics {
 			return;
 		}
 		float pulse = 0.85f + 0.15f * (float) Math.sin(state.ageInTicks * 0.12f + state.bobOffset);
-		CrystalFx.groundGlow(ps, collector, 0.5f * pulse, color, 0.55f);
+		GlowGeo.groundGlow(ps, collector, 0.5f * pulse, color, 0.55f);
 	}
 }

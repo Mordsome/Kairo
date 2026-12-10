@@ -2,34 +2,24 @@ package dev.mordo.kairo.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.GameVisuals;
 import dev.mordo.kairo.core.GameVisuals.ExplosionStyle;
 import dev.mordo.kairo.core.GameVisuals.JumpEffect;
 import dev.mordo.kairo.gui.Theme;
-import dev.mordo.kairo.render.font.Fonts;
-import dev.mordo.kairo.render.font.Typeface;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3fc;
 
-import java.util.ArrayList;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
 
 /**
  * Movement and world effects on your own screen: jump and landing particles, explosion particles, camera shake and
- * flash, the hit flash, speed lines and floating damage numbers. None of it changes the game, only what's drawn.
+ * flash, and speed lines. None of it changes the game, only what's drawn. (The hit flash and damage numbers are
+ * Combat Effects.)
  */
 public final class WorldFx {
 	private static final RandomSource RANDOM = RandomSource.create();
@@ -39,19 +29,9 @@ public final class WorldFx {
 	private static float flashAmount;
 	private static long shakeStart;
 	private static float shakeAmount;
-	private static long hitStart;
 	private static float speedLines;
 
-	private record DamageNumber(Entity entity, Vec3 offset, String text, int color, long start, boolean big) {
-	}
-
-	private static final List<DamageNumber> NUMBERS = new ArrayList<>();
-
 	private WorldFx() {
-	}
-
-	public static void init() {
-		HudElementRegistry.addLast(ClientInfo.id("damage_numbers"), (g, delta) -> drawNumbers(g));
 	}
 
 	// ---- per tick ----
@@ -60,7 +40,6 @@ public final class WorldFx {
 		LocalPlayer player = mc.player;
 		ClientLevel level = mc.level;
 		if (player == null || level == null) {
-			NUMBERS.clear();
 			return;
 		}
 		GameVisuals v = GameVisuals.INSTANCE;
@@ -134,7 +113,9 @@ public final class WorldFx {
 		if (level == null || mc.player == null || !Visuals.live()) {
 			return;
 		}
-		CrystalFx.explosion(center);
+		for (var hook : dev.mordo.kairo.part.PartHooks.EXPLOSION) {
+			hook.accept(center);
+		}
 		GameVisuals v = GameVisuals.INSTANCE;
 		double distance = mc.player.position().distanceTo(center);
 		float near = (float) Math.clamp(1 - distance / (radius * 7 + 10), 0, 1);
@@ -210,32 +191,6 @@ public final class WorldFx {
 		poseStack.rotate(Axis.ZP, (float) Math.toRadians(Math.sin(t * 31 + 3.1) * 1.5 * s));
 	}
 
-	// ---- hits ----
-
-	public static void onHit() {
-		if (GameVisuals.INSTANCE.hitFlash.isOn() && Visuals.live()) {
-			hitStart = System.nanoTime();
-		}
-	}
-
-	public static void damage(Entity entity, float amount) {
-		if (!GameVisuals.INSTANCE.damageNumbers.isOn() || amount < 0.05f || !Visuals.live()) {
-			return;
-		}
-		if (KineticNumbers.active()) {
-			KineticNumbers.add(entity, amount, VoidFx.lastWasCrit());
-			return;
-		}
-		String text = amount == Math.floor(amount) ? String.valueOf((int) amount) : String.format(Locale.ROOT, "%.1f", amount);
-		boolean big = amount >= 6;
-		int color = big ? 0xFFFFB347 : 0xFFFFFFFF;
-		Vec3 offset = new Vec3(RANDOM.nextGaussian() * 0.25, entity.getBbHeight() + 0.2, RANDOM.nextGaussian() * 0.25);
-		NUMBERS.add(new DamageNumber(entity, offset, "-" + text, color, System.nanoTime(), big));
-		if (NUMBERS.size() > 24) {
-			NUMBERS.remove(0);
-		}
-	}
-
 	// ---- values for the screen effects pass ----
 
 	public static float speedLines() {
@@ -247,49 +202,13 @@ public final class WorldFx {
 		return currentFlash() * (calm() ? 0.15f : 1);
 	}
 
+	/** The edge flash of a hit (Combat Effects), 0..1. */
 	public static float hitFlash() {
-		return GameVisuals.INSTANCE.hitFlash.isOn() ? decay(hitStart, hitStart == 0 ? 0 : 1, 0.2f) * (calm() ? 0.3f : 1) : 0;
+		return GameVisuals.INSTANCE.hitFlash.isOn() ? (float) dev.mordo.kairo.part.PartHooks.hitFlash.getAsDouble() : 0;
 	}
 
 	/** Settings → Fewer flashes (also offered in the setup's safety step). */
 	public static boolean calm() {
 		return dev.mordo.kairo.core.ClientSettings.INSTANCE.reduceFlashing.isOn();
-	}
-
-	// ---- damage numbers ----
-
-	private static void drawNumbers(GuiGraphicsExtractor g) {
-		KineticNumbers.draw(g);
-		if (NUMBERS.isEmpty()) {
-			return;
-		}
-		Minecraft mc = Minecraft.getInstance();
-		var camera = mc.gameRenderer.mainCamera();
-		Vec3 eye = camera.position();
-		Vector3fc forward = camera.forwardVector();
-		long now = System.nanoTime();
-		for (Iterator<DamageNumber> it = NUMBERS.iterator(); it.hasNext(); ) {
-			DamageNumber n = it.next();
-			float age = (now - n.start()) / 1e9f;
-			if (age > 1.2f) {
-				it.remove();
-				continue;
-			}
-			Vec3 pos = n.entity().position().add(n.offset()).add(0, age * 0.7, 0);
-			double depth = (pos.x - eye.x) * forward.x() + (pos.y - eye.y) * forward.y() + (pos.z - eye.z) * forward.z();
-			if (depth < 0.3) {
-				continue;
-			}
-			Vec3 ndc = mc.gameRenderer.projectPointToScreen(pos);
-			if (Math.abs(ndc.x) > 1.1 || Math.abs(ndc.y) > 1.1) {
-				continue;
-			}
-			float sx = (float) ((ndc.x * 0.5 + 0.5) * g.guiWidth());
-			float sy = (float) ((1 - (ndc.y * 0.5 + 0.5)) * g.guiHeight());
-			float pop = age < 0.12f ? 0.6f + age / 0.12f * 0.6f : Math.max(1, 1.2f - (age - 0.12f) * 2);
-			float alpha = age > 0.8f ? 1 - (age - 0.8f) / 0.4f : 1;
-			float size = (float) Math.clamp(26 / depth, 7, 18) * pop * (n.big() ? 1.25f : 1);
-			Fonts.draw(g, Typeface.OUTFIT_BOLD, n.text(), sx, sy, size, Colors.withAlpha(n.color(), alpha), Fonts.Align.CENTER, 0, true);
-		}
 	}
 }

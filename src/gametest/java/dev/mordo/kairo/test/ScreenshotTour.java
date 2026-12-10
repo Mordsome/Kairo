@@ -64,7 +64,7 @@ final class ScreenshotTour {
 					ctx.runOnClient(mc -> {
 						MenuScreen menu = MenuScreen.openOn(MenuScreen::visualsPage, null);
 						mc.gui.setScreen(menu);
-						menu.voidVisuals().select(VoidVisualsPage.Group.valueOf(group[0]).ordinal() + 1);
+						((dev.mordo.kairo.gui.menu.VoidVisualsPage) menu.visualsPage()).select(VoidVisualsPage.Group.valueOf(group[0]).ordinal() + 1);
 					});
 					ctx.waitTicks(40);
 					shot(ctx, group[1]);
@@ -73,7 +73,7 @@ final class ScreenshotTour {
 					ctx.runOnClient(mc -> {
 						MenuScreen menu = MenuScreen.openOn(MenuScreen::visualsPage, null);
 						mc.gui.setScreen(menu);
-						menu.voidVisuals().openVisual(card[0]);
+						((dev.mordo.kairo.gui.menu.VoidVisualsPage) menu.visualsPage()).openVisual(card[0]);
 					});
 					ctx.waitTicks(40);
 					shot(ctx, card[1]);

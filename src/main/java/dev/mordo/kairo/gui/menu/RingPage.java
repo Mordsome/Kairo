@@ -71,7 +71,7 @@ public final class RingPage extends Page {
 	private RingSection[] sections = RingSection.active();
 	private final Animation pvp = new Animation(PvpMode.isActive() ? 1 : 0);
 	private final Animation pillPop = new Animation(1);
-	private final Animation fx = new Animation(dev.mordo.kairo.core.VoidSettings.INSTANCE.master.isOn() ? 1 : 0);
+	private final Animation fx = new Animation(dev.mordo.kairo.render.Visuals.on() ? 1 : 0);
 	private final Animation fxPop = new Animation(1);
 	private final Animation infoSwap = new Animation(1);
 
@@ -113,7 +113,7 @@ public final class RingPage extends Page {
 		sections = RingSection.active();
 		lastMouseX = Float.NaN;
 		pvp.set(PvpMode.isActive() ? 1 : 0);
-		fx.set(dev.mordo.kairo.core.VoidSettings.INSTANCE.master.isOn() ? 1 : 0);
+		fx.set(dev.mordo.kairo.render.Visuals.on() ? 1 : 0);
 		center.animateTo(1, SEGMENT_IN, Easing.UI);
 		chrome.animateTo(1, 420, Easing.UI, 80);
 		for (int i = 0; i < appear.length; i++) {
@@ -736,7 +736,7 @@ public final class RingPage extends Page {
 			case PVP -> togglePvp();
 			case EFFECTS -> {
 				dev.mordo.kairo.render.Visuals.toggle();
-				fx.animateTo(dev.mordo.kairo.core.VoidSettings.INSTANCE.master.isOn() ? 1 : 0, 320);
+				fx.animateTo(dev.mordo.kairo.render.Visuals.on() ? 1 : 0, 320);
 				fxPop.set(0).animateTo(1, 480, Easing.OUT_BACK);
 			}
 			default -> section.open(menu);

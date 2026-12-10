@@ -38,8 +38,9 @@ public final class LookCodes {
 	}
 
 	private static List<SettingHolder> holders() {
-		return Edition.isVoid() ? List.of(ClientSettings.INSTANCE, GameVisuals.INSTANCE, VoidSettings.INSTANCE)
-			: List.of(ClientSettings.INSTANCE, GameVisuals.INSTANCE);
+		List<SettingHolder> all = new java.util.ArrayList<>(List.of(ClientSettings.INSTANCE, GameVisuals.INSTANCE));
+		all.addAll(dev.mordo.kairo.part.PartHooks.style.shareHolders());
+		return all;
 	}
 
 	private static boolean shared(SettingHolder holder, Setting<?> s) {
