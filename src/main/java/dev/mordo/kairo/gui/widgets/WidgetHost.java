@@ -166,10 +166,6 @@ public final class WidgetHost {
 		return target != null && target.mouseReleased(mx, my, button);
 	}
 
-	/** True while a control is held, waiting for the release to act. */
-	public boolean isArmed(Widget widget) {
-		return armed == widget;
-	}
 
 	public boolean mouseDragged(float mx, float my, int button) {
 		return captured != null && captured.mouseDragged(mx, my, button);

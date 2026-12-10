@@ -324,11 +324,15 @@ public final class SettingsPage extends PanelPage {
 			Theme.text(0.7f, fade));
 		Fonts.draw(g, Typeface.OUTFIT_REGULAR, "Profile: " + ConfigManager.activeProfile(), contentX, y + 40, 11, Theme.text(0.55f, fade));
 
-		float bw = renderTest.preferredWidth();
-		renderTest.bounds(contentX, y + 64, bw, 34);
-		put(renderTest, g, mx, my, fade, live);
+		// The render test is a development tool: only in development runs.
+		float bw = 0;
+		if (FabricLoader.getInstance().isDevelopmentEnvironment()) {
+			bw = renderTest.preferredWidth() + 10;
+			renderTest.bounds(contentX, y + 64, bw - 10, 34);
+			put(renderTest, g, mx, my, fade, live);
+		}
 		float sw = setupAgain.preferredWidth();
-		setupAgain.bounds(contentX + bw + 10, y + 64, sw, 34);
+		setupAgain.bounds(contentX + bw, y + 64, sw, 34);
 		put(setupAgain, g, mx, my, fade, live);
 		// Restart: the Kairo Launcher starts the game again; started any other way, it closes.
 		restartGame.bounds(contentX, y + 108, restartGame.preferredWidth(), 34);

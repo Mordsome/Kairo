@@ -39,9 +39,6 @@ public final class WaypointStore {
 		return waypoints;
 	}
 
-	public @Nullable String worldKey() {
-		return worldKey;
-	}
 
 	/** Loads the right file when the world or server changes. Call every tick. */
 	public void sync() {

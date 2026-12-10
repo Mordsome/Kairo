@@ -73,9 +73,6 @@ public final class MediaHelper {
 	private MediaHelper() {
 	}
 
-	public static boolean supported() {
-		return WINDOWS;
-	}
 
 	/** True while the helper process is running. */
 	public static boolean running() {

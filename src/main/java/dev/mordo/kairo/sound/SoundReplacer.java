@@ -69,7 +69,4 @@ public final class SoundReplacer {
 		return dx * dx + dy * dy + dz * dz < 2.25;
 	}
 
-	static boolean isOurs(Identifier id) {
-		return id.getNamespace().equals(ClientInfo.MOD_ID);
-	}
 }

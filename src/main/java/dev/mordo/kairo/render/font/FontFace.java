@@ -144,7 +144,4 @@ final class FontFace {
 		}
 	}
 
-	Typeface typeface() {
-		return typeface;
-	}
 }

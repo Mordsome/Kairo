@@ -25,10 +25,6 @@ public enum Edition {
 		return current == VOID;
 	}
 
-	/** Only for automated visual tests, to check both looks in one run. */
-	public static void setForTests(Edition edition) {
-		current = edition;
-	}
 
 	private static Edition detect() {
 		String property = System.getProperty("kairo.edition");

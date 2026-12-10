@@ -96,11 +96,6 @@ public final class Fonts {
 		return width + tracking * Math.max(0, count - 1);
 	}
 
-	/** Height of capital letters in local units. */
-	public static float capHeight(Typeface typeface, float size) {
-		SizedFont font = sized(typeface, size);
-		return font == null ? 7 * vanillaScale(size) : font.capHeight / UiScale.current();
-	}
 
 	/** Cuts {@code text} down with an ellipsis so it fits in {@code maxWidth}. */
 	public static String ellipsize(Typeface typeface, String text, float size, float maxWidth) {

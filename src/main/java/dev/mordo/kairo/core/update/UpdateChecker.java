@@ -45,8 +45,16 @@ public final class UpdateChecker {
 		FAILED
 	}
 
+	/** A file of a release (the part addons built with it: kairo-addon-music-2.5.0.jar...). */
+	public record Asset(String name, String url, long size) {
+	}
+
 	/** A newer release: its version, page, notes as plain text, and this edition's jar and checksum file. */
-	public record Release(String version, String pageUrl, String notes, String jarName, String jarUrl, long jarSize, String sumsUrl) {
+	public record Release(String version, String pageUrl, String notes, String jarName, String jarUrl, long jarSize, String sumsUrl,
+						  java.util.List<Asset> parts) {
+		public Release(String version, String pageUrl, String notes, String jarName, String jarUrl, long jarSize, String sumsUrl) {
+			this(version, pageUrl, notes, jarName, jarUrl, jarSize, sumsUrl, java.util.List.of());
+		}
 	}
 
 	private static volatile State state = State.IDLE;
@@ -154,6 +162,7 @@ public final class UpdateChecker {
 		String jarUrl = null;
 		long jarSize = -1;
 		String sumsUrl = null;
+		java.util.List<Asset> parts = new java.util.ArrayList<>();
 		JsonArray assets = root.has("assets") && root.get("assets").isJsonArray() ? root.getAsJsonArray("assets") : new JsonArray();
 		for (JsonElement element : assets) {
 			JsonObject asset = element.getAsJsonObject();
@@ -167,6 +176,8 @@ public final class UpdateChecker {
 				jarSize = asset.has("size") ? asset.get("size").getAsLong() : -1;
 			} else if (name.equals("SHA256SUMS.txt")) {
 				sumsUrl = url;
+			} else if (name.startsWith("kairo-addon-") && name.endsWith(".jar")) {
+				parts.add(new Asset(name, url, asset.has("size") ? asset.get("size").getAsLong() : -1));
 			}
 		}
 		if (jarUrl == null || sumsUrl == null) {
@@ -174,7 +185,7 @@ public final class UpdateChecker {
 			return null;
 		}
 		String body = string(root, "body");
-		return new Release(version, page, plainText(body == null ? "" : body), jarName, jarUrl, jarSize, sumsUrl);
+		return new Release(version, page, plainText(body == null ? "" : body), jarName, jarUrl, jarSize, sumsUrl, parts);
 	}
 
 	/** Compares dotted versions number by number ("0.10.0" > "0.9.2"); anything after a - or + is ignored. */

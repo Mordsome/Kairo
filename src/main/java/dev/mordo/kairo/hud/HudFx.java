@@ -19,9 +19,6 @@ public final class HudFx {
 		return dev.mordo.kairo.render.Visuals.on() ? dev.mordo.kairo.part.PartHooks.style.hudStyle() : HudStyle.CLASSIC;
 	}
 
-	public static boolean styled() {
-		return style() != HudStyle.CLASSIC;
-	}
 
 	/**
 	 * One HUD box: the HUD look an addon added if the player picked one, otherwise Kairo's own (the style's glow, the

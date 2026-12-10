@@ -231,9 +231,6 @@ final class DashboardMenu {
 
 	// ---- editing ----
 
-	boolean editing() {
-		return editing;
-	}
 
 	void startEditing() {
 		editing = true;

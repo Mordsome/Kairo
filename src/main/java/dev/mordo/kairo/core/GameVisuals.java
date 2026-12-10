@@ -355,10 +355,4 @@ public final class GameVisuals extends SettingHolder {
 			|| Math.abs(swingDuration.floatValue() - 1f) > 0.01f || swingTrail.isOn() || dev.mordo.kairo.part.PartHooks.handsBusy();
 	}
 
-	/** True when any screen effect is on. */
-	public boolean screenEffects() {
-		return filter.get() != Filter.NONE || Math.abs(saturation.floatValue() - 1f) > 0.01f || Math.abs(contrast.floatValue() - 1f) > 0.01f
-			|| glow.floatValue() > 0 || vignette.floatValue() > 0 || chromatic.floatValue() > 0 || grain.floatValue() > 0
-			|| letterbox.floatValue() > 0 || lowHealthPulse.isOn() || speedLines.floatValue() > 0 || explosionFlash.floatValue() > 0 || hitFlash.isOn();
-	}
 }

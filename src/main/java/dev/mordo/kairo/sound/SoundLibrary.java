@@ -268,7 +268,4 @@ public final class SoundLibrary {
 		mc.getSoundManager().play(CustomSoundInstance.ui(key, volume, 1));
 	}
 
-	public static SoundSource uiSource() {
-		return SoundSource.UI;
-	}
 }

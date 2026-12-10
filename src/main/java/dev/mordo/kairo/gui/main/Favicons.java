@@ -74,13 +74,6 @@ public final class Favicons {
 		return texture == null ? null : texture.textureLocation();
 	}
 
-	/** Forget a world's icon (renamed, edited, deleted). */
-	public static void forgetWorld(String levelId) {
-		Entry entry = WORLDS.remove(levelId);
-		if (entry != null && entry.texture() != null) {
-			entry.texture().close();
-		}
-	}
 
 	public static void forgetAllWorlds() {
 		for (Entry entry : WORLDS.values()) {

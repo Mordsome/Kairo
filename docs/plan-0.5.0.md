@@ -48,6 +48,20 @@ What moves where (checked in 0.4.2: `voidJar` repacks `main`; 55 `Edition.isVoid
 - Measure before and after, both editions: jar size, time to the main menu, FPS in the same test world (a game test
   that logs them). Numbers go in the release notes.
 
+**Done.** Results (same PC, test world from `PerfTour`, no frame limit, no vsync; one run each, so FPS is rough):
+
+| | 0.4.2 | 0.5.0 |
+|---|---|---|
+| `kairo-<v>.jar` | 2,045,696 bytes | 1,751,458 bytes (-14%) |
+| `kairo-void-<v>.jar` | 2,035,152 bytes | 2,085,469 bytes (holds Void, Animations and Combat Effects as nested jars) |
+| Part jars | none | Animations 57 KB, Combat Effects 44 KB, Music 67 KB |
+| Kairo: main menu / FPS | 29.6 s / 409 | 37.8 s / 402 (main menu time swings with the Gradle run; same FPS) |
+| Kairo Void: main menu / FPS | 38.8 s / 751 | 20.2 s / 1079 |
+
+Checked: plain Kairo has no Void, Animations, Combat Effects or Music classes and no Void shader errors; Kairo Void
+loads its three parts; an Animations 2.5.0 + old Combat Effects 1.0.0 + Music 2.4.2 mix starts, skips Music with one
+toast and leaves combat effects locked.
+
 ## Part 2: Kairo Void's Visuals page
 
 ```

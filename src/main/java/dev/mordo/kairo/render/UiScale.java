@@ -28,8 +28,4 @@ public final class UiScale {
 		}
 	}
 
-	/** Physical pixels per local unit for a UI designed at a reference height (e.g. 810). */
-	public static float forReferenceHeight(float referenceHeight) {
-		return Minecraft.getInstance().getWindow().getHeight() / referenceHeight;
-	}
 }

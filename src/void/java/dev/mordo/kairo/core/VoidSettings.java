@@ -537,8 +537,4 @@ public final class VoidSettings extends SettingHolder {
 			&& Math.abs(slashGlow.floatValue() - (insane ? 1.3f : q == Quality.LOW ? 0.7f : 1.0f)) < 0.01f;
 	}
 
-	/** Insane quality: extra layers (more nebula detail, more stars, stronger glow). */
-	public boolean insane() {
-		return quality.get() == Quality.INSANE;
-	}
 }
