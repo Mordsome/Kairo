@@ -86,6 +86,10 @@ toast and leaves combat effects locked.
 - Rows and the detail pane are drawn with the themed surfaces, so menu looks style them; every visual stays a
   searchable item for the Command Bar.
 
+**Done**, with the merge from `Kairo-0.5.0-visuals-merge.md`: 68 effect rows became 31 (Combat 8, Hand 5, World 7,
+Sky 3, You 4, Screen 4); Fewer flashes moved to Interface → Motion. Checked with `Update050Tour` (build/tour-050) in
+both editions.
+
 ## Part 3: live previews
 
 - **The stage:** a picture-in-picture 3D view (like the Cosmetics player) with its own camera, slow turn, drag to turn,
