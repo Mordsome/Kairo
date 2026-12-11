@@ -27,7 +27,7 @@
 
 |  |  |  |
 |:--|:--|:--|
-| 🧊 **Glass everything**<br>Blurred, frosted panels and a breathing Right Shift ring, all animated. | ⚔️ **PvP mode**<br>One switch for calmer explosions, smaller totem pops, no hurt tilt and its own HUD layout. | 👤 **Only on your screen**<br>Capes, wings, hats and 41 emotes (two with your own music), drawn for you alone. No accounts, no telemetry. |
+| 🧊 **Glass everything**<br>Blurred, frosted panels and a breathing Right Shift ring, all animated. | ⚔️ **PvP mode**<br>One switch for calmer explosions, smaller totem pops, no hurt tilt and its own HUD layout. | 👤 **Only on your screen**<br>Capes, wings, hats and 41 emotes (two with your own music, with the Music addon), drawn for you alone. No accounts, no telemetry. |
 
 ## ✦ The Right Shift menu
 
@@ -51,6 +51,10 @@ Keystrokes, CPS, FPS, ping, coordinates, a compass and armor status. Keystrokes 
 
 <p align="center"><img src="docs/hud.png" alt="HUD and layout editor" width="100%"></p>
 
+## ✦ See it before you turn it on
+
+Visuals and mods show a **live preview** at the top of their settings, drawn by the same code as in the world: a block that breaks, a player running and jumping, your hand swinging, a practice zombie taking hits, an end crystal, an arrow, falling items. Hotbar, Saturation, Chat and Inventory show your own HUD and inventory, small. For screen effects, hold **Peek** (or drag one of their sliders) and the menu fades away so you see the real thing on the world. Sounds have a ▶ button.
+
 ## ✦ Make it look like a trailer
 
 11 colour filters, bloom, motion blur that only kicks in when you turn, film grain, vignette and cinema bars. Ten attack animations, seven mining animations and weapon inspect. Hit particles, kill effects, sound packs, projectile trails and item physics.
@@ -63,7 +67,7 @@ Keystrokes, CPS, FPS, ping, coordinates, a compass and armor status. Keystrokes 
 
 ## ✦ Cosmetics & emotes
 
-16 capes (some animated, or use any image), 9 wings, 12 hats with fit sliders, bandanas and trails. **41 emotes** in five pages: hold **B**, point, let go. Two music emotes play your own song while you dance on its beat. Only you see (and hear) them.
+16 capes (some animated, or use any image), 9 wings, 12 hats with fit sliders, bandanas and trails. **41 emotes** in five pages: hold **B**, point, let go. With the Music addon, two music emotes play your own song while you dance on its beat. Only you see (and hear) them.
 
 <p align="center"><img src="docs/cosmetics.png" alt="Wardrobe, emote wheel and emotes" width="100%"></p>
 
@@ -109,11 +113,13 @@ Every mod has its own settings and an **In PvP mode** section. The [feature guid
 
 <a href="https://github.com/Mordsome/KairoVoid"><b>Kairo Void</b></a> is the second edition, built from this same code: flat dark menus, and over-the-top combat and sky visuals (energy blades, impact shockwaves, nine atmospheres, crystal styles, a cosmic night sky). Since 0.3.0 it also has your own picture as the sky, a living aurora, auras and line glyphs around you, light trails, an outline / glow / hologram look for yourself, custom hit impacts, animated damage markers, a cinematic kill effect, an animated block overlay and styled nametags. All of it is drawn with its own geometry and shaders, not vanilla particles. Install **one** of the two, not both.
 
-Both editions also have **music emotes**: bring your own song, set its BPM, and dance on the beat (only you hear it).
+Since 0.5.0 its Visuals page is a list beside a detail with a live preview: 31 rows instead of 99 cards.
+
+With the **Music** addon, both editions also have **music emotes**: bring your own song, set its BPM, and dance on the beat (only you hear it).
 
 ## ✦ Addons
 
-Want more? [Kairo Addons](https://github.com/Mordsome/KairoAddons) are small extras that plug into Kairo and Kairo Void, like a solid plastic look for the menus. Since 0.4.0 plain Kairo's animations and combat effects are addons too (**Animations** and **Combat Effects**), so Kairo stays light if you don't use them; Kairo Void has them built in. Install them from the [Kairo Launcher](https://github.com/Mordsome/KairoLauncher) or drop the jar into `mods`.
+Want more? [Kairo Addons](https://github.com/Mordsome/KairoAddons) are small extras that plug into Kairo and Kairo Void, like a solid plastic look for the menus. Since 0.4.0 plain Kairo's animations and combat effects are addons too (**Animations** and **Combat Effects**), so Kairo stays light if you don't use them; Kairo Void has them built in. Since 0.5.0 they carry their own code, and **Music** (Now Playing, the Music Visualiser and the music emotes) is an addon in both editions. Install them from the [Kairo Launcher](https://github.com/Mordsome/KairoLauncher) or drop the jar into `mods`.
 
 ## 📦 Install
 
@@ -121,7 +127,7 @@ Want more? [Kairo Addons](https://github.com/Mordsome/KairoAddons) are small ext
 2. Put these in your `mods` folder:
    - [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3
    - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (required)
-   - `kairo-0.4.2.jar` from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
+   - `kairo-0.5.0.jar` from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
 3. Start the game. A short setup runs the first time. In game, press **Right Shift**.
 
 Tested on Windows.
@@ -133,7 +139,7 @@ Tested on Windows.
 
 - **No cheats.** Kairo only changes what your own screen draws and plays. No automation, no packet changes, no reach, no ESP.
 - **Offline unless you say so.** No accounts, no telemetry, no analytics. Settings, waypoints and your images and sounds stay in `config/kairo`. The only thing that can go online is **Check for updates on GitHub**, which is off by default: when you turn it on (in the first-run setup or *Settings → About*), Kairo asks GitHub for the latest version once per launch. It sends nothing about you, and nothing is downloaded or installed until you click **Update** (the download is checked against the release's `SHA256SUMS.txt` and swapped in when the game closes).
-- **Music mods are opt-in.** Now Playing and the Music Visualiser are off by default. While one is on, a small bundled helper asks Windows what is playing and how loud the PC's sound is. Nothing is recorded or sent anywhere, and it stops when they're off.
+- **Music mods are opt-in.** They come with the Music addon, and Now Playing and the Music Visualiser are off by default. While one is on, a small bundled helper asks Windows what is playing and how loud the PC's sound is. Nothing is recorded or sent anywhere, and it stops when they're off.
 - **Server rules still apply.** Some servers have rules about client mods (Fullbright or Zoom, for example). Check them before you play.
 
 ## 🔨 Build from source

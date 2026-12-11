@@ -159,6 +159,29 @@ The first time the game starts, a black welcome screen walks you through nine qu
 
 Arrow keys / Enter move through it, Esc or "Skip setup" leaves it. Run it again from Settings → About.
 
+## Live previews
+
+Since 0.5.0, visuals and mods show a live preview at the top of their settings (in Kairo's Visuals, at the top of a
+section; in Kairo Void, beside the list). Only one runs at a time, only while you can see it, and they follow
+**Reduce motion** and **Fewer flashes**.
+
+- **3D scenes**, drawn by the same code that draws the effect in the world: a block that breaks and is placed again
+  (Block shatter, Place pulse, Block overlay, Block Outline, Ore Outline), a player running and jumping (trails, aura,
+  glyphs, your look, footsteps, rush streaks, jump effects), your first-person hand (attack, mining and inspect
+  animations, swing trail, energy blades, weapon aura, held item glow, Item Scale), a practice zombie that takes hits
+  and dies (hit particles, impacts, crit sparks, hit colour, hit echo, white flash, hit-stop, damage numbers, kill
+  effects), a totem pop (Totem Pops, Totem Changer), an end crystal, an arrow in flight and items falling. Drag to
+  turn the scenes that turn.
+- **2D previews**: Hotbar and Saturation show your real HUD, zoomed in. Chat shows a few sample lines in a chat box
+  of its own, with your timestamps, stacking and background (your real chat is never touched). Inventory shows your
+  inventory with the glass panel. Kairo Void's Interface shows your whole HUD (HUD, Size) and switches flipping at
+  your animation speed (Motion). The sky and atmosphere pictures move.
+- **Peek** (colour filter, bloom, vignette, grain, cinema bars, colour fringes, motion blur, low health, Fullbright,
+  Time and Weather Changer; in Kairo Void also Totem blast, Hit feel and Kills): hold it, or drag one of the
+  effect's sliders, and the menu fades away to show the real effect on the world. While you hold it, Low health
+  shows as if you were on two hearts, and Totem blast, the hit ripple and Cinematic kill play again and again.
+- **▶ buttons** play your hit, critical hit, kill and hurt sounds (Hit Sounds, sound packs) and the totem pop sound.
+
 ## Visuals: in game
 
 Right Shift → Visuals now has two groups: **In game** (below) and **Client** (theme, glass, motion, menus, buttons).
@@ -279,6 +302,10 @@ Like Material You on Android, the client can take its colours from your main men
 Visuals → Ring picks what the Right Shift ring shows: 3 to 8 of Mods, Settings, PvP Mode, Visuals, Layout,
 Cosmetics, Waypoints, Emotes, PvP options and Screenshots, with a live preview. Number keys follow the order.
 
+**Settings → Keybinds** lists every key under headers (Menus, Visuals, Cosmetics, then one per mod). A key used for
+two things is marked on both, saying what else uses it. In Kairo Void the HUD stays hidden behind the ring and
+Kairo's pages.
+
 ## Loading screen
 
 Minecraft's red Mojang loading screen is replaced by a deep navy one with the Kairo wordmark and a slim accent progress line (start-up and every resource reload).
@@ -339,18 +366,21 @@ normal settings; turning it off brings every normal value back exactly as it was
   bobbing, hurt camera tilt, explosion particles / flash / per-second limit, fire overlay, totem pop size,
   smaller held items (Item Scale), hide all waypoints, Fullbright, and a shortcut to the PvP HUD layout. These
   only apply while PvP mode is on; "Reset section" goes back to your normal values.
-- Every mod's settings page has an "In PvP mode" section; the preview there can show normal or PvP values.
+- Every mod's settings page has an "In PvP mode" section, folded into one row that says how many values differ
+  ("In PvP mode · 2 changed"); the preview there can show normal or PvP values.
 - While PvP mode is on, quick controls (mod card switches, toggle keys) only change PvP mode.
 - The layout editor has a Normal / PvP switch: in PvP each HUD element can have its own position, size and
   visibility. Elements glide between the two layouts when the mode flips.
 
 ## Mods
 
-The switcher next to the search box in the Mods panel shows mods as Cards, Large tiles, a List or Tiny tiles.
+The switcher next to the search box in the Mods panel shows mods as Cards, Large tiles, a List or Tiny tiles. Click
+anywhere on a card (but its switch) to open the mod's settings; Waypoints has an **Open** button there for its screen.
+HUD mods at their default places never overlap, at any HUD size; the ones you moved stay where you put them.
 
 | Mod | What it does |
 |---|---|
-| Keystrokes, CPS, FPS, Ping, Coordinates, Armor Status, Direction HUD | HUD elements, placed with the layout editor (ring → Layout). CPS has an editable **Label** (`CPS` by default; empty shows just `8 | 6`). Keystrokes → **Show CPS in Keystrokes**: the mouse buttons show Label, CPS (your live clicks per second for each button) or Both (a small label above the number); CPS then hides its own box unless you turn off "Hide when Keystrokes shows CPS" (the layout editor marks it "shown in Keystrokes", and the PvP layout can choose differently): drag to move, drag the corner grip (or scroll) to resize, × on the corner hides an element and + brings it back, right-click for its settings. Shift/Ctrl-click or drag a box over empty space to select several (Ctrl+A selects all): they move, resize, hide and reset together. Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, also with the arrow buttons in the toolbar. With CPS or Keystrokes selected, the toolbar has Attach / Detach CPS. Direction HUD is a compass bar (N, NE, E… with degree ticks, your heading and your waypoints on it) or just the direction you face |
+| Keystrokes, CPS, FPS, Ping, Coordinates, Armor Status, Direction HUD | HUD elements, placed with the layout editor (ring → Layout). CPS has an editable **Label** (`CPS` by default; empty shows just `8 | 6`). Keystrokes → **Show CPS in Keystrokes**: the mouse buttons show Label, CPS (your live clicks per second for each button) or Both (a small label above the number); CPS then hides its own box unless you turn off "Hide when Keystrokes shows CPS" (the layout editor marks it "shown in Keystrokes", and the PvP layout can choose differently): drag to move, drag the corner grip (or scroll) to resize, × on the corner hides an element and + brings it back, right-click for its settings. Switched-off elements aren't shown; the toolbar's **Off (n)** menu lists them and turns one back on. Shift/Ctrl-click or drag a box over empty space to select several (Ctrl+A selects all): they move, resize, hide and reset together. Ctrl+Z undoes and Ctrl+Y (or Ctrl+Shift+Z) redoes, also with the arrow buttons in the toolbar. With CPS or Keystrokes selected, the toolbar has Attach / Detach CPS. Direction HUD is a compass bar (N, NE, E… with degree ticks, your heading and your waypoints on it) or just the direction you face |
 | Zoom | Hold **C**; scroll to zoom further; smooth, optional hand hiding and cinematic camera |
 | Fullbright | Raises the gamma value only (no Night Vision, no lighting changes); optional toggle key |
 | Time Changer | The time of day you see, whatever time the world has: one fixed hour (0 to 24) or a fast day and night (a whole day in 1 to 60 minutes). Only your picture changes (sky, light, sun and moon); the moon keeps its real phase |
@@ -364,7 +394,7 @@ The switcher next to the search box in the Mods panel shows mods as Cards, Large
 | 3D Skins | Hat, jacket, sleeves and pants built from small cubes so skins have real depth (players, your own in F5 and in the inventory). Pieces under armour stay flat. Thickness and a render distance |
 | Hotbar | The hotbar as a glass panel or separate slots with a sliding accent selection and optional slot numbers; health as bars or squares (absorption in gold, poison/wither/frozen colours, a fading trail for health you just lost, low-health pulse), the same for armor, hunger (with saturation) and air; a slim XP line with a level pill or no XP bar. Every part can stay Minecraft's own, and animations can be switched off |
 | Item Scale | Smaller (or bigger) items in your main hand and offhand, separately, plus sideways / height / depth offsets, so held items cover less of the screen. First person only |
-| Waypoints | On-screen markers with beams, edge clamping and a death point; saved per world/server. **M** (rebindable in Settings → Keybinds) or clicking the Waypoints card opens the waypoints screen: every dimension with filters and counts, sort by nearest / name / newest / oldest, search, coordinates with the matching Nether/Overworld position, distance and a direction arrow, copy coordinates (C), edit name / X Y Z / colour, use my position, hide, delete |
+| Waypoints | On-screen markers with beams, edge clamping and a death point; saved per world/server. **M** (rebindable in Settings → Keybinds) or **Open** in the Waypoints settings opens the waypoints screen: every dimension with filters and counts, sort by nearest / name / newest / oldest, search, coordinates with the matching Nether/Overworld position, distance and a direction arrow, copy coordinates (C), edit name / X Y Z / colour, use my position, hide, delete |
 | Chat | Timestamps, stacked repeats `(x3)`, longer history, slide-in, search bar (only a click focuses it, so ↑ still brings back your last command), right-click to copy |
 | Scrollable Tooltips | Mouse wheel scrolls tooltips taller than the screen (Shift for sideways) |
 | Shulker Preview | Contents grid in the tooltip, and above the hotbar while holding Shift |
@@ -382,7 +412,14 @@ The switcher next to the search box in the Mods panel shows mods as Cards, Large
 Since 0.4.0, plain Kairo's **animations** (attack, mining and inspect animations, swing trail, held item looks) and
 **combat effects** (hit particles, kill effects, damage numbers, edge flash, sound packs) come with the **Animations**
 and **Combat Effects** addons. Without them those parts are simply not there (no Visuals sections, no keys); your
-choices are kept and come back as they were with the addon. Kairo Void has all of it built in.
+choices are kept and come back as they were with the addon. Kairo Void has all of it built in. Since 0.5.0 these
+addons carry the code themselves (so plain Kairo is 14% smaller), and **Music** (Now Playing, the Music Visualiser and
+the music emotes) is an addon in both editions. Each is made for one Kairo version (0.5.0's are 2.5.0); one for
+another version is skipped with a note to update it in the Kairo Launcher, and the in-game updater updates them
+together with Kairo.
+
+Addon makers: a mod or Visuals tab can have a live preview through the optional `preview` and `scene` sockets
+(since 0.5.0; the sockets are still version 1).
 
 Addons are small separate mods that add things to Kairo and Kairo Void: a different look for the menus, extra mods.
 The official ones live in [Mordsome/KairoAddons](https://github.com/Mordsome/KairoAddons). Install them from the
