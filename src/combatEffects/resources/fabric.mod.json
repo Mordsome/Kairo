@@ -3,7 +3,7 @@
 	"id": "kairo-addon-combat-effects",
 	"version": "${partVersion}",
 	"name": "Kairo Addon: Combat Effects",
-	"description": "Hit particles, kill effects, the hit flash and damage numbers for Kairo.",
+	"description": "Hit particles, kill effects, damage numbers, the edge flash and sound packs for Kairo.",
 	"authors": [
 		"Mordsome"
 	],

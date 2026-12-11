@@ -3,7 +3,7 @@
 	"id": "kairo-addon-animations",
 	"version": "${partVersion}",
 	"name": "Kairo Addon: Animations",
-	"description": "Attack, mining and inspect animations, the swing trail, held item looks and the shimmer colour for Kairo.",
+	"description": "Attack, mining and inspect animations, the swing trail and held item looks for Kairo.",
 	"authors": [
 		"Mordsome"
 	],

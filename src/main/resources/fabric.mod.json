@@ -2,7 +2,7 @@
 	"schemaVersion": 1,
 	"id": "kairo",
 	"version": "${version}",
-	"name": "Kairo Client",
+	"name": "Kairo",
 	"description": "A visuals-focused client: animated menus, HUD mods and PvP visual tweaks. Visual and client-side only, no cheats.",
 	"authors": [
 		"Mordsome"

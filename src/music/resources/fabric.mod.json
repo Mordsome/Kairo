@@ -3,7 +3,7 @@
 	"id": "kairo-addon-music",
 	"version": "${partVersion}",
 	"name": "Kairo Addon: Music",
-	"description": "Now Playing, the Music Visualiser and music emotes for Kairo and Kairo Void.",
+	"description": "Now Playing, the Music Visualiser and music emotes.",
 	"authors": [
 		"Mordsome"
 	],

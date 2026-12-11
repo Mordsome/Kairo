@@ -318,7 +318,7 @@ public final class SettingsPage extends PanelPage {
 		}
 		float tx = cx + 50;
 		Fonts.draw(g, Typeface.OUTFIT_BOLD, ClientInfo.FULL_NAME, tx, cy - 10, 26, Theme.text(1, fade));
-		Fonts.draw(g, Typeface.MONO_MEDIUM, "v" + ClientInfo.VERSION + " · Minecraft " + ClientInfo.MC_VERSION + " · Fabric", tx, cy + 18, 10.5f,
+		Fonts.draw(g, Typeface.MONO_MEDIUM, ClientInfo.VERSION + " · Minecraft " + ClientInfo.MC_VERSION + " · Fabric", tx, cy + 18, 10.5f,
 			Theme.text(0.6f, fade), Fonts.Align.LEFT, 0.6f, false);
 
 		float y = cy + 70;

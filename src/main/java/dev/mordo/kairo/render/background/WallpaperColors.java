@@ -32,7 +32,7 @@ public final class WallpaperColors {
 	/** Minecraft's panorama: sky, grass, water, sand, wood and haze. The first is Kairo's default accent. */
 	private static final List<Integer> MINECRAFT = List.of(0xFF7FD8FF, 0xFF8CCB5E, 0xFF5FB3E8, 0xFFE0B26A, 0xFFC99A6B, 0xFFA9B8FF);
 	/** Kairo Void's space scene: its violet, the blue and pink nebulae, indigo, teal and the warm planet. */
-	private static final List<Integer> VOID_SCENE = List.of(0xFF8B5CF6, 0xFF2EC5FF, 0xFFE061FF, 0xFF6F7CFF, 0xFF3FE0C5, 0xFFFFB86B);
+	private static final List<Integer> VOID_SCENE = List.of(0xFFB07BFF, 0xFF2EC5FF, 0xFFE061FF, 0xFF6F7CFF, 0xFF3FE0C5, 0xFFFFB86B);
 	private static final int SAMPLE = 160;
 
 	/** Swatches, and how bright the picture is (WCAG luminance of its brighter quarter; -1 = unknown). */

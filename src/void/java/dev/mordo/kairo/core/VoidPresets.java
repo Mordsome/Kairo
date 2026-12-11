@@ -18,7 +18,7 @@ public final class VoidPresets {
 	}
 
 	public static final List<Preset> ALL = List.of(
-		new Preset("Void", "Violet glow, clear skies, softly rounded", 0xFF8B5CF6, Atmosphere.NONE, HudStyle.GLOW, 4, CrystalStyle.PRISM),
+		new Preset("Void", "Violet glow, clear skies, softly rounded", 0xFFB07BFF, Atmosphere.NONE, HudStyle.GLOW, 4, CrystalStyle.PRISM),
 		new Preset("Frostbite", "Ice blue neon in a white-out blizzard", 0xFF7FD8FF, Atmosphere.BLIZZARD, HudStyle.NEON, 6, CrystalStyle.HOLO),
 		new Preset("Hellfire", "Burning orange under an ash-filled sky", 0xFFFF5A1F, Atmosphere.INFERNO, HudStyle.GLOW, 2, CrystalStyle.PLASMA),
 		new Preset("Nebula", "Magenta light under an open galaxy", 0xFFE04CFF, Atmosphere.GALAXY, HudStyle.PULSE, 8, CrystalStyle.VOID),

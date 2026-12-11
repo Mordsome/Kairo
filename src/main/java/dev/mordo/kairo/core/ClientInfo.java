@@ -21,8 +21,8 @@ public final class ClientInfo {
 		.map(c -> c.getMetadata().getVersion().getFriendlyString())
 		.orElse("dev");
 
-	/** The version for UI chrome, e.g. "v0.5.0": the full one, the same as in the footer and Settings. */
-	public static final String SHORT_VERSION = "v" + VERSION;
+	/** The version for UI chrome, e.g. "0.5.0": the full one, the same as in the footer and Settings. */
+	public static final String SHORT_VERSION = VERSION;
 
 	private ClientInfo() {
 	}

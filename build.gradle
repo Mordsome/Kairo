@@ -215,7 +215,7 @@ tasks.register('voidJar', Jar) {
 			def names = nested.collect { it.get() }
 			filter { String line ->
 				def jarsLine = '\t"jars": [' + names.collect { '{ "file": "META-INF/jars/' + it + '" }' }.join(', ') + '],'
-				line.replace('"name": "Kairo Client"', '"name": "Kairo Void"')
+				line.replace('"name": "Kairo",', '"name": "Kairo Void",')
 					.replaceAll('"description": ".*"', '"description": "The dark, PvP-focused edition of Kairo: flat grey menus and over-the-top combat, sky and menu visuals. Visual and client-side only, no cheats."')
 					.replace('\t"environment": "client",', '\t"environment": "client",\n' + jarsLine)
 			}
