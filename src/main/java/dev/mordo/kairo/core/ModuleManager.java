@@ -66,7 +66,18 @@ public final class ModuleManager {
 	public static int enabledCount() {
 		int count = 0;
 		for (Module module : MODULE_LIST) {
-			if (module.isEnabled()) {
+			if (module.countsAsMod() && module.isEnabled()) {
+				count++;
+			}
+		}
+		return count;
+	}
+
+	/** How many mods there are (for "25 of 31 mods on"). */
+	public static int modCount() {
+		int count = 0;
+		for (Module module : MODULE_LIST) {
+			if (module.countsAsMod()) {
 				count++;
 			}
 		}

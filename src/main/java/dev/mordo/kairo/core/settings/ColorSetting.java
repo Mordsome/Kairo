@@ -132,6 +132,9 @@ public class ColorSetting extends Setting<Integer> {
 
 	/** The colour right now (moves over time in Chroma and Gradient modes, follows the theme where it should). */
 	public int argb() {
+		if (following() instanceof ColorSetting source) {
+			return source.argb();
+		}
 		if (usesAccent()) {
 			// Keep this colour's own transparency.
 			int keepAlpha = alpha ? (get() & 0xFF000000) : 0xFF000000;

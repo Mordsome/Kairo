@@ -202,9 +202,13 @@ public final class ModsPage extends PanelPage {
 	private SettingsList settingsList(Module module) {
 		return settingsLists.computeIfAbsent(module, m -> {
 			SettingsList list = SettingsList.forSettings(host, "SETTINGS", m.settings(), true);
-			if (m instanceof SettingsList.HasSection withSection) {
-				list.header(withSection.settingsSection(host));
+			SettingsList.Section header = m instanceof SettingsList.HasSection withSection ? withSection.settingsSection(host) : null;
+			if (m instanceof dev.mordo.kairo.hud.HudElement element) {
+				// The shared HUD style: "Style: shared", or this mod's own.
+				header = dev.mordo.kairo.hud.HudStyleRow.wrap(element, header,
+					() -> openSettings(ModuleManager.get(dev.mordo.kairo.hud.SharedHudStyle.class)));
 			}
+			list.header(header);
 			return list;
 		});
 	}

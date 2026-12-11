@@ -125,6 +125,10 @@ public abstract class Setting<T> {
 		if (shown != null) {
 			return shown;
 		}
+		Setting<T> source = following();
+		if (source != null) {
+			return source.get();
+		}
 		if (lockedValue != null && !unlocked.getAsBoolean()) {
 			return lockedValue;
 		}
@@ -136,6 +140,25 @@ public abstract class Setting<T> {
 	}
 
 	private @org.jspecify.annotations.Nullable T shown;
+	private java.util.function.@org.jspecify.annotations.Nullable Supplier<? extends Setting<T>> follows;
+
+	/**
+	 * Reads another setting's value instead of its own while {@code source} gives one (a HUD mod following the shared
+	 * HUD style). Its own value is kept and saved as it is, and is back once {@code source} gives null.
+	 */
+	public <S extends Setting<T>> S follows(java.util.function.Supplier<? extends Setting<T>> source) {
+		this.follows = source;
+		return self();
+	}
+
+	/** The setting this one reads from right now, or null for its own value. */
+	public @org.jspecify.annotations.Nullable Setting<T> following() {
+		if (follows == null) {
+			return null;
+		}
+		Setting<T> source = follows.get();
+		return source == this ? null : source;
+	}
 
 	/**
 	 * While a menu preview draws: what the effect should see (a part switched off but shown in its row's preview),

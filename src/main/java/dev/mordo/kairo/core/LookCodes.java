@@ -39,6 +39,10 @@ public final class LookCodes {
 
 	private static List<SettingHolder> holders() {
 		List<SettingHolder> all = new java.util.ArrayList<>(List.of(ClientSettings.INSTANCE, GameVisuals.INSTANCE));
+		// The shared HUD style (its "one style for all" switch and the seven settings).
+		if (dev.mordo.kairo.hud.SharedHudStyle.get() != null) {
+			all.add(dev.mordo.kairo.hud.SharedHudStyle.get());
+		}
 		all.addAll(dev.mordo.kairo.part.PartHooks.style.shareHolders());
 		return all;
 	}
@@ -50,7 +54,7 @@ public final class LookCodes {
 		if (holder == ClientSettings.INSTANCE) {
 			return CLIENT_KEYS.contains(s.id());
 		}
-		return !s.id().equals("visuals_on");
+		return !s.id().equals("visuals_on") && !s.id().equals("moved");
 	}
 
 	/** Your current look as a share code. */

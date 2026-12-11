@@ -69,5 +69,7 @@ public enum Icon {
 	/** A skull: kills. */
 	SKULL,
 	/** A block tumbling down: dropped items. */
-	DROP
+	DROP,
+	/** A paint brush: styles. */
+	BRUSH
 }

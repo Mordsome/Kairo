@@ -166,7 +166,7 @@ Kairo's build or release.
       skippable; follows Fewer flashes / Reduce motion on replay
 - [x] P2 Setup: three steps + finish per edition; Settings → About → Play the first start again; finished players never
       see it again
-- [ ] P4 HUD style: shared or per mod, the HUD style card and page, migration that changes nobody's HUD
+- [x] P4 HUD style: shared or per mod, the HUD style card and page, migration that changes nobody's HUD
 - [ ] P5 Launcher: two addon switches, addon previews, edition patch notes, rail labels, no Kairo Lite, Void warning
       look, addons update with Kairo, 0.3.0 + changelog
 - [ ] P6 Addons: catalogue (parts from Kairo's release, real texts, icons, previews), SPEC (preview field, preview
@@ -188,6 +188,12 @@ before it). The Void cuts are real in-game pictures of each atmosphere (an atmos
 can't show one). Kairo Void's rift is the Rift sky effect drawn flat, with the same shape and glows. The "Before we start"
 narrator line is Kairo's own words (Minecraft's says Enter turns the narrator on; here Enter plays the intro).
 Run the first start's tour with build/tour-050 and build/tour-050-first.
+
+Notes on P4: the HUD style is a card (first in HUD) whose switch is "one style for all". HUD mods' seven settings read
+it through `Setting.follows` and keep their own saved values. The move from 0.4 runs once (`hud_style.moved`): new
+players start shared, players whose HUD mods match start shared with those values, anyone else each-own. A mod made
+with its own defaults (the Music Visualiser) and never changed keeps its own style. Test: build/tour-050-hudstyle logs
+`CHECK hud style`.
 
 Notes on P3: style tiles keep their small square layout but crop round the subject. "One switch per row": parts with a
 style picker lost their own switch (None/Vanilla in the picker is off); parts that are only on or off keep a switch.

@@ -973,12 +973,7 @@ final class DashboardMenu {
 
 	private void drawStats(GuiGraphicsExtractor g, float x, float y, float w, float h, float a) {
 		kicker(g, "TODAY", Icon.GAUGE, x + 22, y + 26, a);
-		int on = 0;
-		for (var module : ModuleManager.modules()) {
-			if (module.isEnabled()) {
-				on++;
-			}
-		}
+		int on = ModuleManager.enabledCount();
 		String[][] stats = {
 			{String.valueOf(on), "mods on"},
 			{String.valueOf(savedServers.size()), savedServers.size() == 1 ? "server" : "servers"},

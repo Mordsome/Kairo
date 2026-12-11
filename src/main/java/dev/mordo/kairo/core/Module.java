@@ -118,6 +118,11 @@ public abstract class Module extends SettingHolder {
 		return null;
 	}
 
+	/** Whether it counts in "25 of 31 mods on" (the HUD style is a setting page, not a mod). */
+	public boolean countsAsMod() {
+		return true;
+	}
+
 	/** Called once after all modules are registered and the config is loaded. */
 	public void init() {
 	}

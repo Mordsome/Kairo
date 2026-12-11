@@ -33,7 +33,7 @@ public final class ModeCard extends Widget {
 		Shapes.circle(g, dotX, top, 3.5f, Colors.multiplyAlpha(dot, fade));
 		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "Normal mode", dotX + 11, top, 12, Theme.text(1 - on, fade));
 		Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, "PvP mode", dotX + 11, top, 12, Theme.text(on, fade));
-		String count = ModuleManager.enabledCount() + " of " + ModuleManager.modules().size() + " mods on";
+		String count = ModuleManager.enabledCount() + " of " + ModuleManager.modCount() + " mods on";
 		Fonts.draw(g, Typeface.OUTFIT_REGULAR, count, x + 18, y + 42, 10.5f, Theme.text(0.55f, fade));
 	}
 

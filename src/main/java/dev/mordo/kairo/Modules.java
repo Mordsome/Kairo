@@ -28,6 +28,8 @@ final class Modules {
 	}
 
 	static void registerAll() {
+		// The HUD style comes first in the HUD category (and its card first on the Mods page).
+		ModuleManager.register(new dev.mordo.kairo.hud.SharedHudStyle());
 		ModuleManager.register(new KeystrokesHud());
 		ModuleManager.register(new CpsHud());
 		ModuleManager.register(new CoordinatesHud());

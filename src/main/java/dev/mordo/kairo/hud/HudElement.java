@@ -23,15 +23,26 @@ public abstract class HudElement extends Module {
 	public final SliderSetting offsetY;
 
 	public final SliderSetting scale = add(new SliderSetting("scale", "Scale", 1.0, 0.5, 2.5, 0.05).multiplier());
-	public final BooleanSetting background = add(new BooleanSetting("background", "Background", true));
+	// The style. With the HUD style's "one style for all" on, these read the shared style (unless this mod has its own)
+	// and hide from this mod's page; their own saved values stay as they are.
+	public final BooleanSetting background = add(new BooleanSetting("background", "Background", true)
+		.<BooleanSetting>follows(() -> shares() ? SharedHudStyle.get().background : null).visibleWhen(this::ownStyleShown));
 	public final ColorSetting backgroundColor = add(new ColorSetting("background_color", "Background colour", 0x73000000).themeBackground()
-		.visibleWhen(background::isOn));
+		.<ColorSetting>follows(() -> shares() ? SharedHudStyle.get().backgroundColor : null).visibleWhen(() -> ownStyleShown() && background.isOn()));
 	public final SliderSetting cornerRadius = add(new SliderSetting("corner_radius", "Corner radius", 0, 0, 8, 0.5).unit("px")
-		.visibleWhen(background::isOn));
-	public final ColorSetting textColor = add(new ColorSetting("text_color", "Label colour", 0xFFFFFFFF).themeText());
-	public final ColorSetting valueColor = add(new ColorSetting("value_color", "Value colour", 0xFF7FD8FF).followsAccent());
-	public final BooleanSetting textShadow = add(new BooleanSetting("text_shadow", "Text shadow", true));
-	public final SliderSetting padding = add(new SliderSetting("padding", "Padding", 3, 0, 10, 1).unit("px"));
+		.<SliderSetting>follows(() -> shares() ? SharedHudStyle.get().cornerRadius : null).visibleWhen(() -> ownStyleShown() && background.isOn()));
+	public final ColorSetting textColor = add(new ColorSetting("text_color", "Label colour", 0xFFFFFFFF).themeText()
+		.<ColorSetting>follows(() -> shares() ? SharedHudStyle.get().textColor : null).visibleWhen(this::ownStyleShown));
+	public final ColorSetting valueColor = add(new ColorSetting("value_color", "Value colour", 0xFF7FD8FF).followsAccent()
+		.<ColorSetting>follows(() -> shares() ? SharedHudStyle.get().valueColor : null).visibleWhen(this::ownStyleShown));
+	public final BooleanSetting textShadow = add(new BooleanSetting("text_shadow", "Text shadow", true)
+		.<BooleanSetting>follows(() -> shares() ? SharedHudStyle.get().textShadow : null).visibleWhen(this::ownStyleShown));
+	public final SliderSetting padding = add(new SliderSetting("padding", "Padding", 3, 0, 10, 1).unit("px")
+		.<SliderSetting>follows(() -> shares() ? SharedHudStyle.get().padding : null).visibleWhen(this::ownStyleShown));
+	/** This mod keeps its own style while the HUD style is shared. */
+	public final BooleanSetting ownStyle = add(new BooleanSetting("own_style", "Own style", false).<BooleanSetting>hidden());
+	/** Whether {@link #ownStyle} has been decided (an addon's HUD mod decides once, when it first loads). */
+	public final BooleanSetting ownStyleDecided = add(new BooleanSetting("own_style_decided", "Own style decided", false).<BooleanSetting>hidden());
 
 	/** Size of the content box this frame, in HUD units (before scale). */
 	protected float width;
@@ -48,6 +59,64 @@ public abstract class HudElement extends Module {
 		this.anchor = add(new EnumSetting<>("anchor", "Anchor", defaultAnchor).hidden());
 		this.offsetX = add(new SliderSetting("offset_x", "Offset X", defaultOffsetX, -1, 1, 0).hidden());
 		this.offsetY = add(new SliderSetting("offset_y", "Offset Y", defaultOffsetY, -1, 1, 0).hidden());
+	}
+
+	// ---- the shared HUD style ----
+
+	/** Reads the shared style now. */
+	public boolean shares() {
+		return SharedHudStyle.on() && !ownStyle.getNormal();
+	}
+
+	private boolean ownStyleShown() {
+		return !shares();
+	}
+
+	/** The seven style settings, in the same order as {@link SharedHudStyle#style()}. */
+	public java.util.List<dev.mordo.kairo.core.settings.Setting<?>> style() {
+		return java.util.List.of(background, backgroundColor, cornerRadius, textColor, valueColor, textShadow, padding);
+	}
+
+	/** Made with style defaults of its own (the Music Visualiser has no background). */
+	boolean designedApart() {
+		SharedHudStyle shared = SharedHudStyle.get();
+		if (shared == null) {
+			return false;
+		}
+		var mine = style();
+		var theirs = shared.style();
+		for (int i = 0; i < mine.size(); i++) {
+			if (!java.util.Objects.equals(mine.get(i).getDefault(), theirs.get(i).getDefault())) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/** None of its style changed from its own defaults (no PvP overrides either). */
+	boolean untouched() {
+		for (var s : style()) {
+			if (!java.util.Objects.equals(s.getNormal(), s.getDefault()) || s.hasPvpOverride()) {
+				return false;
+			}
+			if (s instanceof ColorSetting c && c.mode() != ColorSetting.Mode.STATIC) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	/** Gives this mod its own style, starting from the shared one so nothing jumps. */
+	public void takeOwnStyle() {
+		SharedHudStyle shared = SharedHudStyle.get();
+		if (shared != null && shares()) {
+			var mine = style();
+			var theirs = shared.style();
+			for (int i = 0; i < mine.size(); i++) {
+				SharedHudStyle.copy(theirs.get(i), mine.get(i));
+			}
+		}
+		ownStyle.set(true);
 	}
 
 	/** Work out {@link #width} and {@link #height} for this frame. {@code preview}: no world, show sample data. */
