@@ -84,19 +84,28 @@ public final class SettingsPage extends PanelPage {
 				refreshProfiles();
 			}));
 		}
-		// Grouped under a header per mod (the client's own first); a key used twice is marked on both.
+		// Grouped under headers: Menus, Visuals, Cosmetics, then one per mod. A key used twice is marked on both.
 		java.util.Map<String, List<Setting<?>>> groups = new java.util.LinkedHashMap<>();
 		for (SettingHolder holder : ModuleManager.allHolders()) {
-			String owner = holder instanceof Module module ? module.name() : "Client";
 			for (Setting<?> setting : holder.settings()) {
 				if (setting instanceof KeybindSetting bind && !bind.isLocked()) {
+					String owner;
+					if (holder instanceof Module module) {
+						owner = module.name();
+					} else if (holder == dev.mordo.kairo.core.keybinds.ClientKeybinds.INSTANCE && !bind.id().equals("toggle_visuals")) {
+						owner = "Menus";
+					} else {
+						owner = "Visuals";
+					}
 					groups.computeIfAbsent(owner, k -> new ArrayList<>()).add(bind);
 				}
 			}
 		}
 		keybinds = new SettingsList(host, null, List.of(), List.of());
+		List<String> first = List.of("Menus", "Visuals", "Cosmetics");
 		List<String> owners = new ArrayList<>(groups.keySet());
-		owners.sort(java.util.Comparator.comparing((String o) -> !o.equals("Client")).thenComparing(String.CASE_INSENSITIVE_ORDER));
+		owners.sort(java.util.Comparator.comparingInt((String o) -> first.contains(o) ? first.indexOf(o) : first.size())
+			.thenComparing(String.CASE_INSENSITIVE_ORDER));
 		for (String owner : owners) {
 			keybinds.then(owner.toUpperCase(java.util.Locale.ROOT), null, groups.get(owner));
 		}
