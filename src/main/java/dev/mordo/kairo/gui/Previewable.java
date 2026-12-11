@@ -9,4 +9,14 @@ public interface Previewable {
 	 * {@code unit} is GUI pixels per reference unit.
 	 */
 	void drawPreview(GuiGraphicsExtractor g, float cx, float cy, float maxW, float maxH, float unit);
+
+	/** How tall the preview box is (reference units). */
+	default float previewHeight() {
+		return 150;
+	}
+
+	/** The label over the preview. */
+	default String previewLabel() {
+		return "PREVIEW · 4X";
+	}
 }

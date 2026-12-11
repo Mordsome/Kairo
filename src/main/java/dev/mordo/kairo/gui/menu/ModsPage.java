@@ -332,13 +332,15 @@ public final class ModsPage extends PanelPage {
 			float previewH = Math.min(220, Math.round(contentW * 9 / 21f));
 			previewBox.render(g, scene, contentX, listTop - 6, contentW, previewH, menu.unit(), fade);
 			listTop += previewH + 8;
-		} else if (module instanceof Previewable || module instanceof HudElement) {
+		} else if (dev.mordo.kairo.gui.preview.ModPreviews.flat(module) != null || module instanceof HudElement) {
 			// Live preview (HUD elements at their real on-screen size), switchable between normal and PvP values.
 			boolean hud = module instanceof HudElement;
-			float previewH = hud ? 176 : 150;
+			Previewable flatPreview = dev.mordo.kairo.gui.preview.ModPreviews.flat(module);
+			float previewH = hud ? 176 : flatPreview != null ? flatPreview.previewHeight() : 150;
 			Shapes.rect(g, contentX, listTop - 6, contentW, previewH, 16, Colors.multiplyAlpha(0x26000000, fade),
 				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
-			String label = (hud ? "PREVIEW" : "PREVIEW · 4X") + (previewPvp ? " · PVP MODE" : "");
+			Previewable flat = dev.mordo.kairo.gui.preview.ModPreviews.flat(module);
+			String label = (hud || flat == null ? "PREVIEW" : flat.previewLabel()) + (previewPvp ? " · PVP MODE" : "");
 			Fonts.draw(g, Typeface.MONO_BOLD, label, contentX + 14, listTop + 8, 8,
 				previewPvp ? Colors.multiplyAlpha(Theme.pvpAccent(), fade * 0.8f) : Theme.text(0.4f, fade), Fonts.Align.LEFT, 1.6f, false);
 			float switchW = previewMode.preferredWidth() - 10;
@@ -354,7 +356,7 @@ public final class ModsPage extends PanelPage {
 					if (module instanceof HudElement element) {
 						HudManager.renderPreview(g, element, cx, cy, maxW, maxH, unit);
 					} else {
-						((Previewable) module).drawPreview(g, cx, cy, maxW, maxH, unit);
+						flat.drawPreview(g, cx, cy, maxW, maxH, unit);
 					}
 				});
 			}

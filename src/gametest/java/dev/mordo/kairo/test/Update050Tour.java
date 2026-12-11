@@ -37,9 +37,9 @@ final class Update050Tour {
 					}
 				});
 				// The live previews, a few frames through each loop.
-				previews(ctx, "00_r_block_overlay", "Block overlay", 3, 10);
-				previews(ctx, "00_s_totem_blast", "Totem blast", 6, 6);
-				for (String id : new String[] {"block_outline", "ore_outline", "item_scale", "totem_pops"}) {
+				voidPage(ctx, "050_void_00_u_interface_hud", p -> p.openVisual("HUD"));
+				voidPage(ctx, "050_void_00_u_interface_motion", p -> p.openVisual("Motion"));
+				for (String id : new String[] {"saturation", "inventory"}) {
 					ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get(id), null)));
 					ctx.waitTicks(30);
 					for (int i = 0; i < 3; i++) {

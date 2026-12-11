@@ -505,15 +505,66 @@ public final class VoidVisualsPage extends PanelPage {
 		}
 		ring.add(cs.livingRing);
 		sections.add(new Section("Ring", Icon.GRID, grid("SEGMENTS (3 TO 8)", ringTiles), ring));
-		sections.add(new Section("HUD", Icon.LAYOUT, null, List.of(vs.hudStyle, vs.keyRipples)));
+		sections.add(new Section("HUD", Icon.LAYOUT, previewSection(WHOLE_HUD, 230), List.of(vs.hudStyle, vs.keyRipples)));
 		sections.add(new Section("Menus", Icon.WORLD, null, List.of(cs.menuFx, cs.backgroundDim, cs.panelEdgeLight, cs.pauseKairoButton,
 			cs.pauseModsButton, cs.pauseVisualsButton, cs.pauseCosmeticsButton, cs.inventoryCosmeticsButton)));
-		sections.add(new Section("Size", Icon.VIEW_LARGE, null, List.of(cs.menuScale, cs.menusFollowGuiScale, cs.mainMenuScale, cs.hudScale)));
-		sections.add(new Section("Motion", Icon.GAUGE, null, List.of(cs.reduceMotion, cs.reduceFlashing, cs.animationSpeed)));
+		sections.add(new Section("Size", Icon.VIEW_LARGE, previewSection(WHOLE_HUD, 230), List.of(cs.menuScale, cs.menusFollowGuiScale, cs.mainMenuScale, cs.hudScale)));
+		sections.add(new Section("Motion", Icon.GAUGE, motionSample(), List.of(cs.reduceMotion, cs.reduceFlashing, cs.animationSpeed)));
 		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
 			// An addon's own tab becomes a section.
 			sections.add(new Section(tab.name(), tab.icon(), null, tab.settings()));
 		}
+	}
+
+	/** Your whole HUD, small: the real one, as in game. */
+	private static final dev.mordo.kairo.gui.preview.HudSlice WHOLE_HUD = new dev.mordo.kairo.gui.preview.HudSlice(0, 0, 0, 0, -1, -1, 1);
+
+	/** A preview box {@code h} tall at the top of a section. */
+	private SettingsList.Section previewSection(dev.mordo.kairo.gui.Previewable preview, float h) {
+		return (g, x, y, w, mx, my, fade, put) -> {
+			Shapes.rect(g, x, y, w, h, 14, Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
+				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+			if (fade > 0.6f) {
+				g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
+				preview.drawPreview(g, x + w / 2, y + h / 2, w - 16, h - 16, menu.unit());
+				g.disableScissor();
+			}
+			return h + 12;
+		};
+	}
+
+	/** Motion: real switches flipping now and then, at your animation speed (still with Reduce motion). */
+	private SettingsList.Section motionSample() {
+		List<dev.mordo.kairo.gui.widgets.ToggleSwitch> toggles = new ArrayList<>();
+		for (int i = 0; i < 3; i++) {
+			int k = i;
+			toggles.add(new dev.mordo.kairo.gui.widgets.ToggleSwitch(new Binding<>() {
+				@Override
+				public Boolean get() {
+					return (System.currentTimeMillis() / 1400 + k) % 2 == 0;
+				}
+
+				@Override
+				public void set(Boolean value) {
+				}
+			}));
+		}
+		return (g, x, y, w, mx, my, fade, put) -> {
+			float h = 64;
+			Shapes.rect(g, x, y, w, h, 14, Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
+				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+			Fonts.draw(g, Typeface.MONO_BOLD, "PREVIEW", x + 14, y + 12, 8, Theme.text(0.4f, fade), Fonts.Align.LEFT, 1.6f, false);
+			float tw = dev.mordo.kairo.gui.widgets.ToggleSwitch.WIDTH;
+			float gap = 26;
+			float start = x + w / 2 - (tw * 3 + gap * 2) / 2;
+			for (int i = 0; i < toggles.size(); i++) {
+				var t = toggles.get(i);
+				t.bounds(start + i * (tw + gap), y + h / 2 - dev.mordo.kairo.gui.widgets.ToggleSwitch.HEIGHT / 2f + 4, tw,
+					dev.mordo.kairo.gui.widgets.ToggleSwitch.HEIGHT);
+				t.render(g, -1, -1, fade, false);
+			}
+			return h + 12;
+		};
 	}
 
 	private void add(String name, String description, Icon icon, Group group, @Nullable Binding<Boolean> on, List<Setting<?>> settings,
@@ -935,6 +986,7 @@ public final class VoidVisualsPage extends PanelPage {
 		for (Section s : sections) {
 			if (s.title().equals(name)) {
 				selectGroup(Group.INTERFACE);
+				interfaceList().focus(name);
 				return;
 			}
 		}

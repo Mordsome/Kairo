@@ -81,4 +81,11 @@ abstract class ChatComponentMixin {
 		return chat.isEnabled() && chat.customBackground.isOn() ? chat.backgroundOpacity.floatValue() : opacity;
 	}
 
+	/** The settings preview's own chat box isn't written to the log. */
+	@Inject(method = "logChatMessage", at = @At("HEAD"), cancellable = true)
+	private void kairo$quietPreview(net.minecraft.client.multiplayer.chat.GuiMessage message, CallbackInfo ci) {
+		if (dev.mordo.kairo.gui.preview.ChatPreview.isPreview(this)) {
+			ci.cancel();
+		}
+	}
 }
