@@ -55,6 +55,20 @@ public final class BlockOutline extends Module {
 		return Colors.withAlpha(outlineColor(), alpha);
 	}
 
+	/**
+	 * The outline (and fill) for {@code shape}, in block-local coordinates: what the world draws round the block you look
+	 * at, and what the settings preview draws round its block.
+	 */
+	public void submit(PoseStack poseStack, SubmitNodeCollector collector, VoxelShape shape, boolean translucent) {
+		var mc = net.minecraft.client.Minecraft.getInstance();
+		if (fill.isOn()) {
+			submitFill(poseStack, collector, shape);
+		}
+		RenderType type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		float line = mc.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * width.floatValue();
+		collector.submitShapeOutline(poseStack, shape, type, outlineColor(), line, translucent);
+	}
+
 	/** Submits the see-through fill for every box of the shape (in block-local coordinates). */
 	public void submitFill(PoseStack poseStack, SubmitNodeCollector collector, VoxelShape shape) {
 		int argb = fillColor();

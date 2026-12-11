@@ -63,12 +63,12 @@ public final class BlockScene implements PreviewScene {
 
 	@Override
 	public Vec3 target() {
-		return new Vec3(0.5, 0.05, 0.5);
+		return new Vec3(0.5, 0.2, 0.5);
 	}
 
 	@Override
 	public float span() {
-		return 3.5f;
+		return 3.8f;
 	}
 
 	@Override

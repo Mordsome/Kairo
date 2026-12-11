@@ -37,23 +37,16 @@ final class Update050Tour {
 					}
 				});
 				// The live previews, a few frames through each loop.
-				previews(ctx, "00_a_block_effects", "Block effects", 3, 8);
-				previews(ctx, "00_b_aura", "Aura", 3, 8);
-				previews(ctx, "00_c_player_trail", "Player trail", 3, 8);
-				previews(ctx, "00_d_your_look", "Your look", 3, 8);
-				previews(ctx, "00_e_movement", "Movement effects", 3, 8);
-				previews(ctx, "00_f_hit_effects", "Hit effects", 3, 12);
-				previews(ctx, "00_g_hit_feel", "Hit feel", 3, 12);
-				previews(ctx, "00_h_damage_numbers", "Damage numbers", 3, 12);
-				previews(ctx, "00_i_kills", "Kills", 3, 12);
-				previews(ctx, "00_j_attack", "Attack animation", 3, 9);
-				previews(ctx, "00_k_mining", "Mining animation", 3, 5);
-				previews(ctx, "00_l_inspect", "Inspect", 3, 12);
-				previews(ctx, "00_m_weapon_light", "Weapon light", 3, 9);
-				previews(ctx, "00_n_held_item", "Held item", 3, 9);
-				previews(ctx, "00_o_crystals", "Crystals", 3, 20);
-				previews(ctx, "00_p_projectile", "Projectile trails", 3, 6);
-				previews(ctx, "00_q_item_physics", "Item physics", 3, 10);
+				previews(ctx, "00_r_block_overlay", "Block overlay", 3, 10);
+				previews(ctx, "00_s_totem_blast", "Totem blast", 6, 6);
+				for (String id : new String[] {"block_outline", "ore_outline", "item_scale", "totem_pops"}) {
+					ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get(id), null)));
+					ctx.waitTicks(30);
+					for (int i = 0; i < 3; i++) {
+						ctx.waitTicks(8);
+						ctx.takeScreenshot(String.format("050_void_00_t_mod_%s_%02d", id, i));
+					}
+				}
 				if (ShowcaseTour.flag("tour-050-preview")) {
 					return;
 				}

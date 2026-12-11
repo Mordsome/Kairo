@@ -326,7 +326,13 @@ public final class ModsPage extends PanelPage {
 		put(detailReset, g, mx, my, fade, live);
 
 		float listTop = top + 66;
-		if (module instanceof Previewable || module instanceof HudElement) {
+		dev.mordo.kairo.gui.preview.PreviewScene scene = dev.mordo.kairo.gui.preview.ModPreviews.scene(module);
+		if (scene != null) {
+			// A live 3D preview, drawn by the mod's own code.
+			float previewH = Math.min(220, Math.round(contentW * 9 / 21f));
+			previewBox.render(g, scene, contentX, listTop - 6, contentW, previewH, menu.unit(), fade);
+			listTop += previewH + 8;
+		} else if (module instanceof Previewable || module instanceof HudElement) {
 			// Live preview (HUD elements at their real on-screen size), switchable between normal and PvP values.
 			boolean hud = module instanceof HudElement;
 			float previewH = hud ? 176 : 150;
@@ -372,8 +378,25 @@ public final class ModsPage extends PanelPage {
 		return false;
 	}
 
+	private final dev.mordo.kairo.gui.preview.PreviewBox previewBox = new dev.mordo.kairo.gui.preview.PreviewBox();
+
+	@Override
+	public boolean onDrag(float mx, float my, int button) {
+		previewBox.mouseDragged(mx, my);
+		return false;
+	}
+
+	@Override
+	public boolean onRelease(float mx, float my, int button) {
+		previewBox.mouseReleased();
+		return false;
+	}
+
 	@Override
 	public boolean onClick(float mx, float my, int button) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && detail.target() > 0 && previewBox.mouseClicked(mx, my)) {
+			return true;
+		}
 		if (button == InputConstants.MOUSE_BUTTON_RIGHT && detail.target() > 0) {
 			closeSettings();
 			return true;

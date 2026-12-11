@@ -43,12 +43,7 @@ abstract class BlockOutlineMixin {
 		BlockPos pos = state.pos();
 		poseStack.pushPose();
 		poseStack.translate(pos.getX() - camera.x, pos.getY() - camera.y, pos.getZ() - camera.z);
-		if (mod.fill.isOn()) {
-			mod.submitFill(poseStack, collector, state.shape());
-		}
-		RenderType type = gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		float width = gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * mod.width.floatValue();
-		collector.submitShapeOutline(poseStack, state.shape(), type, mod.outlineColor(), width, state.isTranslucent());
+		mod.submit(poseStack, collector, state.shape(), state.isTranslucent());
 		poseStack.popPose();
 	}
 }

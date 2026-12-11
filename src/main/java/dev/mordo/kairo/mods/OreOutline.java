@@ -68,7 +68,7 @@ public final class OreOutline extends Module {
 	}
 
 	/** The outline colour for an ore block, or 0 when it isn't one (or isn't wanted). */
-	private int colorOf(BlockState state) {
+	public int colorOf(BlockState state) {
 		String id = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
 		boolean valuableOnly = which.get() == Which.VALUABLE;
 		if (id.equals("ancient_debris")) {
@@ -166,18 +166,22 @@ public final class OreOutline extends Module {
 		if (!isEnabled() || ores.isEmpty()) {
 			return;
 		}
-		Minecraft mc = Minecraft.getInstance();
 		Vec3 camera = context.levelState().cameraRenderState.pos;
 		PoseStack poseStack = context.poseStack();
-		// The same lines as Minecraft's block outline, so they are hidden by whatever is in front, like the ore itself.
-		RenderType type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
-		float line = mc.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * width.floatValue();
-		VoxelShape cube = net.minecraft.world.phys.shapes.Shapes.block();
 		for (Ore ore : ores) {
 			poseStack.pushPose();
 			poseStack.translate(ore.pos().getX() - camera.x, ore.pos().getY() - camera.y, ore.pos().getZ() - camera.z);
-			context.submitNodeCollector().submitShapeOutline(poseStack, cube, type, ore.color(), line, false);
+			submitOre(poseStack, context.submitNodeCollector(), ore.color());
 			poseStack.popPose();
 		}
+	}
+
+	/** The outline round one ore, in block-local coordinates (the world's, or the settings preview's). */
+	public void submitOre(PoseStack poseStack, net.minecraft.client.renderer.SubmitNodeCollector collector, int color) {
+		Minecraft mc = Minecraft.getInstance();
+		// The same lines as Minecraft's block outline, so they are hidden by whatever is in front, like the ore itself.
+		RenderType type = mc.gameRenderer.useImprovedTransparency() ? RenderTypes.linesTranslucentNoDepthWrite() : RenderTypes.linesTranslucent();
+		float line = mc.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth * width.floatValue();
+		collector.submitShapeOutline(poseStack, net.minecraft.world.phys.shapes.Shapes.block(), type, color, line, false);
 	}
 }

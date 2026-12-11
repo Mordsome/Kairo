@@ -29,6 +29,8 @@ import dev.mordo.kairo.gui.preview.CrystalScene;
 import dev.mordo.kairo.gui.preview.DropScene;
 import dev.mordo.kairo.gui.preview.DummyScene;
 import dev.mordo.kairo.gui.preview.VoidCrystalPreview;
+import dev.mordo.kairo.gui.preview.VoidOverlayPreview;
+import dev.mordo.kairo.gui.preview.BlockScene;
 import dev.mordo.kairo.gui.preview.HandScene;
 import dev.mordo.kairo.gui.preview.VoidHandPreview;
 import dev.mordo.kairo.part.HandPreview;
@@ -342,6 +344,7 @@ public final class VoidVisualsPage extends PanelPage {
 			choice(hitSounds.pack, dev.mordo.kairo.mods.HitSounds.Pack.NONE, dev.mordo.kairo.mods.HitSounds.Pack.VOID), List.of(hitSounds.packVolume),
 			grid("PACK (CLICK TO HEAR IT)", VisualsArt.soundPackTiles()));
 		add("Totem blast", "Golden rays and a slow ripple when a totem saves you", Icon.TOTEM, Group.COMBAT, bool(vs.totemBlast), List.of(), null);
+		visuals.getLast().scene = new dev.mordo.kairo.gui.preview.TotemScene();
 		add("Light particles", "Effects become sparks, shards and rings of light instead of Minecraft's pixel particles", Icon.SPARKLE,
 			Group.COMBAT, bool(vs.lightParticles), List.of(), null);
 
@@ -391,6 +394,8 @@ public final class VoidVisualsPage extends PanelPage {
 		add("Block overlay", "An animated overlay on the block you look at: brackets, a scan, a hologram grid or a pulse", Icon.CROSSHAIR, Group.WORLD,
 			choice(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, VoidSettings.BlockOverlay.BRACKETS), List.of(vs.blockOverlayColor, vs.overlayGlide, vs.fxCustomColor),
 			grid("STYLE", tiles(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, Icon.CUBE)));
+		visuals.getLast().scene = new BlockScene(new VoidOverlayPreview(new PreviewShow()
+			.mine(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, VoidSettings.BlockOverlay.BRACKETS)));
 		add("Projectile trails", "Arrows, pearls, tridents and snowballs leave a trail", Icon.ARROW_RIGHT, Group.WORLD,
 			choice(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT), List.of(v.trailOnlyMine, v.pearlRipple),
 			grid("TRAIL", VisualsArt.projectileTiles()));
