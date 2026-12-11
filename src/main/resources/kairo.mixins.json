@@ -26,6 +26,7 @@
 		"GameRendererMixin",
 		"GuiRendererMixin",
 		"GuiHudHideMixin",
+		"HudPictureMixin",
 		"GuiScreenMixin",
 		"JoinMultiplayerScreenAccessor",
 		"SelectWorldScreenAccessor",

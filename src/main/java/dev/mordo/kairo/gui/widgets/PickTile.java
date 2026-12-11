@@ -38,6 +38,12 @@ public final class PickTile extends Widget {
 		this.action = action;
 	}
 
+	/** A tile whose picture is a real one from the picture test ({@link dev.mordo.kairo.gui.pictures.Pictures}). */
+	public static PickTile picture(String label, String key, BooleanSupplier selected, Runnable action) {
+		return new PickTile(label, (g, x, y, s, t, fade, on) ->
+			dev.mordo.kairo.gui.pictures.Pictures.draw(g, key, x, y, s, s, 9, fade), selected, action);
+	}
+
 	/** A tile whose picture is an icon in a colour. */
 	public static PickTile icon(String label, Icon icon, int color, BooleanSupplier selected, Runnable action) {
 		return new PickTile(label, (g, x, y, s, t, fade, on) ->

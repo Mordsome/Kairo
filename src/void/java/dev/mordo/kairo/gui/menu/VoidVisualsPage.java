@@ -267,7 +267,7 @@ public final class VoidVisualsPage extends PanelPage {
 					}
 				}
 			};
-			VisualCard.Art art = (g, x, y, w, h, a) -> VisualPreviews.preset(g, preset, x, y, w, h, a);
+			VisualCard.Art art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.preset(preset), x, y, w, h, VisualCard.ART_RADIUS, a);
 			// As a row (in Favourites and search) a preset has no switch: its detail has a button to wear it.
 			Visual p = new Visual(preset.name(), preset.description(), Icon.SPARKLE, Group.PRESETS, null, List.of(), List.of(), null, art,
 				row(preset.name(), Icon.SPARKLE, null));
@@ -334,7 +334,7 @@ public final class VoidVisualsPage extends PanelPage {
 			dev.mordo.kairo.render.VoidNoir::peek);
 		List<PictureTile> crystalTiles = new ArrayList<>();
 		for (VoidSettings.CrystalStyle which : VoidSettings.CrystalStyle.values()) {
-			crystalTiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> VisualPreviews.crystal(g, which, x, y, w, h, a),
+			crystalTiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("crystal", which), x, y, w, h, VisualCard.ART_RADIUS, a),
 				() -> vs.crystalStyle.get() == which, () -> vs.crystalStyle.set(which)));
 		}
 		merged("Crystals", "End crystals as glowing glass with orbiting rings, a dark core with a blazing rim, white-hot plasma or a "
@@ -344,8 +344,6 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Crystal pop", "A burst of light, a ring and a ripple when a crystal explodes", bool(vs.crystalPop), null));
 		visuals.getLast().scene = new CrystalScene(new VoidCrystalPreview(new PreviewShow()
 			.mine(vs.crystalStyle, VoidSettings.CrystalStyle.VANILLA, VoidSettings.CrystalStyle.PRISM).mine(vs.crystalPop)));
-		visuals.getLast().art = (g, x, y, w, h, a) -> VisualPreviews.crystal(g,
-			vs.crystalStyle.get() == VoidSettings.CrystalStyle.VANILLA ? VoidSettings.CrystalStyle.PRISM : vs.crystalStyle.get(), x, y, w, h, a);
 		formerly("Crystals", "Prism", "Void core", "Plasma", "Hologram");
 		var hitSounds = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.HitSounds.class);
 		add("Sound pack", "A matching hit, critical hit and kill sound", Icon.VOLUME, Group.COMBAT,
@@ -476,6 +474,22 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(v.motionBlurTurning)),
 			part("Speed lines", "Streaks at the edges when you move fast", slider(v.speedLines, 0, 0.6), null, opt(v.speedLines, "Strength", "")));
 		add("Low health", "The edges beat red when you're about to die", Icon.HEART, Group.SCREEN, bool(v.lowHealthPulse), List.of(), null);
+		// Rows that change the whole picture: a real picture of it, and Peek to see it on your world.
+		java.util.Map<String, String> rowPictures = java.util.Map.of("Light particles", "light_particles", "Ambient lights", "ambient_lights",
+			"Explosions", "explosions", "Sky wonders", "sky_wonders", "Lens", "lens", "Motion", "motion", "Low health", "low_health");
+		for (Visual sv : visuals) {
+			String key = rowPictures.get(sv.name());
+			if (key != null && sv.scene == null) {
+				String picture = dev.mordo.kairo.gui.pictures.VoidPictures.row(key);
+				sv.art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, picture, x, y, w, h, VisualCard.ART_RADIUS, a);
+			}
+			if (sv.name().equals("Colour filter")) {
+				sv.art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("filter", v.filter.get()), x, y, w, h, VisualCard.ART_RADIUS, a);
+			}
+			if (sv.group() == Group.SKY || sv.name().equals("Ambient lights")) {
+				sv.tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(sv.settings());
+			}
+		}
 		// Screen effects: Peek fades the menu out to show them on the world.
 		for (Visual sv : visuals) {
 			if (sv.group() == Group.SCREEN) {
@@ -718,8 +732,8 @@ public final class VoidVisualsPage extends PanelPage {
 			}
 		};
 		List<PickTile> skies = List.of(
-			PickTile.icon("Normal", Icon.SUN, 0xFFE6EEF6, () -> !picked.get(), () -> picked.set(false)),
-			PickTile.icon("Cosmic", Icon.GLOBE, 0xFFE6EEF6, () -> vs.cosmicSky.getNormal() && !vs.customSky.getNormal(), () -> {
+			PickTile.picture("Normal", "sky/vanilla", () -> !picked.get(), () -> picked.set(false)),
+			PickTile.picture("Cosmic", "sky/cosmic", () -> vs.cosmicSky.getNormal() && !vs.customSky.getNormal(), () -> {
 				vs.customSky.set(false);
 				vs.cosmicSky.set(true);
 			}),
@@ -736,7 +750,8 @@ public final class VoidVisualsPage extends PanelPage {
 				List.of(opt(vs.skyTime), opt(vs.skyBrightness), opt(vs.skySpin), opt(vs.skyStars))),
 			part("Rich sunsets", "Deeper, warmer colours at sunrise and sunset", bool(vs.sunsets), null),
 			part("Depth fog", "Distant land fades into a sky-coloured haze", slider(vs.depthFog, 0, 0.5), null, opt(vs.depthFog, "Strength", "")));
-		visuals.getLast().art = VisualPreviews::sky;
+		visuals.getLast().art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, vs.cosmicSky.getNormal() ? "sky/cosmic" : "sky/vanilla", x, y, w, h,
+			VisualCard.ART_RADIUS, a);
 		formerly("Sky", "Custom sky");
 	}
 
@@ -759,20 +774,20 @@ public final class VoidVisualsPage extends PanelPage {
 	private void atmosphere() {
 		VoidSettings vs = VoidSettings.INSTANCE;
 		List<PictureTile> tiles = new ArrayList<>();
-		tiles.add(new PictureTile("None", null, () -> vs.atmosphere.get() == Atmosphere.NONE, () -> vs.atmosphere.set(Atmosphere.NONE)));
+		tiles.add(new PictureTile("None", (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", Atmosphere.NONE), x, y, w, h, VisualCard.ART_RADIUS, a),
+			() -> vs.atmosphere.get() == Atmosphere.NONE, () -> vs.atmosphere.set(Atmosphere.NONE)));
 		for (Atmosphere which : Atmosphere.values()) {
 			if (which == Atmosphere.NONE) {
 				continue;
 			}
-			tiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> VisualPreviews.atmosphere(g, which, x, y, w, h, a),
+			tiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", which), x, y, w, h, VisualCard.ART_RADIUS, a),
 				() -> vs.atmosphere.get() == which, () -> vs.atmosphere.set(which)));
 		}
 		List<Setting<?>> settings = List.of(vs.atmosphereStrength, vs.atmosphereParticles, vs.snowGround);
 		add("Atmosphere", "The whole world in one mood: a blizzard, open space, a blood moon, an inferno, sakura, toxic fog, the deep sea, "
 				+ "synthwave or a storm. Pick one below", Icon.GLOBE, Group.SKY,
 			choice(vs.atmosphere, Atmosphere.NONE, Atmosphere.GALAXY), settings, pictures("ATMOSPHERE", tiles),
-			(g, x, y, w, h, a) -> VisualPreviews.atmosphere(g, vs.atmosphere.get() == Atmosphere.NONE ? Atmosphere.GALAXY : vs.atmosphere.get(),
-				x, y, w, h, a));
+			(g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", vs.atmosphere.get()), x, y, w, h, VisualCard.ART_RADIUS, a));
 	}
 
 	private static SettingsList.Section grid(String title, List<PickTile> tiles) {

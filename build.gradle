@@ -69,6 +69,30 @@ if (providers.gradleProperty('void').isPresent()) {
 	}
 }
 
+// ./gradlew runClientGameTest -Ppictures -Pparts=animations,combat-effects (then again with -Pvoid instead of -Pparts)
+// shoots every choice's picture in one fixed scene and saves them as small JPEGs under src/*/resources (see CLAUDE.md).
+if (providers.gradleProperty('pictures').isPresent()) {
+	loom.runs.configureEach {
+		vmArg "-Dkairo.pictures=${file('src').absolutePath}"
+		if (providers.gradleProperty('scout').isPresent()) {
+			vmArg '-Dkairo.pictures.scout=true'
+		}
+	}
+}
+
+// The build fails if any choice has no picture.
+tasks.register('checkPictures', JavaExec) {
+	group = 'verification'
+	description = 'Fails if a preset, atmosphere, sky, filter, style, menu or HUD choice has no picture.'
+	dependsOn 'classes', 'voidClasses'
+	classpath = sourceSets.main.runtimeClasspath + sourceSets.getByName('void').output
+	mainClass = 'dev.mordo.kairo.gui.pictures.PictureCheck'
+	args file('src').absolutePath
+	inputs.dir('src').withPropertyName('sources')
+	outputs.upToDateWhen { false }
+}
+tasks.named('check') { dependsOn 'checkPictures' }
+
 // Add -Pvulkan to any run (runClient, runVoidClient, runClientGameTest) to start the game on Minecraft's Vulkan
 // backend instead of OpenGL. Dev runs only; players pick it in Video Settings.
 if (providers.gradleProperty('vulkan').isPresent()) {

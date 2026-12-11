@@ -97,7 +97,7 @@ public final class VisualsPage extends PanelPage {
 		List<PickTile> glint = VisualsArt.glintTiles();
 		// Plain Kairo: only with its addon (api.Features); Kairo Void always has it.
 		if (dev.mordo.kairo.api.Features.ANIMATIONS.has()) {
-			section("Animations", Icon.SWORD, "How your weapon and tools move and look. Hover a tile to see its path.",
+			section("Animations", Icon.SWORD, "How your weapon and tools move and look. The hand above shows what you pick.",
 				List.of(v.swingDuration, v.swingTrail, v.swingTrailRainbow, v.miningDuration, v.inspectKey, v.glintCustom),
 				List.of(v.swingStyle, v.miningStyle, v.inspectStyle, v.heldShine, v.glintColor)).list().header(withScene(handScene, (g, x, y, w, mx, my, fade, put) -> {
 				float h = PickTile.grid(g, "ATTACK", swing, x, y, w, fade, put);

@@ -8,7 +8,6 @@ import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.Toasts;
 import dev.mordo.kairo.gui.menu.MenuScreen;
 import dev.mordo.kairo.gui.menu.Page;
-import dev.mordo.kairo.gui.menu.VisualPreviews;
 import dev.mordo.kairo.gui.menu.VoidVisualsPage;
 import dev.mordo.kairo.gui.widgets.VisualCard;
 import dev.mordo.kairo.hud.HudStyle;
@@ -144,7 +143,7 @@ final class VoidStyle implements EditionStyle {
 			for (VoidPresets.Preset p : VoidPresets.ALL) {
 				if (p.name().equals(name)) {
 					picks.add(new Pick(p.name(), p.description(), () -> VoidPresets.active(p), () -> VoidPresets.apply(p),
-						(g, x, y, w, h, a) -> VisualPreviews.preset(g, p, x, y, w, h, a)));
+						(g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.preset(p), x, y, w, h, VisualCard.ART_RADIUS, a)));
 				}
 			}
 		}
@@ -173,9 +172,9 @@ final class VoidStyle implements EditionStyle {
 		int i = (int) Math.floor(t) % (all.length - 1) + 1;
 		int next = i % (all.length - 1) + 1;
 		float k = (float) Math.clamp((t - Math.floor(t) - 0.8) / 0.2, 0, 1);
-		VisualPreviews.atmosphere(g, all[i], x, y, w, h, a * 0.6f * (1 - k));
+		dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", all[i]), x, y, w, h, VisualCard.ART_RADIUS, a * 0.6f * (1 - k));
 		if (k > 0) {
-			VisualPreviews.atmosphere(g, all[next], x, y, w, h, a * 0.6f * k);
+			dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", all[next]), x, y, w, h, VisualCard.ART_RADIUS, a * 0.6f * k);
 		}
 		Shapes.rect(g, x, y, w, h, VisualCard.ART_RADIUS, Colors.argb(0.45f * a, 0x000000));
 	}

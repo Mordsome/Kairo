@@ -22,6 +22,10 @@ public class VisualTour implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext ctx) {
 		TestInput input = ctx.getInput();
+		if (PictureTour.wanted()) {
+			new PictureTour().run(ctx);
+			return;
+		}
 		if (ShowcaseTour.flag("tour-050")) {
 			new Update050Tour().run(ctx);
 			return;

@@ -33,8 +33,9 @@ public final class ModPreviews {
 		registerFlat("saturation", new HudSlice(0.5f, 1, 0, -50, 96, 26, 2.8f));
 		registerFlat("chat", new ChatPreview());
 		registerFlat("inventory", new InventoryPreview());
-		// Peek: the menu fades out to show the real thing on the world.
-		for (String id : new String[] {"fullbright", "time_changer", "weather_changer"}) {
+		// A real picture, and Peek: the menu fades out to show the real thing on your world.
+		for (String id : dev.mordo.kairo.gui.pictures.PictureKeys.WORLD) {
+			registerFlat(id, new dev.mordo.kairo.gui.pictures.PicturePreview("world/" + id));
 			registerTools(id, m -> new PreviewTools().peek(m.settings()));
 		}
 		registerTools("hit_sounds", m -> {
