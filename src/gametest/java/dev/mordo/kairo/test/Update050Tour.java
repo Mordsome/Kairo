@@ -20,6 +20,22 @@ final class Update050Tour {
 		ctx.waitFor(mc -> mc.gui.overlay() == null);
 		ctx.runOnClient(mc -> ClientSettings.INSTANCE.onboarded.set(true));
 		String e = Edition.isVoid() ? "void" : "kairo";
+		if (ShowcaseTour.flag("tour-050-welcome")) {
+			// The first-run setup, every step (arrow keys move on; Escape or the last step ends it).
+			ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
+			ctx.getInput().setCursorPos(800, 870);
+			ctx.waitTicks(50);
+			ctx.takeScreenshot("setup_" + e + "_step_00");
+			for (int i = 1; i <= 14; i++) {
+				if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof dev.mordo.kairo.gui.welcome.WelcomeScreen)) {
+					break;
+				}
+				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT));
+				ctx.waitTicks(30);
+				ctx.takeScreenshot(String.format("setup_%s_step_%02d", e, i));
+			}
+			return;
+		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
 			world.getServer().runCommand("time set 6000");
@@ -71,15 +87,7 @@ final class Update050Tour {
 				voidPage(ctx, "050_void_15_whats_on", dev.mordo.kairo.gui.menu.VoidVisualsPage::showOnlyOn);
 				voidPage(ctx, "050_void_16_kills", p -> p.openVisual("Kill streak crown"));
 			} else {
-				ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(MenuScreen::visualsPage, null)));
-				ctx.waitTicks(40);
-				ctx.takeScreenshot("050_kairo_1_visuals");
-				for (int i = 0; i < 8; i++) {
-					int k = i;
-					ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).select(k));
-					ctx.waitTicks(30);
-					ctx.takeScreenshot("050_kairo_1_visuals_" + k);
-				}
+				kairoShots(ctx);
 			}
 			ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(MenuScreen::mods, null)));
 			ctx.waitTicks(40);
@@ -136,6 +144,36 @@ final class Update050Tour {
 		if (!problems.isEmpty()) {
 			throw new AssertionError("HUD defaults overlap: " + problems);
 		}
+	}
+
+	/** Plain Kairo 0.5.0: every Visuals section, the Mods page in each layout, and every mod with a preview. */
+	private static void kairoShots(ClientGameTestContext ctx) {
+		String tag = dev.mordo.kairo.api.Features.ANIMATIONS.has() ? "with_addons" : "no_addons";
+		ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(MenuScreen::visualsPage, null)));
+		ctx.waitTicks(40);
+		java.util.List<String> names = ctx.computeOnClient(mc ->
+			((dev.mordo.kairo.gui.menu.VisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).sectionNames());
+		for (int i = 0; i < names.size(); i++) {
+			int k = i;
+			ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).select(k));
+			ctx.waitTicks(45);
+			String file = String.format("kairo_%s_visuals_%02d_%s", tag, i, names.get(i).toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9]+", "_"));
+			ctx.takeScreenshot(file);
+		}
+		for (var layout : ClientSettings.ModsLayout.values()) {
+			ctx.runOnClient(mc -> ClientSettings.INSTANCE.modsLayout.set(layout));
+			shot(ctx, "kairo_" + tag + "_mods_" + layout.name().toLowerCase(java.util.Locale.ROOT), () -> MenuScreen.openOn(MenuScreen::mods, null));
+		}
+		ctx.runOnClient(mc -> ClientSettings.INSTANCE.modsLayout.reset());
+		java.util.List<dev.mordo.kairo.core.Module> withPreview = ctx.computeOnClient(mc -> dev.mordo.kairo.core.ModuleManager.modules().stream()
+			.filter(m -> dev.mordo.kairo.gui.preview.ModPreviews.scene(m) != null || dev.mordo.kairo.gui.preview.ModPreviews.flat(m) != null
+				|| dev.mordo.kairo.gui.preview.ModPreviews.tools(m) != null || m instanceof dev.mordo.kairo.hud.HudElement).toList());
+		for (var module : withPreview) {
+			ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(module, null)));
+			ctx.waitTicks(50);
+			ctx.takeScreenshot("kairo_" + tag + "_mod_" + module.id());
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 
 	private static void shot(ClientGameTestContext ctx, String name, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {

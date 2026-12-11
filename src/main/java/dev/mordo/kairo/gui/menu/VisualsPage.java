@@ -301,6 +301,11 @@ public final class VisualsPage extends PanelPage {
 		return h;
 	}
 
+	/** The sections' names, in order (for the visual tours). */
+	public List<String> sectionNames() {
+		return sections.stream().map(Section::name).toList();
+	}
+
 	/** Shows a section by index (0 = Animations). */
 	public void select(int index) {
 		selected = Math.clamp(index, 0, sections.size() - 1);
