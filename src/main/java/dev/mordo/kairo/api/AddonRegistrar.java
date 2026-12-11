@@ -45,6 +45,21 @@ public interface AddonRegistrar {
 	void mod(Module mod);
 
 	/**
+	 * Gives one of your mods, or one of your Visuals tabs, a live 2D preview at the top of its settings (since Kairo
+	 * 0.5.0; optional). {@code id} is the mod's id or the tab's name; the preview draws centred on (cx, cy), at most
+	 * maxW × maxH. Kairo shows one preview at a time, only while it's on screen.
+	 */
+	default void preview(String id, dev.mordo.kairo.gui.Previewable preview) {
+	}
+
+	/**
+	 * Gives one of your mods a live 3D preview (since Kairo 0.5.0; optional): a {@link dev.mordo.kairo.gui.preview.PreviewScene}
+	 * on Kairo's turning stage, drawn by your own code. Made when first shown.
+	 */
+	default void scene(String modId, java.util.function.Supplier<? extends dev.mordo.kairo.gui.preview.PreviewScene> scene) {
+	}
+
+	/**
 	 * Kairo 0.4 only: turned on a part of plain Kairo that came with an addon ("animations" or "combat-effects"). Since
 	 * 0.5.0 the code lives in the addon itself, so this does nothing but ask the player to update the old addon.
 	 */

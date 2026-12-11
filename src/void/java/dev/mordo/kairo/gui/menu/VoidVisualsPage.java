@@ -530,7 +530,9 @@ public final class VoidVisualsPage extends PanelPage {
 		sections.add(new Section("Motion", Icon.GAUGE, motionSample(), List.of(cs.reduceMotion, cs.reduceFlashing, cs.animationSpeed)));
 		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
 			// An addon's own tab becomes a section.
-			sections.add(new Section(tab.name(), tab.icon(), null, tab.settings()));
+			var tabPreview = dev.mordo.kairo.api.Addons.tabPreview(tab.name());
+			sections.add(new Section(tab.name(), tab.icon(), tabPreview == null ? null : previewSection(tabPreview, tabPreview.previewHeight()),
+				tab.settings()));
 		}
 	}
 

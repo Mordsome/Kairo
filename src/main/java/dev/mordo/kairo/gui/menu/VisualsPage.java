@@ -201,7 +201,11 @@ public final class VisualsPage extends PanelPage {
 		}
 		// Tabs addons added (Kairo 98's, say).
 		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
-			section(tab.name(), tab.icon(), null, tab.settings(), List.of());
+			var tabSection = section(tab.name(), tab.icon(), null, tab.settings(), List.of());
+			var tabPreview = dev.mordo.kairo.api.Addons.tabPreview(tab.name());
+			if (tabPreview != null) {
+				tabSection.list().header(flatPreview(tabPreview, tabPreview.previewHeight()));
+			}
 		}
 		section("Menus", Icon.WORLD, null, java.util.stream.Stream.concat(java.util.stream.Stream.<dev.mordo.kairo.core.settings.Setting<?>>of(s.pauseKairoButton, s.pauseModsButton, s.pauseVisualsButton,
 			s.pauseCosmeticsButton, s.inventoryCosmeticsButton, s.customMainMenu,

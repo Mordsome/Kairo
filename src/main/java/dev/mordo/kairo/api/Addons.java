@@ -208,6 +208,23 @@ public final class Addons {
 		}
 
 		@Override
+		public void preview(String id, dev.mordo.kairo.gui.Previewable preview) {
+			if (id == null || preview == null) {
+				throw new IllegalArgumentException("Bad preview from " + addon);
+			}
+			PREVIEWS.put(id, new Guarded(addon, preview));
+			dev.mordo.kairo.gui.preview.ModPreviews.registerFlat(id, PREVIEWS.get(id));
+		}
+
+		@Override
+		public void scene(String modId, java.util.function.Supplier<? extends dev.mordo.kairo.gui.preview.PreviewScene> scene) {
+			if (modId == null || scene == null) {
+				throw new IllegalArgumentException("Bad preview scene from " + addon);
+			}
+			dev.mordo.kairo.gui.preview.ModPreviews.register(modId, scene::get);
+		}
+
+		@Override
 		public void unlock(String feature) {
 			Features.unlock(feature);
 		}
@@ -359,6 +376,48 @@ public final class Addons {
 		if (BROKEN_HUD.add(look.id())) {
 			Kairo.LOGGER.error("HUD look '{}' failed while drawing; using Kairo's own look for now", look.id(), error);
 		}
+	}
+
+	private static final java.util.Map<String, dev.mordo.kairo.gui.Previewable> PREVIEWS = new java.util.HashMap<>();
+
+	/** An addon's preview: one that throws is turned off (and logged once) instead of breaking the menu. */
+	private static final class Guarded implements dev.mordo.kairo.gui.Previewable {
+		private final String addon;
+		private final dev.mordo.kairo.gui.Previewable inner;
+		private boolean failed;
+
+		Guarded(String addon, dev.mordo.kairo.gui.Previewable inner) {
+			this.addon = addon;
+			this.inner = inner;
+		}
+
+		@Override
+		public void drawPreview(net.minecraft.client.gui.GuiGraphicsExtractor g, float cx, float cy, float maxW, float maxH, float unit) {
+			if (failed) {
+				return;
+			}
+			try {
+				inner.drawPreview(g, cx, cy, maxW, maxH, unit);
+			} catch (Throwable t) {
+				failed = true;
+				Kairo.LOGGER.error("A preview from addon {} failed; it's hidden now", addon, t);
+			}
+		}
+
+		@Override
+		public float previewHeight() {
+			return inner.previewHeight();
+		}
+
+		@Override
+		public String previewLabel() {
+			return inner.previewLabel();
+		}
+	}
+
+	/** The preview an addon gave its Visuals tab (by the tab's name), or null. */
+	public static dev.mordo.kairo.gui.@org.jspecify.annotations.Nullable Previewable tabPreview(String name) {
+		return PREVIEWS.get(name);
 	}
 
 	/** The Visuals tabs addons added, in the order they were added. */
