@@ -177,9 +177,9 @@ final class VoidStyle implements EditionStyle {
 		}
 		float k = Math.clamp((System.nanoTime() - changedAt) / 4.5e8f, 0, 1);
 		if (lastLevel >= 0 && k < 1) {
-			dev.mordo.kairo.gui.pictures.Pictures.draw(g, LEVEL_PICTURES[Math.min(3, lastLevel)], x, y, w, h, 0, a * 0.55f);
+			dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.full(LEVEL_PICTURES[Math.min(3, lastLevel)]), x, y, w, h, 0, a * 0.55f);
 		}
-		dev.mordo.kairo.gui.pictures.Pictures.draw(g, LEVEL_PICTURES[Math.min(3, level)], x, y, w, h, 0, a * 0.55f * (lastLevel < 0 ? 1 : k));
+		dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.full(LEVEL_PICTURES[Math.min(3, level)]), x, y, w, h, 0, a * 0.55f * (lastLevel < 0 ? 1 : k));
 		Shapes.gradientRect(g, x, y, w, h, 0, Colors.argb(0.55f * a, 0x0A0A0C), Colors.argb(0.8f * a, 0x0A0A0C));
 	}
 

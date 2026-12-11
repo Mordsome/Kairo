@@ -113,7 +113,8 @@ public final class VoidSky {
 	private static void write(Std140Builder b, CameraRenderState camera, SkyRenderState sky) {
 		VoidSettings s = VoidSettings.INSTANCE;
 		// Clip space back to camera-relative world space (no translation: the camera sits at 0).
-		Matrix4f inverse = new Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).invert();
+		// With the hurt tilt and view bobbing, so the sky moves with the world.
+		Matrix4f inverse = LevelProjection.of(camera).mul(camera.viewRotationMatrix).invert();
 		b.putMat4f(inverse);
 		boolean overworld = sky.skybox == DimensionType.Skybox.OVERWORLD;
 		// Same rotations vanilla uses for the sun and stars.

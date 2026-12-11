@@ -512,6 +512,20 @@ final class PictureTour {
 
 	/** Takes the screenshot and saves it as {@code <set>/resources/assets/kairo/pictures/<key>.jpg}. */
 	void shoot(String set, String key) {
+		if (set.equals("void") && dev.mordo.kairo.gui.pictures.VoidPictures.FULL.contains(key)) {
+			// Shown over the whole first-start screen: also a sharp 1920 x 1080 copy under full/.
+			ctx.getInput().resizeWindow(1920, 1080);
+			ctx.waitTicks(10);
+			ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+			Path big = ctx.takeScreenshot("picture_full_" + key.replace('/', '_'));
+			ctx.getInput().resizeWindow(1280, 720);
+			ctx.waitTicks(10);
+			try {
+				save(ImageIO.read(big.toFile()), src.resolve(set).resolve("resources/assets/kairo/pictures/full").resolve(key + ".jpg"), 1920, 1080);
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+		}
 		ctx.runOnClient(mc -> mc.gui.toastManager().clear());
 		Path png = ctx.takeScreenshot("picture_" + key.replace('/', '_'));
 		try {

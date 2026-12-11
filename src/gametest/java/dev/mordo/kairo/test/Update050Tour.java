@@ -20,6 +20,10 @@ final class Update050Tour {
 		ctx.waitFor(mc -> mc.gui.overlay() == null);
 		ctx.runOnClient(mc -> ClientSettings.INSTANCE.onboarded.set(true));
 		String e = Edition.isVoid() ? "void" : "kairo";
+		if (ShowcaseTour.flag("tour-050-skytilt")) {
+			new SkyTiltProbe().run(ctx);
+			return;
+		}
 		if (ShowcaseTour.flag("tour-050-hudstyle")) {
 			new HudStyleTour().run(ctx, e);
 			return;

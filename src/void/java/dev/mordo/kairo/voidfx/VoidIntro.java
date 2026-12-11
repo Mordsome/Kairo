@@ -87,7 +87,7 @@ final class VoidIntro implements Intro {
 		var window = Minecraft.getInstance().getWindow();
 		float aspect = window.getGuiScaledWidth() / (float) Math.max(1, window.getGuiScaledHeight());
 		for (VoidSettings.Atmosphere a : CUTS) {
-			Pictures.warm(Pictures.key("atmosphere", a), aspect * 100, 100, 0);
+			Pictures.warm(dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", a)), aspect * 100, 100, 0);
 		}
 	}
 
@@ -217,7 +217,7 @@ final class VoidIntro implements Intro {
 	private void cuts(GuiGraphicsExtractor g, float t, float w, float h, Flags f) {
 		int i = Math.clamp((int) Math.floor((t - CUTS_FROM) / CUT), 0, CUTS.length - 1);
 		float since = t - (CUTS_FROM + i * CUT);
-		String key = Pictures.key("atmosphere", CUTS[i]);
+		String key = dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", CUTS[i]));
 		float punch = f.still() ? 1 : 1 + 0.05f * (1 - outCubic(ramp(0, 0.35f, since)));
 		g.pose().pushMatrix();
 		g.pose().translate(w / 2, h / 2);
@@ -282,7 +282,8 @@ final class VoidIntro implements Intro {
 		g.pose().translate(cx, cy);
 		g.pose().scale(s, s);
 		g.pose().translate(-cx, -cy);
-		Pictures.draw(g, Pictures.key("atmosphere", CUTS[CUTS.length - 1]), 0, 0, w, h, 0, 1 - 0.4f * k);
+		Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", CUTS[CUTS.length - 1])), 0, 0, w, h, 0,
+			1 - 0.4f * k);
 		g.pose().popMatrix();
 		if (f.lite()) {
 			return;

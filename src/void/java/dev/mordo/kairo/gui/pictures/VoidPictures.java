@@ -12,12 +12,25 @@ public final class VoidPictures {
 	public static final List<String> ROWS = List.of("light_particles", "ambient_lights", "explosions", "sky_wonders", "lens", "motion",
 		"low_health");
 	public static final List<String> SKIES = List.of("vanilla", "cosmic");
+	/**
+	 * Pictures the first start shows over the whole screen (the intro's atmosphere cuts, the setup's backdrops): these
+	 * also come at 1920 x 1080, under full/, so they stay sharp.
+	 */
+	public static final List<String> FULL = List.of("atmosphere/blizzard", "atmosphere/inferno", "atmosphere/sakura",
+		"atmosphere/synthwave", "atmosphere/blood_moon", "atmosphere/abyss", "atmosphere/storm", "sky/vanilla", "sky/cosmic",
+		"row/sky_wonders", "row/ambient_lights");
 
 	private VoidPictures() {
 	}
 
 	public static String preset(VoidPresets.Preset p) {
 		return Pictures.key("preset", p.name());
+	}
+
+	/** The full-size picture for a whole-screen use, or the small one if there is none. */
+	public static String full(String key) {
+		String big = "full/" + key;
+		return Pictures.exists(big) ? big : key;
 	}
 
 	public static String row(String name) {
@@ -35,6 +48,7 @@ public final class VoidPictures {
 		}
 		SKIES.forEach(s -> out.add("sky/" + s));
 		ROWS.forEach(r -> out.add("row/" + r));
+		FULL.forEach(k -> out.add("full/" + k));
 		return out;
 	}
 }

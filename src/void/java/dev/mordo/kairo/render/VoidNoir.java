@@ -117,7 +117,7 @@ public final class VoidNoir {
 			return 0.5f;
 		}
 		org.joml.Vector4f clip = new org.joml.Vector4f((float) (killPos.x - camera.pos.x), (float) (killPos.y - camera.pos.y), (float) (killPos.z - camera.pos.z), 1);
-		new org.joml.Matrix4f(camera.projectionMatrix).mul(camera.viewRotationMatrix).transform(clip);
+		LevelProjection.of(camera).mul(camera.viewRotationMatrix).transform(clip);
 		if (clip.w <= 0.05f) {
 			return 0.5f;
 		}
