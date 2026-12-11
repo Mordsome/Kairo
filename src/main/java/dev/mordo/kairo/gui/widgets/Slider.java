@@ -39,6 +39,11 @@ public final class Slider extends Widget {
 	public static boolean anyDragging() {
 		return active != null && active.dragging && net.minecraft.util.Util.getMillis() - activeDrawnAt < 250;
 	}
+	/** The setting of the slider being dragged, or null. */
+	public static @org.jspecify.annotations.Nullable SliderSetting draggedSetting() {
+		return anyDragging() ? active.meta : null;
+	}
+
 	private IntSupplier accent = Theme::accent;
 
 	public Slider(SliderSetting meta, Binding<Double> value) {

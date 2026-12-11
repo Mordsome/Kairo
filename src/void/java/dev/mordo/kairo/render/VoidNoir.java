@@ -62,6 +62,13 @@ public final class VoidNoir {
 		}
 	}
 
+	/** Peek on Cinematic kill: the drawing again whenever the last one has faded. */
+	public static void peek() {
+		if (start == 0 || System.nanoTime() - start > 4_500_000_000L) {
+			onKill(null);
+		}
+	}
+
 	/** Sharp: a quick wipe. Smooth (and always with Fewer flashes): a slow, soft one. */
 	private static boolean sharp() {
 		return VoidSettings.INSTANCE.noirSpeed.get() == VoidSettings.NoirSpeed.SHARP && !WorldFx.calm();

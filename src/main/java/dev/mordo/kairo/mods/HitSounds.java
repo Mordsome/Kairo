@@ -121,6 +121,17 @@ public final class HitSounds extends Module {
 		return dev.mordo.kairo.core.ModuleManager.get(HitSounds.class).packVolume.floatValue();
 	}
 
+	/** The ▶ buttons: plays your hit ("hit", "crit", "kill") or hurt ("hurt") sound as chosen now. */
+	public void play(String what) {
+		if (what.equals("hurt")) {
+			SoundLibrary.preview(hurtSound.get(), HURT_SOUND, hurtVolume.floatValue());
+		} else if (pack.get() != Pack.NONE) {
+			SoundLibrary.preview("builtin:" + pack.get().key(what), null, packVolume.floatValue());
+		} else {
+			SoundLibrary.preview(hitSound.get(), HIT_SOUND, hitVolume.floatValue());
+		}
+	}
+
 	private void previewPack() {
 		if (pack.get() != Pack.NONE && net.minecraft.client.Minecraft.getInstance().getSoundManager() != null) {
 			SoundLibrary.preview("builtin:" + pack.get().key("kill"), null, packVolume.floatValue());

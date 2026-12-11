@@ -8,6 +8,7 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -17,6 +18,8 @@ import java.util.function.Supplier;
 public final class ModPreviews {
 	private static final Map<String, Supplier<PreviewScene>> MAKERS = new HashMap<>();
 	private static final Map<String, PreviewScene> MADE = new HashMap<>();
+	private static final Map<String, java.util.function.Function<Module, PreviewTools>> TOOL_MAKERS = new HashMap<>();
+	private static final Map<String, PreviewTools> TOOLS = new HashMap<>();
 	private static final Map<String, dev.mordo.kairo.gui.Previewable> FLAT = new HashMap<>();
 
 	static {
@@ -30,6 +33,31 @@ public final class ModPreviews {
 		registerFlat("saturation", new HudSlice(0.5f, 1, 0, -50, 96, 26, 2.8f));
 		registerFlat("chat", new ChatPreview());
 		registerFlat("inventory", new InventoryPreview());
+		// Peek: the menu fades out to show the real thing on the world.
+		for (String id : new String[] {"fullbright", "time_changer", "weather_changer"}) {
+			registerTools(id, m -> new PreviewTools().peek(m.settings()));
+		}
+		registerTools("hit_sounds", m -> {
+			var hits = (dev.mordo.kairo.mods.HitSounds) m;
+			BooleanSupplier pack = () -> hits.pack.get() != dev.mordo.kairo.mods.HitSounds.Pack.NONE;
+			return new PreviewTools()
+				.sound("Hit", () -> hits.play("hit"))
+				.sound("Critical hit", pack, () -> hits.play("crit"))
+				.sound("Kill", pack, () -> hits.play("kill"))
+				.sound("Hurt", () -> hits.play("hurt"));
+		});
+		registerTools("totem_changer", m -> new PreviewTools().sound("Pop sound", ((dev.mordo.kairo.mods.TotemChanger) m)::playPop));
+	}
+
+	/** Gives the mod {@code id} a row of preview tools (Peek, ▶ sounds). */
+	public static void registerTools(String id, java.util.function.Function<Module, PreviewTools> maker) {
+		TOOL_MAKERS.put(id, maker);
+		TOOLS.remove(id);
+	}
+
+	public static @Nullable PreviewTools tools(Module module) {
+		var maker = TOOL_MAKERS.get(module.id());
+		return maker == null ? null : TOOLS.computeIfAbsent(module.id(), id -> maker.apply(module));
 	}
 
 	/** Gives the mod {@code id} a 2D preview (its own, if it has one, wins). */

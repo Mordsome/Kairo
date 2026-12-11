@@ -148,13 +148,22 @@ public final class ScreenFx {
 		return turnAmount;
 	}
 
+	private static long peekLowHealthAt;
+
+	/** Peek on Low health: show the pulse as if you were on two hearts, for a moment. */
+	public static void peekLowHealth() {
+		peekLowHealthAt = System.nanoTime();
+	}
+
 	/** 0..1 red pulse at the screen edges while health is at 8 or less (option). */
 	private static float healthPulse() {
 		Minecraft mc = Minecraft.getInstance();
-		if (!GameVisuals.INSTANCE.lowHealthPulse.isOn() || mc.player == null || mc.player.isCreative() || mc.player.isSpectator()) {
+		boolean peek = System.nanoTime() - peekLowHealthAt < 300_000_000L;
+		if (!GameVisuals.INSTANCE.lowHealthPulse.isOn() || mc.player == null
+			|| (!peek && (mc.player.isCreative() || mc.player.isSpectator()))) {
 			return 0;
 		}
-		float health = mc.player.getHealth();
+		float health = peek ? 3 : mc.player.getHealth();
 		if (health > 8 || health <= 0) {
 			return 0;
 		}

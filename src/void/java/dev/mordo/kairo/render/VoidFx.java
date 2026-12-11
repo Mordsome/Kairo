@@ -193,6 +193,24 @@ public final class VoidFx {
 		}
 	}
 
+	private static long peekWaveAt;
+
+	/** Peek on Totem blast: the blast again whenever the last one has finished. */
+	public static void peekTotemBlast() {
+		if (VoidSettings.INSTANCE.totemBlast.isOn() && (totemStart == 0 || seconds(totemStart) > TOTEM_LIFE + 0.4f)) {
+			totemStart = now();
+		}
+	}
+
+	/** Peek on Hit feel: a ripple in the middle of the screen every second (with impact shockwaves on). */
+	public static void peekShockwave() {
+		if (on() && VoidSettings.INSTANCE.shockwaves.isOn() && seconds(peekWaveAt) > 1.1f) {
+			peekWaveAt = now();
+			WAVES[nextWave] = new Wave(now(), 0.5f, 0.5f, 1.2f);
+			nextWave = (nextWave + 1) % MAX_WAVES;
+		}
+	}
+
 	/** A totem of undying just saved you. */
 	public static void onTotemPop() {
 		if (on() && VoidSettings.INSTANCE.totemBlast.isOn() && !WorldFx.calm()) {

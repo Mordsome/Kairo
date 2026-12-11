@@ -362,6 +362,10 @@ public final class ModsPage extends PanelPage {
 			}
 			listTop += previewH + 8;
 		}
+		dev.mordo.kairo.gui.preview.PreviewTools tools = dev.mordo.kairo.gui.preview.ModPreviews.tools(module);
+		if (tools != null) {
+			listTop += tools.render(g, contentX, listTop - 4, contentW, w -> put(w, g, mx, my, fade, live)) + 10;
+		}
 		Shapes.rect(g, contentX, listTop - 10, contentW, 1, 0, Colors.argb(0.08f * fade, 0xFFFFFF));
 		settingsList(module).render(g, contentX, listTop, contentW + 14, py + ph - 20 - listTop, mx, my, fade, live);
 	}

@@ -175,6 +175,11 @@ public final class TotemChanger extends Module {
 
 	// ---- sound ----
 
+	/** The ▶ button: plays the pop sound as chosen now. */
+	public void playPop() {
+		SoundLibrary.preview(popSound.get(), TOTEM_SOUND, popVolume.floatValue());
+	}
+
 	/** Engine key of the pop sound to play instead of vanilla's, or null for vanilla. */
 	public @Nullable String popSoundKey() {
 		return isEnabled() ? SoundLibrary.resolve(popSound.get()) : null;

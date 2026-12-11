@@ -91,10 +91,11 @@ public abstract class PanelPage extends Page {
 
 	@Override
 	public void render(GuiGraphicsExtractor g, float mx, float my, float viewWidth, float viewHeight, boolean interactive) {
-		float a = appear.value();
-		if (a <= 0.002f) {
+		if (appear.value() <= 0.002f) {
 			return;
 		}
+		// Peeking fades it right out, but it keeps drawing (its Peek button and sliders stay live).
+		float a = appear.value() * dev.mordo.kairo.gui.preview.Peek.menuAlpha();
 		back.setLabel(backLabel());
 		boolean live = canInteract(interactive);
 		pw = maximized ? viewWidth - 40 : Math.clamp(viewWidth * 0.8f, 820, 1500);

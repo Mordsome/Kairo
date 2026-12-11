@@ -102,6 +102,8 @@ public final class VoidVisualsPage extends PanelPage {
 		private VisualCard.@Nullable Art art;
 		/** A live 3D preview in place of the picture. */
 		private dev.mordo.kairo.gui.preview.@Nullable PreviewScene scene;
+		/** Peek and ▶ buttons under the preview. */
+		private dev.mordo.kairo.gui.preview.@Nullable PreviewTools tools;
 		private final VisualRow row;
 
 		Visual(String name, String description, Icon icon, Group group, @Nullable Binding<Boolean> on, List<SettingsList.Entry> options, List<Part> parts,
@@ -300,6 +302,9 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Edge flash", "The screen edges flash in your colour when you land a hit", bool(v.hitFlash), null),
 			part("Hit colour", "Hurt mobs and players flash in your colour instead of red", bool(vs.hitColor), null, opt(vs.hitColorValue, "Colour", "")));
 		visuals.getLast().scene = dummy(new PreviewShow().mine(vs.shockwaves).mine(vs.targetFlash).mine(vs.hitStop).mine(v.hitFlash).mine(vs.hitColor));
+		// The ripple bends the whole picture: Peek shows it on the world.
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(visuals.getLast().settings(),
+			dev.mordo.kairo.render.VoidFx::peekShockwave);
 		List<PickTile> numberStyles = List.of(
 			PickTile.icon("Simple", Icon.INFO, 0xFFE6EEF6, () -> !vs.kineticNumbers.getNormal(), () -> {
 				vs.kineticNumbers.set(false);
@@ -324,6 +329,9 @@ public final class VoidVisualsPage extends PanelPage {
 					+ "through your own eyes"), opt(vs.fxCustomColor)));
 		visuals.getLast().scene = dummy(new PreviewShow().mine(v.killEffect, GameVisuals.KillEffect.NONE, GameVisuals.KillEffect.VORTEX)
 			.mine(vs.noirKill).mine(vs.killCrown));
+		// Cinematic kill turns the whole world into a drawing: Peek shows it.
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(List.of(vs.noirKill, vs.noirSpeed, vs.noirStyle, vs.noirLength),
+			dev.mordo.kairo.render.VoidNoir::peek);
 		List<PictureTile> crystalTiles = new ArrayList<>();
 		for (VoidSettings.CrystalStyle which : VoidSettings.CrystalStyle.values()) {
 			crystalTiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> VisualPreviews.crystal(g, which, x, y, w, h, a),
@@ -344,6 +352,8 @@ public final class VoidVisualsPage extends PanelPage {
 			choice(hitSounds.pack, dev.mordo.kairo.mods.HitSounds.Pack.NONE, dev.mordo.kairo.mods.HitSounds.Pack.VOID), List.of(hitSounds.packVolume),
 			grid("PACK (CLICK TO HEAR IT)", VisualsArt.soundPackTiles()));
 		add("Totem blast", "Golden rays and a slow ripple when a totem saves you", Icon.TOTEM, Group.COMBAT, bool(vs.totemBlast), List.of(), null);
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(List.of(vs.totemBlast),
+			dev.mordo.kairo.render.VoidFx::peekTotemBlast);
 		visuals.getLast().scene = new dev.mordo.kairo.gui.preview.TotemScene();
 		add("Light particles", "Effects become sparks, shards and rings of light instead of Minecraft's pixel particles", Icon.SPARKLE,
 			Group.COMBAT, bool(vs.lightParticles), List.of(), null);
@@ -466,6 +476,14 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(v.motionBlurTurning)),
 			part("Speed lines", "Streaks at the edges when you move fast", slider(v.speedLines, 0, 0.6), null, opt(v.speedLines, "Strength", "")));
 		add("Low health", "The edges beat red when you're about to die", Icon.HEART, Group.SCREEN, bool(v.lowHealthPulse), List.of(), null);
+		// Screen effects: Peek fades the menu out to show them on the world.
+		for (Visual sv : visuals) {
+			if (sv.group() == Group.SCREEN) {
+				sv.tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(sv.settings(),
+					sv.name().equals("Low health") ? dev.mordo.kairo.render.ScreenFx::peekLowHealth : () -> {
+					});
+			}
+		}
 
 		buildInterface(vs, cs);
 	}
@@ -1480,6 +1498,11 @@ public final class VoidVisualsPage extends PanelPage {
 			drawPreview(g, v, x + 4, top + 4, w - 8, ph2 - 8, fade);
 		}
 
+		if (v.tools != null) {
+			// Over the bottom-left of the preview.
+			v.tools.render(g, x + 14, top + ph2 - 14 - dev.mordo.kairo.gui.preview.PreviewTools.HEIGHT, w - 28,
+				wd -> put(wd, g, mx, my, fade, live));
+		}
 		float y = top + ph2 + 16;
 		ToggleSwitch toggle = v.on() == null ? null : toggles.computeIfAbsent(v, k -> new ToggleSwitch(k.on()));
 		float nameRight = x + w;

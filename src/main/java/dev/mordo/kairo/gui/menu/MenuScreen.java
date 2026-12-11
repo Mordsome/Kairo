@@ -205,7 +205,8 @@ public final class MenuScreen extends KairoScreen {
 
 	@Override
 	protected void drawBackground(GuiGraphicsExtractor g, float partialTick) {
-		Shapes.backdrop(g, backdrop.value(), ClientSettings.INSTANCE.backgroundDim.floatValue(), 0.55f);
+		dev.mordo.kairo.gui.preview.Peek.update();
+		Shapes.backdrop(g, backdrop.value() * dev.mordo.kairo.gui.preview.Peek.menuAlpha(), ClientSettings.INSTANCE.backgroundDim.floatValue(), 0.55f);
 	}
 
 	@Override
@@ -220,6 +221,15 @@ public final class MenuScreen extends KairoScreen {
 		}
 		current.render(g, mx, my, viewWidth, viewHeight, !isClosing());
 		host.renderPopup(g, mx, my);
+		float peek = 1 - dev.mordo.kairo.gui.preview.Peek.menuAlpha();
+		if (peek > 0.01f) {
+			// Peeking: only a small note stays.
+			String note = "PEEKING · LET GO TO COME BACK";
+			float nw = dev.mordo.kairo.render.font.Fonts.width(dev.mordo.kairo.render.font.Typeface.MONO_BOLD, note, 8.5f) + 16 * 1.8f + 28;
+			Shapes.rect(g, viewWidth / 2 - nw / 2, 24, nw, 28, 14, dev.mordo.kairo.render.Colors.argb(0.6f * peek, 0x000000), 0, 0);
+			dev.mordo.kairo.render.font.Fonts.drawCentered(g, dev.mordo.kairo.render.font.Typeface.MONO_BOLD, note, viewWidth / 2, 38, 8.5f,
+				dev.mordo.kairo.render.Colors.argb(0.85f * peek, 0xFFFFFF));
+		}
 	}
 
 	// ---- input ----
