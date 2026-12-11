@@ -1,0 +1,37 @@
+# Kairo (client)
+
+A visual, client-side-only Fabric client for Minecraft 26.3 (Java 25, Mojang names), in two editions from one
+codebase: **Kairo** (glass menus) and **Kairo Void** (flat dark menus, heavy visuals). No cheats, nothing extra sent to
+servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
+
+- Source sets: `main` (shared), `void`, `animations`, `combatEffects`, `music` (parts, loaded through `kairo:part`),
+  `gametest`.
+- Build: `./gradlew build` (jars in `build/libs`, parts in `build/libs/parts`).
+- Run: `./gradlew runClient` (Kairo), `./gradlew runVoidClient` (Kairo Void); `-Pparts=animations,combat-effects` and
+  `-Pmusic` add part addons to plain Kairo.
+- Test: `./gradlew runClientGameTest` and `runClientGameTest -Pvoid`. Flags are empty files in `build/` (for example
+  `build/tour-050`); screenshots land in `build/run/clientGameTest/screenshots`. Look at them.
+- Nobody loses settings: keep every setting id; old configs, HUD layouts, favourites and share codes must load.
+- UI text: short, plain English, British spelling. Respect Reduce motion and Fewer flashes.
+- Text files use LF.
+- The running plan and checklist is `docs/plan-0.5.0.md`.
+
+## The three repos, and the release order
+
+Kairo is three GitHub repos that ship together and must match (names "Kairo" and "Kairo Void", colours ice #7FD8FF,
+violet #B07BFF and the logo's orange #FF9A52, the same ring logo, Outfit and JetBrains Mono, the same addon names and
+summaries, full version numbers like "0.5.0"):
+
+- **Mordsome/Kairo**: the client. One codebase builds `kairo-<v>.jar`, `kairo-void-<v>.jar` and the three part addons
+  (`kairo-addon-animations/combat-effects/music-<2.minor.patch>.jar`), all attached to the Kairo release.
+- **Mordsome/KairoAddons**: the addon catalogue (`SPEC.md` is the contract). Its `addons-N` release lists every addon;
+  the part addons' jars are taken from the Kairo release, not rebuilt.
+- **Mordsome/KairoLauncher**: the desktop launcher. It installs Kairo and Kairo Void from Kairo's releases and addons
+  from the latest `addons-N`, and reads release notes for Home.
+
+Release in this order, every one published (never a draft: the updaters only see published releases):
+1. Kairo `v<version>` (both client jars + the three part jars + `SHA256SUMS.txt`)
+2. KairoAddons `addons-N` (takes the part jars from that Kairo release)
+3. Kairo Launcher `v<version>` (signed builds)
+
+Git: commit as `Mordsome <169396653+Mordsome@users.noreply.github.com>`, never a real name, email or local path.
