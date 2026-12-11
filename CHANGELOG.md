@@ -4,7 +4,7 @@
 
 Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
 
-- **Each jar carries only what it uses:** plain Kairo is 14% smaller (1.75 MB). Animations, Combat Effects and Music
+- **Each jar carries only what it uses:** plain Kairo is 10% smaller than 0.4.2 (1.85 MB, with the new previews). Animations, Combat Effects and Music
   are part addons with their own code (`kairo-addon-*-2.5.0.jar`, made for exactly Kairo 0.5.0). Kairo Void has
   Animations and Combat Effects built in; Music is an addon in both editions. A part for another Kairo version is
   skipped with a toast; settings stay where they were, so choices come back with the part. Kairo Void reaches the main

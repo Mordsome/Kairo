@@ -413,7 +413,7 @@ Since 0.4.0, plain Kairo's **animations** (attack, mining and inspect animations
 **combat effects** (hit particles, kill effects, damage numbers, edge flash, sound packs) come with the **Animations**
 and **Combat Effects** addons. Without them those parts are simply not there (no Visuals sections, no keys); your
 choices are kept and come back as they were with the addon. Kairo Void has all of it built in. Since 0.5.0 these
-addons carry the code themselves (so plain Kairo is 14% smaller), and **Music** (Now Playing, the Music Visualiser and
+addons carry the code themselves (so plain Kairo is 10% smaller), and **Music** (Now Playing, the Music Visualiser and
 the music emotes) is an addon in both editions. Each is made for one Kairo version (0.5.0's are 2.5.0); one for
 another version is skipped with a note to update it in the Kairo Launcher, and the in-game updater updates them
 together with Kairo.
