@@ -109,6 +109,46 @@ public final class SettingsList {
 	private final WidgetHost host;
 	private final List<Entry> entries;
 	private final List<Entry> pvpEntries;
+	/** The PvP section is folded to one row until opened. */
+	private boolean pvpOpen;
+	private final Widget pvpFold = new Widget() {
+		{
+			h = 34;
+		}
+
+		@Override
+		protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
+			float hv = hover.value();
+			Shapes.rect(g, x, y, w, h, 10, Colors.argb((0.03f + 0.04f * hv) * fade, 0xFFFFFF), Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+			int changed = 0;
+			for (Entry e : pvpEntries) {
+				if (e.setting().hasPvpOverride()) {
+					changed++;
+				}
+			}
+			String text = "In PvP mode · " + (changed == 0 ? "nothing changed" : changed + " changed");
+			Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, text, x + 14, y + h / 2, 12,
+				changed > 0 ? Colors.multiplyAlpha(Theme.pvpAccent(), fade) : Theme.text(0.75f, fade));
+			Fonts.draw(g, Typeface.OUTFIT_REGULAR, pvpOpen ? "Hide" : "Show", x + w - 34, y + h / 2, 11, Theme.text(0.5f + 0.3f * hv, fade),
+				Fonts.Align.RIGHT, 0, false);
+			// An arrow pointing right when folded, down when open.
+			g.pose().pushMatrix();
+			g.pose().translate(x + w - 18, y + h / 2);
+			g.pose().rotate(pvpOpen ? (float) (Math.PI / 2) : 0);
+			dev.mordo.kairo.gui.IconRenderer.draw(g, dev.mordo.kairo.gui.Icon.ARROW_RIGHT, 0, 0, 12, Theme.text(0.5f + 0.3f * hv, fade), 2f);
+			g.pose().popMatrix();
+		}
+
+		@Override
+		public boolean mouseClicked(float mx, float my, int button) {
+			if (button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) {
+				return false;
+			}
+			dev.mordo.kairo.sound.UiSounds.click();
+			pvpOpen = !pvpOpen;
+			return true;
+		}
+	};
 	private final @Nullable String title;
 	private final Map<Setting<?>, Widget> widgets = new IdentityHashMap<>();
 	private final Map<Setting<?>, Widget> pvpWidgets = new IdentityHashMap<>();
@@ -200,12 +240,18 @@ public final class SettingsList {
 			}
 			if (!pvpEntries.isEmpty()) {
 				cy += SECTION_GAP;
-				sectionLabel(g, "IN PVP MODE", x, cy + 8, Colors.multiplyAlpha(Theme.pvpAccent(), fade));
+				pvpFold.bounds(x, cy, listW, 34);
+				if (pvpFold.y + pvpFold.h > viewY && pvpFold.y < viewY + viewH) {
+					put(pvpFold, g, mx, my, fade);
+				}
+				cy += 34 + 10;
+			}
+			if (!pvpEntries.isEmpty() && pvpOpen) {
 				Fonts.draw(g, Typeface.OUTFIT_REGULAR, "Override a value to use something else while PvP mode is on. Normal values stay untouched.",
-					x, cy + 28, 10.5f, Theme.text(0.5f, fade));
+					x, cy + 8, 10.5f, Theme.text(0.5f, fade));
 				Fonts.draw(g, Typeface.MONO_BOLD, "OVERRIDE", x + listW - ToggleSwitch.WIDTH / 2, cy + 8, 7.5f,
 					Theme.text(0.45f, fade), Fonts.Align.CENTER, 1.2f, false);
-				cy += 46;
+				cy += 26;
 				for (Entry entry : pvpEntries) {
 					Setting<?> setting = entry.setting();
 					if (!setting.isVisible() && !setting.id().equals("enabled")) {

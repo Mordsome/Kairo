@@ -39,7 +39,7 @@ import java.util.Map;
 
 /**
  * Mods panel: categories on the left, a live search, and a 3-column grid of mod cards.
- * A card's gear (or the card itself) slides that mod's settings in from the right.
+ * A card slides that mod's settings in from the right.
  */
 public final class ModsPage extends PanelPage {
 	private static final float GAP = 14;
@@ -62,6 +62,12 @@ public final class ModsPage extends PanelPage {
 	private final Map<Module, ToggleSwitch> enableToggles = new IdentityHashMap<>();
 	private final Button detailBack;
 	private final Button detailReset;
+	/** For a mod with a screen of its own (Waypoints): opens it. */
+	private final Button detailOpen = new Button("Open", null, Button.Style.PRIMARY, () -> {
+		if (detailModule != null && detailModule.openAction() != null) {
+			detailModule.openAction().run();
+		}
+	});
 	/** Whether the settings preview shows the PvP values (local to the preview; the real mode isn't touched). */
 	private boolean previewPvp;
 	private final ModeSwitch previewMode = new ModeSwitch(new Binding<>() {
@@ -324,6 +330,11 @@ public final class ModsPage extends PanelPage {
 		float resetW = detailReset.preferredWidth();
 		detailReset.bounds(enable.x - 46 - resetW, top + 3, resetW, 30);
 		put(detailReset, g, mx, my, fade, live);
+		if (module.openAction() != null) {
+			float openW = detailOpen.preferredWidth();
+			detailOpen.bounds(detailReset.x - 10 - openW, top + 3, openW, 30);
+			put(detailOpen, g, mx, my, fade, live);
+		}
 
 		float listTop = top + 66;
 		dev.mordo.kairo.gui.preview.PreviewScene scene = dev.mordo.kairo.gui.preview.ModPreviews.scene(module);

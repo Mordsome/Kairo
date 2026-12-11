@@ -17,6 +17,6 @@ public interface Previewable {
 
 	/** The label over the preview. */
 	default String previewLabel() {
-		return "PREVIEW · 4X";
+		return "PREVIEW";
 	}
 }

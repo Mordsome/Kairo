@@ -109,14 +109,14 @@ both editions.
 
 ## Part 4: small fixes
 
-- [ ] Void: no HUD behind the ring and Kairo's pages
-- [ ] Default HUD positions never overlap at any HUD size (checked by a test at 50% to 200%)
-- [ ] Crosshair preview scaled to fit and clipped
-- [ ] Same full version in the corner and the footer
-- [ ] Mods: the whole card opens settings, no gear
-- [ ] "In PvP mode · n changed", folded
-- [ ] Keybinds under headers, duplicate keys marked
-- [ ] HUD editor: switched-off mods hidden, an "Off (n)" menu
+- [x] Void: no HUD behind the ring and Kairo's pages
+- [x] Default HUD positions never overlap at any HUD size (checked by a test at 50% to 200%)
+- [x] Crosshair preview scaled to fit and clipped
+- [x] Same full version in the corner and the footer
+- [x] Mods: the whole card opens settings, no gear
+- [x] "In PvP mode · n changed", folded
+- [x] Keybinds under headers, duplicate keys marked
+- [x] HUD editor: switched-off mods hidden, an "Off (n)" menu
 
 ## Part 5: docs and releases
 

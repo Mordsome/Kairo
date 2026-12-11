@@ -18,8 +18,8 @@ import java.util.List;
 
 /**
  * A mod in the Mods panel, in one of four layouts (Cards, Large tiles, List, Tiny tiles): icon tile (accent-tinted
- * when on), name, PVP tag, description, toggle and gear. Lifts and brightens on hover. Clicking anywhere but the
- * toggle opens the mod's settings (or the mod's own screen, like Waypoints).
+ * when on), name, PVP tag, description and toggle. Lifts and brightens on hover. Clicking anywhere but the toggle
+ * opens the mod's settings (a mod with a screen of its own, like Waypoints, has an Open button there).
  */
 public final class ModCard extends Widget {
 	private final Module module;
@@ -27,7 +27,6 @@ public final class ModCard extends Widget {
 	private final Runnable openSettings;
 	public final Animation appear = new Animation(0);
 	private final Animation on;
-	private final Animation gearHover = new Animation(0);
 	private List<String> descriptionLines = List.of();
 	private float wrappedFor = -1;
 	private int wrappedLines;
@@ -49,24 +48,6 @@ public final class ModCard extends Widget {
 		return ClientSettings.INSTANCE.modsLayout.get();
 	}
 
-	/** Gear position for the current layout; tiny tiles have none (the whole tile opens settings). */
-	private float gearX() {
-		return switch (drawnLayout) {
-			case LIST -> toggle.x - 14 - 26;
-			default -> x + w - 14 - 26;
-		};
-	}
-
-	private float gearY() {
-		return switch (drawnLayout) {
-			case LIST -> y + (h - 26) / 2;
-			default -> y + h - 12 - 26;
-		};
-	}
-
-	private boolean hasGear() {
-		return drawnLayout != ModsLayout.TINY;
-	}
 
 	@Override
 	protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
@@ -99,15 +80,7 @@ public final class ModCard extends Widget {
 		}
 		toggle.render(g, mx, my, a, hv > 0);
 
-		if (hasGear()) {
-			boolean overGear = mx >= gearX() && mx <= gearX() + 26 && my >= gearY() && my <= gearY() + 26;
-			gearHover.animateTo(overGear ? 1 : 0, 140);
-			float gh = gearHover.value();
-			if (gh > 0.01f) {
-				Shapes.circle(g, gearX() + 13, gearY() - lift + 13, 13, Colors.argb(0.08f * gh * a, 0xFFFFFF));
-			}
-			IconRenderer.draw(g, Icon.GEAR, gearX() + 13, gearY() - lift + 13, 15, Theme.text(0.45f + 0.5f * Math.max(gh, hv * 0.4f), a), 2f);
-		}
+
 	}
 
 	private void iconTile(GuiGraphicsExtractor g, float tx, float ty, float tile, float iconSize, float radius, float a) {
@@ -182,7 +155,7 @@ public final class ModCard extends Widget {
 		float nameMax = Math.min(220, (w - 56) * 0.35f);
 		name(g, textX, cy + h / 2, 13.5f, nameMax, a, Fonts.Align.LEFT);
 		float descX = textX + nameMax + 16;
-		float descW = gearX() - 16 - descX;
+		float descW = toggle.x - 16 - descX;
 		if (descW > 40) {
 			Fonts.draw(g, Typeface.OUTFIT_REGULAR, Fonts.ellipsize(Typeface.OUTFIT_REGULAR, module.description(), 11.5f, descW),
 				descX, cy + h / 2, 11.5f, Theme.text(0.55f, a));
@@ -210,12 +183,6 @@ public final class ModCard extends Widget {
 		}
 		if (toggle.contains(mx, my)) {
 			return toggle.mouseClicked(mx, my, button);
-		}
-		boolean onGear = hasGear() && mx >= gearX() - 4 && mx <= gearX() + 30 && my >= gearY() - 4 && my <= gearY() + 30;
-		if (!onGear && module.openAction() != null) {
-			dev.mordo.kairo.sound.UiSounds.click();
-			module.openAction().run();
-			return true;
 		}
 		openSettings.run();
 		return true;

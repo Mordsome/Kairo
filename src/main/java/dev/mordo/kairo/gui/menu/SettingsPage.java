@@ -84,16 +84,22 @@ public final class SettingsPage extends PanelPage {
 				refreshProfiles();
 			}));
 		}
-		List<SettingsList.Entry> binds = new ArrayList<>();
+		// Grouped under a header per mod (the client's own first); a key used twice is marked on both.
+		java.util.Map<String, List<Setting<?>>> groups = new java.util.LinkedHashMap<>();
 		for (SettingHolder holder : ModuleManager.allHolders()) {
 			String owner = holder instanceof Module module ? module.name() : "Client";
 			for (Setting<?> setting : holder.settings()) {
 				if (setting instanceof KeybindSetting bind && !bind.isLocked()) {
-					binds.add(new SettingsList.Entry(bind, bind.name(), owner));
+					groups.computeIfAbsent(owner, k -> new ArrayList<>()).add(bind);
 				}
 			}
 		}
-		keybinds = new SettingsList(host, "KEYBINDS", binds, List.of());
+		keybinds = new SettingsList(host, null, List.of(), List.of());
+		List<String> owners = new ArrayList<>(groups.keySet());
+		owners.sort(java.util.Comparator.comparing((String o) -> !o.equals("Client")).thenComparing(String.CASE_INSENSITIVE_ORDER));
+		for (String owner : owners) {
+			keybinds.then(owner.toUpperCase(java.util.Locale.ROOT), null, groups.get(owner));
+		}
 
 		newProfile = new TextField("New profile name", Icon.PLUS).maxLength(24)
 			.allow(c -> Character.isLetterOrDigit(c) || c == '-' || c == '_' || c == ' ')

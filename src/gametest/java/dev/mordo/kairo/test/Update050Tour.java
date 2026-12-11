@@ -38,17 +38,19 @@ final class Update050Tour {
 					}
 				});
 				// The live previews, a few frames through each loop.
-				voidPage(ctx, "050_void_00_y_peek_button", p -> p.openVisual("Low health"));
-				ctx.runOnClient(mc -> dev.mordo.kairo.gui.preview.Peek.testHold = true);
-				ctx.waitTicks(20);
-				ctx.takeScreenshot("050_void_00_y_peek_on");
-				ctx.runOnClient(mc -> dev.mordo.kairo.gui.preview.Peek.testHold = false);
-				ctx.waitTicks(10);
-				for (String id : new String[] {"hit_sounds", "fullbright"}) {
-					ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get(id), null)));
-					ctx.waitTicks(30);
-					ctx.takeScreenshot("050_void_00_z_mod_" + id);
-				}
+				// Part 4: the ring over the world (no HUD behind it), Mods, a folded PvP section, the crosshair, keybinds, the editor.
+				shot(ctx, "050_void_00_p4_ring", () -> MenuScreen.openOn(MenuScreen::ring, null));
+				shot(ctx, "050_void_00_p4_mods", () -> MenuScreen.openOn(MenuScreen::mods, null));
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.Crosshair.class).size.set(20.0));
+				ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get("crosshair"), null)));
+				ctx.waitTicks(30);
+				ctx.takeScreenshot("050_void_00_p4_crosshair");
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.Crosshair.class).size.reset());
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.Zoom.class).key.set(
+					dev.mordo.kairo.core.keybinds.ClientKeybinds.INSTANCE.openMenu.get()));
+				shot(ctx, "050_void_00_p4_keybinds", () -> MenuScreen.openOn(MenuScreen::settings, null));
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.Zoom.class).key.reset());
+				shot(ctx, "050_void_00_p4_editor", () -> new dev.mordo.kairo.gui.layout.LayoutScreen());
 				if (ShowcaseTour.flag("tour-050-preview")) {
 					return;
 				}
@@ -134,6 +136,12 @@ final class Update050Tour {
 		if (!problems.isEmpty()) {
 			throw new AssertionError("HUD defaults overlap: " + problems);
 		}
+	}
+
+	private static void shot(ClientGameTestContext ctx, String name, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
+		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
+		ctx.waitTicks(40);
+		ctx.takeScreenshot(name);
 	}
 
 	private static void previews(net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext ctx, String name, String visual, int frames,

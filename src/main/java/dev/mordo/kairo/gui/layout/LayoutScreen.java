@@ -55,6 +55,8 @@ public final class LayoutScreen extends KairoScreen {
 	private final Button resetElement;
 	private final Button resetAll;
 	private final Button done;
+	/** "Off (n)": the switched-off elements, which the editor no longer shows; pick one to turn it back on. */
+	private final Button offMenu = new Button("Off", null, Button.Style.SUBTLE, this::openOffMenu).textSize(11.5f);
 
 	/** The element clicked last (handles, label); always part of {@link #selection} when set. */
 	private @Nullable HudElement selected;
@@ -175,6 +177,65 @@ public final class LayoutScreen extends KairoScreen {
 		}
 	}
 
+	private static List<HudElement> offElements() {
+		List<HudElement> off = new java.util.ArrayList<>();
+		for (HudElement element : HudManager.elements()) {
+			if (!HudManager.isShown(element)) {
+				off.add(element);
+			}
+		}
+		return off;
+	}
+
+	private void openOffMenu() {
+		List<HudElement> off = offElements();
+		if (off.isEmpty()) {
+			return;
+		}
+		host.openPopup(new dev.mordo.kairo.gui.widgets.Popup() {
+			private static final float ROW = 28;
+
+			{
+				w = 220;
+				h = off.size() * ROW + 34;
+			}
+
+			@Override
+			protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
+				float a = open.value();
+				Shapes.shadow(g, x, y + 6, w, h, 10, 16, Colors.argb(0.45f * a, 0));
+				Shapes.surface(g, x, y, w, h, 10, Theme.POPUP, 0x24FFFFFF, 1, a);
+				Fonts.draw(g, Typeface.MONO_BOLD, "SWITCHED OFF · CLICK TO SHOW", x + 14, y + 16, 7.5f, Theme.text(0.45f, a),
+					Fonts.Align.LEFT, 1.2f, false);
+				for (int i = 0; i < off.size(); i++) {
+					float ry = y + 28 + i * ROW;
+					boolean over = mx >= x && mx <= x + w && my >= ry && my < ry + ROW;
+					if (over) {
+						Shapes.rect(g, x + 4, ry, w - 8, ROW, 7, Colors.argb(0.07f * a, 0xFFFFFF));
+					}
+					HudElement e = off.get(i);
+					dev.mordo.kairo.gui.IconRenderer.draw(g, e.icon(), x + 22, ry + ROW / 2, 13, Theme.text(0.6f, a), 1.8f);
+					Fonts.draw(g, Typeface.OUTFIT_MEDIUM, e.name(), x + 40, ry + ROW / 2, 11.5f, Theme.text(0.9f, a));
+				}
+			}
+
+			@Override
+			public boolean mouseClicked(float mx, float my, int button) {
+				int i = (int) Math.floor((my - y - 28) / ROW);
+				if (i >= 0 && i < off.size()) {
+					HudElement e = off.get(i);
+					HISTORY.push(LayoutHistory.capture());
+					setShown(e, true);
+					selection.clear();
+					selection.add(e);
+					selected = e;
+				}
+				host.closePopup();
+				return true;
+			}
+		}, offMenu);
+	}
+
 	@Override
 	protected void init() {
 		super.init();
@@ -206,6 +267,10 @@ public final class LayoutScreen extends KairoScreen {
 		for (HudElement element : HudManager.elements()) {
 			HudManager.prepare(element, false);
 			boolean shown = HudManager.isShown(element);
+			if (!shown && !selection.contains(element)) {
+				// Off: out of the way (it's in the Off menu). One just hidden stays as a ghost while it's selected.
+				continue;
+			}
 			float x;
 			float y;
 			float scale;
@@ -420,6 +485,10 @@ public final class LayoutScreen extends KairoScreen {
 			actions.add(attachCps);
 		}
 		actions.add(resetAll);
+		List<HudElement> off = offElements();
+		offMenu.setLabel("Off (" + off.size() + ")");
+		offMenu.setEnabled(!off.isEmpty());
+		actions.add(offMenu);
 		var hudScale = dev.mordo.kairo.core.ClientSettings.INSTANCE.hudScale;
 		hudSize.setLabel("HUD " + Math.round(hudScale.value() * 100) + "%");
 		hudSmaller.setEnabled(hudScale.value() > hudScale.min() + 1e-6);
@@ -458,6 +527,7 @@ public final class LayoutScreen extends KairoScreen {
 			host.render(action, g, mx, my, a);
 		}
 		host.render(done, g, mx, my, a);
+		host.renderPopup(g, mx, my);
 		if (count > 1) {
 			Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, count + " selected  ·  drag any of them to move them together", viewWidth / 2, y + barH + 16, 11,
 				Colors.multiplyAlpha(Theme.modeAccent(), a), Fonts.Align.CENTER, 0, true);

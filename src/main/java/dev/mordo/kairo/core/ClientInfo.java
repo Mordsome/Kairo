@@ -21,8 +21,8 @@ public final class ClientInfo {
 		.map(c -> c.getMetadata().getVersion().getFriendlyString())
 		.orElse("dev");
 
-	/** Short version for UI chrome, e.g. "v0.1". */
-	public static final String SHORT_VERSION = "v" + shortVersion(VERSION);
+	/** The version for UI chrome, e.g. "v0.5.0": the full one, the same as in the footer and Settings. */
+	public static final String SHORT_VERSION = "v" + VERSION;
 
 	private ClientInfo() {
 	}
@@ -38,13 +38,5 @@ public final class ClientInfo {
 
 	public static Identifier id(String path) {
 		return Identifier.fromNamespaceAndPath(MOD_ID, path);
-	}
-
-	private static String shortVersion(String version) {
-		String[] parts = version.split("[.+-]");
-		if (parts.length >= 2) {
-			return parts[0] + "." + parts[1];
-		}
-		return version;
 	}
 }

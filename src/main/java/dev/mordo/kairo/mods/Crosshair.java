@@ -222,10 +222,21 @@ public final class Crosshair extends Module implements Previewable {
 		}
 	}
 
+	private float shownZoom = 4;
+
+	@Override
+	public String previewLabel() {
+		return "PREVIEW · " + (Math.abs(shownZoom - Math.round(shownZoom)) < 0.05f ? String.valueOf(Math.round(shownZoom))
+			: String.format(java.util.Locale.ROOT, "%.1f", shownZoom)) + "X";
+	}
+
 	@Override
 	public void drawPreview(GuiGraphicsExtractor g, float cx, float cy, float maxW, float maxH, float unit) {
-		// Shown at 4x its real size so the shape is easy to judge.
-		float zoom = 4;
+		// Up to 4x its real size so the shape is easy to judge, smaller if a big one wouldn't fit; never past the box.
+		float reach = Math.max(gap.floatValue() + size.floatValue() + thickness.floatValue() + 7, GRID / 2f + 2);
+		float zoom = Math.clamp(Math.min(maxW, maxH) / 2 * unit / reach, 0.5f, 4);
+		shownZoom = zoom;
+		g.enableScissor(Math.round(cx - maxW / 2), Math.round(cy - maxH / 2), Math.round(cx + maxW / 2), Math.round(cy + maxH / 2));
 		g.pose().pushMatrix();
 		g.pose().translate(cx, cy);
 		g.pose().scale(zoom / unit, zoom / unit);
@@ -235,6 +246,7 @@ public final class Crosshair extends Module implements Previewable {
 		} finally {
 			UiScale.pop();
 			g.pose().popMatrix();
+			g.disableScissor();
 		}
 	}
 }
