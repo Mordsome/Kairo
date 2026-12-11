@@ -71,6 +71,12 @@ final class Update050Tour {
 				ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(MenuScreen::visualsPage, null)));
 				ctx.waitTicks(40);
 				ctx.takeScreenshot("050_kairo_1_visuals");
+				for (int i = 0; i < 8; i++) {
+					int k = i;
+					ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).select(k));
+					ctx.waitTicks(30);
+					ctx.takeScreenshot("050_kairo_1_visuals_" + k);
+				}
 			}
 			ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(MenuScreen::mods, null)));
 			ctx.waitTicks(40);

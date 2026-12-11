@@ -25,6 +25,64 @@ public final class VisualsPage extends PanelPage {
 	private final List<NavItem> nav = new ArrayList<>();
 	private final Button reset;
 	private int selected;
+	/** The live previews at the top of sections: one stage, one scene at a time. */
+	private final dev.mordo.kairo.gui.preview.PreviewBox stageBox = new dev.mordo.kairo.gui.preview.PreviewBox();
+	private final dev.mordo.kairo.gui.preview.PreviewScene handScene = new dev.mordo.kairo.gui.preview.HandScene(
+		() -> new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD), dev.mordo.kairo.part.HandPreview.Mode.ATTACK, null);
+	private final dev.mordo.kairo.gui.preview.PreviewScene hitScene = new dev.mordo.kairo.gui.preview.DummyScene(
+		new dev.mordo.kairo.gui.preview.KairoHitPreview());
+	private final dev.mordo.kairo.gui.preview.PreviewScene moveScene = new dev.mordo.kairo.gui.preview.PlayerScene(
+		new dev.mordo.kairo.gui.preview.KairoMovePreview());
+	private final dev.mordo.kairo.gui.preview.PreviewTools hitSoundTools = soundTools();
+
+	private static dev.mordo.kairo.gui.preview.PreviewTools soundTools() {
+		var hits = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.HitSounds.class);
+		java.util.function.BooleanSupplier pack = () -> hits.pack.get() != dev.mordo.kairo.mods.HitSounds.Pack.NONE;
+		return new dev.mordo.kairo.gui.preview.PreviewTools()
+			.sound("Hit", () -> hits.play("hit"))
+			.sound("Critical hit", pack, () -> hits.play("crit"))
+			.sound("Kill", pack, () -> hits.play("kill"));
+	}
+
+	/** A live 3D preview on top of a section's header. */
+	private SettingsList.Section withScene(dev.mordo.kairo.gui.preview.PreviewScene scene, SettingsList.Section rest) {
+		return (g, x, y, w, mx, my, fade, put) -> {
+			float h = Math.min(200, Math.round(w * 9 / 21f));
+			stageBox.render(g, scene, x, y, w, h, menu.unit(), fade);
+			return h + 14 + rest.render(g, x, y + h + 14, w, mx, my, fade, put);
+		};
+	}
+
+	/** A 2D preview box {@code h} tall as a section's header. */
+	private SettingsList.Section flatPreview(dev.mordo.kairo.gui.Previewable preview, float h) {
+		return (g, x, y, w, mx, my, fade, put) -> {
+			dev.mordo.kairo.render.Shapes.rect(g, x, y, w, h, 14, dev.mordo.kairo.render.Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
+				dev.mordo.kairo.render.Colors.multiplyAlpha(dev.mordo.kairo.gui.Theme.BORDER, fade), 1);
+			if (fade > 0.6f) {
+				g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
+				preview.drawPreview(g, x + w / 2, y + h / 2, w - 16, h - 16, menu.unit());
+				g.disableScissor();
+			}
+			return h + 12;
+		};
+	}
+
+	@Override
+	public boolean onClick(float mx, float my, int button) {
+		return button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && stageBox.mouseClicked(mx, my);
+	}
+
+	@Override
+	public boolean onDrag(float mx, float my, int button) {
+		stageBox.mouseDragged(mx, my);
+		return false;
+	}
+
+	@Override
+	public boolean onRelease(float mx, float my, int button) {
+		stageBox.mouseReleased();
+		return false;
+	}
 
 	VisualsPage(MenuScreen menu) {
 		super(menu);
@@ -41,19 +99,27 @@ public final class VisualsPage extends PanelPage {
 		if (dev.mordo.kairo.api.Features.ANIMATIONS.has()) {
 			section("Animations", Icon.SWORD, "How your weapon and tools move and look. Hover a tile to see its path.",
 				List.of(v.swingDuration, v.swingTrail, v.swingTrailRainbow, v.miningDuration, v.inspectKey, v.glintCustom),
-				List.of(v.swingStyle, v.miningStyle, v.inspectStyle, v.heldShine, v.glintColor)).list().header((g, x, y, w, mx, my, fade, put) -> {
+				List.of(v.swingStyle, v.miningStyle, v.inspectStyle, v.heldShine, v.glintColor)).list().header(withScene(handScene, (g, x, y, w, mx, my, fade, put) -> {
 				float h = PickTile.grid(g, "ATTACK", swing, x, y, w, fade, put);
 				h += PickTile.grid(g, "MINING", mining, x, y + h, w, fade, put);
 				h += PickTile.grid(g, "INSPECT (" + v.inspectKey.get().displayName().getString().toUpperCase(java.util.Locale.ROOT) + ")", inspect, x, y + h, w, fade, put);
 				h += PickTile.grid(g, "HELD ITEM", shine, x, y + h, w, fade, put);
 				return h + PickTile.grid(g, "SHIMMER COLOUR (ALSO ENCHANTED ITEMS)", glint, x, y + h, w, fade, put);
-			});
+			}));
 		}
 		List<PickTile> filters = VisualsArt.filterTiles();
+		List<Setting<?>> screen = List.of(v.filter, v.filterStrength, v.saturation, v.contrast, v.glow, v.vignette, v.accentVignette, v.chromatic,
+			v.grain, v.letterbox, v.motionBlur, v.motionBlurTurning, v.lowHealthPulse);
+		// Peek: the menu fades out to show them on the world (Low health as if you were on two hearts).
+		dev.mordo.kairo.gui.preview.PreviewTools screenPeek = new dev.mordo.kairo.gui.preview.PreviewTools()
+			.peek(screen, dev.mordo.kairo.render.ScreenFx::peekLowHealth);
 		section("Screen effects", Icon.EYE, "Colour filters and camera effects on the world (not on menus or the HUD).",
 			List.of(v.filterStrength, v.saturation, v.contrast, v.glow, v.vignette, v.accentVignette, v.chromatic, v.grain, v.letterbox,
 				v.motionBlur, v.motionBlurTurning, v.lowHealthPulse),
-			List.of(v.filter)).list().header((g, x, y, w, mx, my, fade, put) -> PickTile.grid(g, "FILTER", filters, x, y, w, fade, put));
+			List.of(v.filter)).list().header((g, x, y, w, mx, my, fade, put) -> {
+			float h = screenPeek.render(g, x, y, w, put) + 14;
+			return h + PickTile.grid(g, "FILTER", filters, x, y + h, w, fade, put);
+		});
 		List<PickTile> hits = VisualsArt.hitTiles();
 		List<PickTile> kills = VisualsArt.killTiles();
 		List<PickTile> packs = VisualsArt.soundPackTiles();
@@ -62,11 +128,12 @@ public final class VisualsPage extends PanelPage {
 		if (dev.mordo.kairo.api.Features.COMBAT_EFFECTS.has()) {
 			section("Hit effects", Icon.FLAME, "Particles on what you hit, an effect where it dies, and a sound pack. Only on your screen.",
 				List.of(v.hitAmount, v.killSound, v.hitFlash, v.damageNumbers, hitSounds.packVolume),
-				List.of(v.hitBurst, v.killEffect, hitSounds.pack)).list().header((g, x, y, w, mx, my, fade, put) -> {
-				float h = PickTile.grid(g, "HIT PARTICLES", hits, x, y, w, fade, put);
+				List.of(v.hitBurst, v.killEffect, hitSounds.pack)).list().header(withScene(hitScene, (g, x, y, w, mx, my, fade, put) -> {
+				float h = hitSoundTools.render(g, x, y, w, put) + 14;
+				h += PickTile.grid(g, "HIT PARTICLES", hits, x, y + h, w, fade, put);
 				h += PickTile.grid(g, "KILL EFFECT", kills, x, y + h, w, fade, put);
 				return h + PickTile.grid(g, "SOUND PACK (HITS, CRITS AND KILLS)", packs, x, y + h, w, fade, put);
-			});
+			}));
 		}
 
 		List<PickTile> jumps = VisualsArt.jumpTiles();
@@ -74,11 +141,11 @@ public final class VisualsPage extends PanelPage {
 		List<PickTile> trails = VisualsArt.projectileTiles();
 		section("Movement & world", Icon.COMPASS, "Jumps, landings, speed, explosions, projectiles and dropped items.",
 			List.of(v.landingEffect, v.speedLines, v.explosionShake, v.explosionFlash, v.trailOnlyMine, v.pearlRipple, v.itemPhysics, v.rareItemGlow),
-			List.of(v.jumpEffect, v.explosionStyle, v.projectileTrail)).list().header((g, x, y, w, mx, my, fade, put) -> {
+			List.of(v.jumpEffect, v.explosionStyle, v.projectileTrail)).list().header(withScene(moveScene, (g, x, y, w, mx, my, fade, put) -> {
 			float h = PickTile.grid(g, "JUMP", jumps, x, y, w, fade, put);
 			h += PickTile.grid(g, "EXPLOSIONS", booms, x, y + h, w, fade, put);
 			return h + PickTile.grid(g, "PROJECTILE TRAILS", trails, x, y + h, w, fade, put);
-		});
+		}));
 
 		nav.add(NavItem.header("CLIENT"));
 		List<PickTile> ringTiles = new ArrayList<>();
@@ -129,7 +196,8 @@ public final class VisualsPage extends PanelPage {
 			section("Theme", Icon.SPARKLE, null, theme, themeExtra).list().header(themeHeader);
 			section("Glass", Icon.LAYOUT, null, List.of(s.glassTint, s.blurStrength, s.backgroundDim), List.of());
 			section("Motion", Icon.GAUGE, null, List.of(s.animationSpeed, s.reduceMotion, s.reduceFlashing), List.of());
-			section("Size", Icon.LAYOUT, null, List.of(s.menuScale, s.menusFollowGuiScale, s.mainMenuScale, s.hudScale), List.of());
+			section("Size", Icon.LAYOUT, null, List.of(s.menuScale, s.menusFollowGuiScale, s.mainMenuScale, s.hudScale), List.of()).list()
+				.header(flatPreview(new dev.mordo.kairo.gui.preview.HudSlice(0, 0, 0, 0, -1, -1, 1), 230));
 		}
 		// Tabs addons added (Kairo 98's, say).
 		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
