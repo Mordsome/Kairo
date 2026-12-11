@@ -36,6 +36,15 @@ final class Update050Tour {
 						throw new java.io.UncheckedIOException(ex);
 					}
 				});
+				// Block shatter's preview, through the loop: before, just after the break, mid-burst, after the place.
+				voidPage(ctx, "050_void_00a_block_effects", p -> p.openVisual("Block shatter"));
+				for (int i = 0; i < 24; i++) {
+					ctx.waitTicks(2);
+					ctx.takeScreenshot(String.format("050_void_00b_block_effects_%02d", i));
+				}
+				if (ShowcaseTour.flag("tour-050-preview")) {
+					return;
+				}
 				voidPage(ctx, "050_void_01_favourites", p -> p.select(dev.mordo.kairo.gui.menu.VoidVisualsPage.Group.FAVOURITES));
 				voidPage(ctx, "050_void_02_hit_effects", p -> p.openVisual("Hit effects"));
 				voidPage(ctx, "050_void_03_hit_feel", p -> p.openVisual("Hit feel"));

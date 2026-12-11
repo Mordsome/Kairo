@@ -16,6 +16,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Random;
@@ -48,10 +49,75 @@ public final class LightParticles {
 		"trial_spawner_detection", "dust_plume", "gust", "small_gust");
 
 	private static final int MAX = 2400;
-	private static final ArrayList<P> LIVE = new ArrayList<>();
+	/**
+	 * A set of live light particles: the world's ({@link #WORLD}), or a menu preview's own, so the preview draws its
+	 * shards with exactly the code the world uses.
+	 */
+	public static final class Pool {
+		private final ArrayList<P> live = new ArrayList<>();
+		private long last = System.nanoTime();
+
+		/** Shards of light bursting out of a point (a broken block), in one colour. */
+		public void shards(double x, double y, double z, int color, int count) {
+			for (int i = 0; i < count && live.size() < MAX; i++) {
+				P q = new P();
+				q.x = x + (RANDOM.nextFloat() - 0.5) * 0.7;
+				q.y = y + (RANDOM.nextFloat() - 0.5) * 0.7;
+				q.z = z + (RANDOM.nextFloat() - 0.5) * 0.7;
+				q.vx = (float) RANDOM.nextGaussian() * 2.2f;
+				q.vy = (float) RANDOM.nextGaussian() * 1.6f + 1.8f;
+				q.vz = (float) RANDOM.nextGaussian() * 2.2f;
+				q.spin = RANDOM.nextFloat() * 6.28f;
+				q.spinSpeed = (RANDOM.nextFloat() - 0.5f) * 9;
+				q.drag = 1.6f;
+				look(q, Shape.SHARD, Colors.lerp(color, 0xFFFFFFFF, RANDOM.nextFloat() * 0.35f), 0.075f, 0.8f, 8);
+				live.add(q);
+			}
+		}
+
+		/** Moves everything on by the time since the last frame and drops what has faded out. */
+		void step() {
+			long now = System.nanoTime();
+			float dt = Math.min(0.1f, (now - last) / 1e9f);
+			last = now;
+			for (int i = live.size() - 1; i >= 0; i--) {
+				P p = live.get(i);
+				p.age += dt;
+				if (p.age >= p.life) {
+					live.remove(i);
+					continue;
+				}
+				float keep = (float) Math.exp(-p.drag * dt);
+				p.vx *= keep;
+				p.vy = p.vy * keep - p.gravity * dt;
+				p.vz *= keep;
+				p.x += p.vx * dt;
+				p.y += p.vy * dt;
+				p.z += p.vz * dt;
+				p.spin += p.spinSpeed * dt;
+			}
+		}
+
+		/** Moves everything on and draws it, positions relative to {@code cam}. */
+		public void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam) {
+			step();
+			drawAll(live, pose, b, cam);
+		}
+
+		public int count() {
+			return live.size();
+		}
+
+		public void clear() {
+			live.clear();
+		}
+	}
+
+	/** The world's light particles. */
+	public static final Pool WORLD = new Pool();
+	private static final ArrayList<P> LIVE = WORLD.live;
 	private static final Map<ParticleType<?>, String> NAMES = new IdentityHashMap<>();
 	private static final Random RANDOM = new Random();
-	private static long last = System.nanoTime();
 	private static Level lastLevel;
 
 	public static boolean active() {
@@ -190,38 +256,23 @@ public final class LightParticles {
 		look(p, shape, color, size, life, -0.6f);
 	}
 
-	/** Moves everything on by the time since the last frame and drops what has faded out. */
+	/** A new level clears what was left of the last one, then the world's particles move on. */
 	private static void update(Level level) {
-		long now = System.nanoTime();
-		float dt = Math.min(0.1f, (now - last) / 1e9f);
-		last = now;
 		if (level != lastLevel) {
 			LIVE.clear();
 			lastLevel = level;
-		}
-		for (int i = LIVE.size() - 1; i >= 0; i--) {
-			P p = LIVE.get(i);
-			p.age += dt;
-			if (p.age >= p.life) {
-				LIVE.remove(i);
-				continue;
-			}
-			float keep = (float) Math.exp(-p.drag * dt);
-			p.vx *= keep;
-			p.vy = p.vy * keep - p.gravity * dt;
-			p.vz *= keep;
-			p.x += p.vx * dt;
-			p.y += p.vy * dt;
-			p.z += p.vz * dt;
-			p.spin += p.spinSpeed * dt;
 		}
 	}
 
 	/** Draws every light particle (called inside VoidWorldFx's glow geometry). */
 	static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level) {
 		update(level);
+		WORLD.draw(pose, b, cam);
+	}
+
+	private static void drawAll(List<P> live, PoseStack.Pose pose, VertexConsumer b, Vec3 cam) {
 		boolean calm = WorldFx.calm();
-		for (P p : LIVE) {
+		for (P p : live) {
 			float k = p.age / p.life;
 			float alpha = Math.min(1, p.age / 0.06f) * (k < 0.55f ? 1 : 1 - (k - 0.55f) / 0.45f);
 			Vector3f c = new Vector3f((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
@@ -286,20 +337,7 @@ public final class LightParticles {
 
 	/** Shards of light bursting out of a point (a broken block), in one colour. */
 	public static void shards(double x, double y, double z, int color, int count) {
-		for (int i = 0; i < count && LIVE.size() < MAX; i++) {
-			P q = new P();
-			q.x = x + (RANDOM.nextFloat() - 0.5) * 0.7;
-			q.y = y + (RANDOM.nextFloat() - 0.5) * 0.7;
-			q.z = z + (RANDOM.nextFloat() - 0.5) * 0.7;
-			q.vx = (float) RANDOM.nextGaussian() * 2.2f;
-			q.vy = (float) RANDOM.nextGaussian() * 1.6f + 1.8f;
-			q.vz = (float) RANDOM.nextGaussian() * 2.2f;
-			q.spin = RANDOM.nextFloat() * 6.28f;
-			q.spinSpeed = (RANDOM.nextFloat() - 0.5f) * 9;
-			q.drag = 1.6f;
-			look(q, Shape.SHARD, Colors.lerp(color, 0xFFFFFFFF, RANDOM.nextFloat() * 0.35f), 0.075f, 0.8f, 8);
-			LIVE.add(q);
-		}
+		WORLD.shards(x, y, z, color, count);
 	}
 
 	/** How many light particles are alive (for the tests). */

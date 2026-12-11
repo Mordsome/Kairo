@@ -86,6 +86,8 @@ public final class VoidVisualsPage extends PanelPage {
 		private final List<Part> parts;
 		private final SettingsList.@Nullable Section header;
 		private VisualCard.@Nullable Art art;
+		/** A live 3D preview in place of the picture. */
+		private dev.mordo.kairo.gui.preview.@Nullable PreviewScene scene;
 		private final VisualRow row;
 
 		Visual(String name, String description, Icon icon, Group group, @Nullable Binding<Boolean> on, List<SettingsList.Entry> options, List<Part> parts,
@@ -359,6 +361,7 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Block shatter", "Broken blocks burst into shards of light in their own colour", bool(vs.blockShatter), null),
 			part("Place pulse", "A block you place lights up along its edges and sends a frame of light outwards", bool(vs.placePulse), null,
 				opt(vs.actionColor), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = new dev.mordo.kairo.gui.preview.BlockScene(new dev.mordo.kairo.gui.preview.VoidBlockPreview());
 		add("Block overlay", "An animated overlay on the block you look at: brackets, a scan, a hologram grid or a pulse", Icon.CROSSHAIR, Group.WORLD,
 			choice(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, VoidSettings.BlockOverlay.BRACKETS), List.of(vs.blockOverlayColor, vs.overlayGlide, vs.fxCustomColor),
 			grid("STYLE", tiles(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, Icon.CUBE)));
@@ -1350,7 +1353,13 @@ public final class VoidVisualsPage extends PanelPage {
 		// The preview: about 16:9, but never more than a third of the page.
 		float ph2 = Math.min(Math.round(w * 9 / 16f), Math.round(h * 0.34f));
 		Shapes.surface(g, x, top, w, ph2, VisualCard.ART_RADIUS + 2, 0x0AFFFFFF, Theme.BORDER, 1, fade);
-		drawPreview(g, v, x + 4, top + 4, w - 8, ph2 - 8, fade);
+		if (v.scene != null) {
+			Shapes.rect(g, x + 4, top + 4, w - 8, ph2 - 8, VisualCard.ART_RADIUS,
+				Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade));
+			stage.render(g, v.scene, x + 4, top + 4, w - 8, ph2 - 8, menu.unit(), fade);
+		} else {
+			drawPreview(g, v, x + 4, top + 4, w - 8, ph2 - 8, fade);
+		}
 
 		float y = top + ph2 + 16;
 		ToggleSwitch toggle = v.on() == null ? null : toggles.computeIfAbsent(v, k -> new ToggleSwitch(k.on()));
@@ -1435,8 +1444,25 @@ public final class VoidVisualsPage extends PanelPage {
 		return open != null && list(open).mouseScrolled(mx, my, amount);
 	}
 
+	private final dev.mordo.kairo.gui.preview.PreviewStage stage = new dev.mordo.kairo.gui.preview.PreviewStage();
+
+	@Override
+	public boolean onDrag(float mx, float my, int button) {
+		stage.mouseDragged(mx, my);
+		return false;
+	}
+
+	@Override
+	public boolean onRelease(float mx, float my, int button) {
+		stage.mouseReleased();
+		return false;
+	}
+
 	@Override
 	public boolean onClick(float mx, float my, int button) {
+		if (button == InputConstants.MOUSE_BUTTON_LEFT && open != null && open.scene != null && stage.mouseClicked(mx, my)) {
+			return true;
+		}
 		if (button == InputConstants.MOUSE_BUTTON_LEFT && overPill(mx, my) && VoidSettings.INSTANCE.master.isOn()) {
 			onlyOn = !onlyOn;
 			if (onlyOn) {

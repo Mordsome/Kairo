@@ -37,6 +37,8 @@ public final class Kairo implements ClientModInitializer {
 
 		KeybindManager.collect();
 		HudManager.init();
+		// 3D previews in the settings pages.
+		net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry.register(context -> new dev.mordo.kairo.gui.preview.PreviewRenderer());
 		Toasts.register();
 		dev.mordo.kairo.gui.MenuShortcuts.register();
 		ConfigManager.init();

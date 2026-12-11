@@ -44,7 +44,63 @@ public final class VoidActionFx {
 	}
 
 	private static final List<Ripple> RIPPLES = new ArrayList<>();
-	private static final List<Frame> FRAMES = new ArrayList<>();
+	/**
+	 * Block shatter and place pulse: frames of light and the shards a broken block bursts into. The world has one
+	 * ({@link #BLOCKS}); a menu preview makes its own, so it draws with exactly this code.
+	 */
+	public static final class Blocks {
+		private final List<Frame> frames = new ArrayList<>();
+		private final LightParticles.Pool particles;
+
+		public Blocks(LightParticles.Pool particles) {
+			this.particles = particles;
+		}
+
+		/** A block broke: shards of light in its colour and a frame flying apart. */
+		public void shatter(AABB box, int color) {
+			Vec3 c = box.getCenter();
+			particles.shards(c.x, c.y, c.z, color, 16);
+			if (frames.size() < 24) {
+				frames.add(new Frame(box, System.nanoTime(), color, false));
+			}
+		}
+
+		/** A block was placed: its edges light up and a frame of light pulses outwards. */
+		public void place(AABB box) {
+			if (frames.size() < 24) {
+				frames.add(new Frame(box, System.nanoTime(), 0, true));
+			}
+		}
+
+		/** Draws the frames (the shards are drawn with their pool), positions relative to {@code cam}. */
+		public void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, float t, VoidSettings s) {
+			for (Iterator<Frame> it = frames.iterator(); it.hasNext(); ) {
+				Frame f = it.next();
+				float life = f.placed() ? 0.6f : 0.45f;
+				float k = age(f.start()) / life;
+				if (k >= 1) {
+					it.remove();
+					continue;
+				}
+				float fade = (1 - k) * (1 - k);
+				int col = f.placed() ? color(s, 0.4f, t) : f.color();
+				Vector3f lo = rel(new Vec3(f.box().minX, f.box().minY, f.box().minZ), cam);
+				Vector3f hi = rel(new Vec3(f.box().maxX, f.box().maxY, f.box().maxZ), cam);
+				if (f.placed()) {
+					box(pose, b, lo, hi, 0.006f, 0.035f, Colors.withAlpha(Colors.lerp(col, 0xFFFFFFFF, 0.5f * (1 - k)), 0.95f * fade));
+					box(pose, b, lo, hi, 0.5f * (1 - (1 - k) * (1 - k)), 0.03f * (1 - k) + 0.008f, Colors.withAlpha(col, 0.55f * fade));
+				} else {
+					box(pose, b, lo, hi, 0.02f + 0.4f * (1 - (1 - k) * (1 - k)), 0.04f * (1 - k) + 0.008f, Colors.withAlpha(col, 0.8f * fade));
+				}
+			}
+		}
+
+		public void clear() {
+			frames.clear();
+		}
+	}
+
+	private static final Blocks BLOCKS = new Blocks(LightParticles.WORLD);
 	private static final List<Echo> ECHOES = new ArrayList<>();
 	private static final List<Dash> DASHES = new ArrayList<>();
 	/** How long a kill streak lasts after the last kill. */
@@ -103,19 +159,20 @@ public final class VoidActionFx {
 		if (mc.level == null) {
 			return false;
 		}
-		int map = state.getMapColor(mc.level, pos).col;
-		int color = Colors.lerp(map == 0 ? 0xFFD6E6F5 : 0xFF000000 | map, 0xFFFFFFFF, 0.3f);
-		LightParticles.shards(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, color, 16);
-		if (FRAMES.size() < 24) {
-			FRAMES.add(new Frame(new AABB(pos), System.nanoTime(), color, false));
-		}
+		BLOCKS.shatter(new AABB(pos), shatterColor(state, mc.level, pos));
 		return true;
+	}
+
+	/** The colour a block shatters in: its map colour, a little lighter. */
+	public static int shatterColor(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+		int map = state.getMapColor(level, pos).col;
+		return Colors.lerp(map == 0 ? 0xFFD6E6F5 : 0xFF000000 | map, 0xFFFFFFFF, 0.3f);
 	}
 
 	/** You placed a block here. */
 	public static void onPlace(BlockPos pos) {
-		if (Visuals.on() && VoidSettings.INSTANCE.placePulse.isOn() && FRAMES.size() < 24) {
-			FRAMES.add(new Frame(new AABB(pos), System.nanoTime(), 0, true));
+		if (Visuals.on() && VoidSettings.INSTANCE.placePulse.isOn()) {
+			BLOCKS.place(new AABB(pos));
 		}
 	}
 
@@ -235,25 +292,7 @@ public final class VoidActionFx {
 			streaks(pose, b, at, t, s);
 		}
 		// Block frames: flying apart (broken) or lighting up and pulsing outwards (placed).
-		for (Iterator<Frame> it = FRAMES.iterator(); it.hasNext(); ) {
-			Frame f = it.next();
-			float life = f.placed() ? 0.6f : 0.45f;
-			float k = age(f.start()) / life;
-			if (k >= 1) {
-				it.remove();
-				continue;
-			}
-			float fade = (1 - k) * (1 - k);
-			int col = f.placed() ? color(s, 0.4f, t) : f.color();
-			Vector3f lo = rel(new Vec3(f.box().minX, f.box().minY, f.box().minZ), cam);
-			Vector3f hi = rel(new Vec3(f.box().maxX, f.box().maxY, f.box().maxZ), cam);
-			if (f.placed()) {
-				box(pose, b, lo, hi, 0.006f, 0.035f, Colors.withAlpha(Colors.lerp(col, 0xFFFFFFFF, 0.5f * (1 - k)), 0.95f * fade));
-				box(pose, b, lo, hi, 0.5f * (1 - (1 - k) * (1 - k)), 0.03f * (1 - k) + 0.008f, Colors.withAlpha(col, 0.55f * fade));
-			} else {
-				box(pose, b, lo, hi, 0.02f + 0.4f * (1 - (1 - k) * (1 - k)), 0.04f * (1 - k) + 0.008f, Colors.withAlpha(col, 0.8f * fade));
-			}
-		}
+		BLOCKS.draw(pose, b, cam, t, s);
 		// Hit echoes.
 		for (Iterator<Echo> it = ECHOES.iterator(); it.hasNext(); ) {
 			Echo e = it.next();
@@ -363,7 +402,7 @@ public final class VoidActionFx {
 
 	public static void clear() {
 		RIPPLES.clear();
-		FRAMES.clear();
+		BLOCKS.clear();
 		ECHOES.clear();
 		DASHES.clear();
 		lastFeet = null;
