@@ -104,6 +104,8 @@ both editions.
 - One preview at a time, only while visible; Reduce motion and Fewer flashes respected.
 - New optional socket for addon previews (sockets stay version 1).
 - Order: the stage with Block shatter first, **screenshot to you**, then player, hand and dummy scenes, then the rest.
+- **Done.** Not shown in a preview: the kill-streak crown, and speed lines and motion blur (Peek shows them only while
+  you move or turn). Shockwaves, Cinematic kill and Totem blast are triggered by Peek instead.
 
 ## Part 4: small fixes
 
