@@ -53,6 +53,16 @@ public interface AddonRegistrar {
 	}
 
 	/**
+	 * Gives one of your mods, or one of your Visuals tabs, a real picture as its preview (since Kairo 0.5.0; optional):
+	 * {@code assets/kairo/pictures/addon/<your addon's id>/<id>.jpg} in your jar (a tab's name lower-cased, spaces as
+	 * {@code _}), a 16:9 in-game JPEG, 1280 x 720 or
+	 * 1920 x 1080, taken with the HUD hidden. This is the preview to give anything that changes the world or the screen;
+	 * use {@link #scene} only for 3D things (a block, an item, the player). Does nothing if the picture isn't there.
+	 */
+	default void picture(String id) {
+	}
+
+	/**
 	 * Gives one of your mods a live 3D preview (since Kairo 0.5.0; optional): a {@link dev.mordo.kairo.gui.preview.PreviewScene}
 	 * on Kairo's turning stage, drawn by your own code. Made when first shown.
 	 */

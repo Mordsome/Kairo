@@ -65,6 +65,10 @@ final class PictureTour {
 				return;
 			}
 			this.world = world;
+			if (AddonPreviewShots.wanted()) {
+				new AddonPreviewShots(this, Path.of(System.getProperty("kairo.addonpreviews"))).run();
+				return;
+			}
 			if (Edition.isVoid()) {
 				new VoidPictureShots(this).run();
 			} else {
@@ -519,6 +523,11 @@ final class PictureTour {
 
 	/** Crops to 16:9, scales down in halves (sharp but not jagged) and writes a JPEG. */
 	static void save(BufferedImage source, Path out) throws IOException {
+		save(source, out, W, H);
+	}
+
+	/** The same, at w x h (the addons' launcher pictures are 1280 x 720). */
+	static void save(BufferedImage source, Path out, int W, int H) throws IOException {
 		int sw = source.getWidth();
 		int sh = source.getHeight();
 		int cw = sw;

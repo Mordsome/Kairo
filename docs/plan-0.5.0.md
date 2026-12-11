@@ -167,10 +167,10 @@ Kairo's build or release.
 - [x] P2 Setup: three steps + finish per edition; Settings → About → Play the first start again; finished players never
       see it again
 - [x] P4 HUD style: shared or per mod, the HUD style card and page, migration that changes nobody's HUD
-- [ ] P5 Launcher: two addon switches, addon previews, edition patch notes, rail labels, no Kairo Lite, Void warning
+- [x] P5 Launcher: two addon switches, addon previews, edition patch notes, rail labels, no Kairo Lite, Void warning
       look, addons update with Kairo, 0.3.0 + changelog
-- [ ] P6 Addons: catalogue (parts from Kairo's release, real texts, icons, previews), SPEC (preview field, preview
-      socket rules), other addons still work
+- [x] P6 Addons: catalogue (parts from Kairo's release, real texts, icons, previews), SPEC (preview field, preview
+      socket rules), other addons still work (release itself in P7)
 - [ ] P7 Docs (Kairo, launcher, KairoVoid README, both websites), hand-over, release, update test on real releases
 
 ## Test matrix (results)
@@ -199,3 +199,7 @@ Notes on P3: style tiles keep their small square layout but crop round the subje
 style picker lost their own switch (None/Vanilla in the picker is off); parts that are only on or off keep a switch.
 Nametags and Sound pack keep icons (nothing to photograph). First-person hand previews show the item only, as Minecraft
 does.
+
+Notes on P6: the addons' launcher pictures come from the picture test (`-PaddonPreviews`), one run per look addon,
+because Kairo 98 doesn't go together with Plastic Menus, Themes or Command Bar. Addons give their own mods and tabs a
+picture with `AddonRegistrar.picture(id)`; Kairo 98 (now 1.1.0) uses it for its Visuals tab.

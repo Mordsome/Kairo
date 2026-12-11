@@ -217,6 +217,20 @@ public final class Addons {
 		}
 
 		@Override
+		public void picture(String id) {
+			if (id == null || id.isBlank() || id.length() > 60 || id.contains("/") || id.contains("\\") || id.contains("..")) {
+				throw new IllegalArgumentException("Bad picture id from " + addon);
+			}
+			// A tab's name is lower-cased with _ for spaces: "My Tab" → my_tab.jpg.
+			String key = dev.mordo.kairo.gui.pictures.Pictures.key("addon/" + addonId(addon), id);
+			if (!dev.mordo.kairo.gui.pictures.Pictures.exists(key)) {
+				Kairo.LOGGER.warn("Addon {} gave {} a picture, but assets/kairo/pictures/{}.jpg isn't in its jar", addon, id, key);
+				return;
+			}
+			preview(id, new dev.mordo.kairo.gui.pictures.PicturePreview(key));
+		}
+
+		@Override
 		public void scene(String modId, java.util.function.Supplier<? extends dev.mordo.kairo.gui.preview.PreviewScene> scene) {
 			if (modId == null || scene == null) {
 				throw new IllegalArgumentException("Bad preview scene from " + addon);

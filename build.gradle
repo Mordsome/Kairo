@@ -77,6 +77,11 @@ if (providers.gradleProperty('pictures').isPresent()) {
 		if (providers.gradleProperty('scout').isPresent()) {
 			vmArg '-Dkairo.pictures.scout=true'
 		}
+		// -PaddonPreviews=<KairoAddons/addons>: only the addons' launcher pictures (each addon's preview.jpg), with
+		// every addon and part loaded (-Pparts=animations,combat-effects -Pmusic -Paddons=...).
+		if (providers.gradleProperty('addonPreviews').isPresent()) {
+			vmArg "-Dkairo.addonpreviews=${providers.gradleProperty('addonPreviews').get()}"
+		}
 	}
 }
 
