@@ -24,6 +24,18 @@ import dev.mordo.kairo.gui.widgets.TextField;
 import dev.mordo.kairo.gui.widgets.ToggleSwitch;
 import dev.mordo.kairo.gui.widgets.VisualCard;
 import dev.mordo.kairo.gui.widgets.VisualRow;
+import dev.mordo.kairo.gui.preview.ArrowScene;
+import dev.mordo.kairo.gui.preview.CrystalScene;
+import dev.mordo.kairo.gui.preview.DropScene;
+import dev.mordo.kairo.gui.preview.DummyScene;
+import dev.mordo.kairo.gui.preview.VoidCrystalPreview;
+import dev.mordo.kairo.gui.preview.HandScene;
+import dev.mordo.kairo.gui.preview.VoidHandPreview;
+import dev.mordo.kairo.part.HandPreview;
+import dev.mordo.kairo.gui.preview.PlayerScene;
+import dev.mordo.kairo.gui.preview.VoidDummyPreview;
+import dev.mordo.kairo.gui.preview.PreviewShow;
+import dev.mordo.kairo.gui.preview.VoidPlayerPreview;
 import dev.mordo.kairo.gui.widgets.Widget;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
@@ -276,6 +288,8 @@ public final class VoidVisualsPage extends PanelPage {
 				grid("STYLE", tiles(vs.hitImpact, VoidSettings.HitImpact.NONE, Icon.CROSSHAIR)), opt(vs.hitImpactColor), opt(vs.fxCustomColor)),
 			part("Hit echo", "A ghost of what you hit, in rings of light, slides back the way it was knocked", bool(vs.hitEcho), null,
 				opt(vs.actionColor)));
+		visuals.getLast().scene = dummy(new PreviewShow().mine(v.hitBurst, GameVisuals.HitBurst.NONE, GameVisuals.HitBurst.SPARKS)
+			.mine(vs.particleBoost, 1.0, 2.5).mine(vs.hitImpact, VoidSettings.HitImpact.NONE, VoidSettings.HitImpact.SHARDS).mine(vs.hitEcho));
 		merged("Hit feel", "How a hit lands on screen: a ripple, a white flash, a split-second hold, the edges lighting up and hurt mobs "
 				+ "in your colour", Icon.SIGNAL, Group.COMBAT, List.of(),
 			part("Impact shockwaves", "A ripple bends the picture where your hit lands", bool(vs.shockwaves), null),
@@ -283,6 +297,7 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Hit-stop", "The picture holds for a split second on strong hits", bool(vs.hitStop), null, opt(vs.hitStopLength, "Length", "")),
 			part("Edge flash", "The screen edges flash in your colour when you land a hit", bool(v.hitFlash), null),
 			part("Hit colour", "Hurt mobs and players flash in your colour instead of red", bool(vs.hitColor), null, opt(vs.hitColorValue, "Colour", "")));
+		visuals.getLast().scene = dummy(new PreviewShow().mine(vs.shockwaves).mine(vs.targetFlash).mine(vs.hitStop).mine(v.hitFlash).mine(vs.hitColor));
 		List<PickTile> numberStyles = List.of(
 			PickTile.icon("Simple", Icon.INFO, 0xFFE6EEF6, () -> !vs.kineticNumbers.getNormal(), () -> {
 				vs.kineticNumbers.set(false);
@@ -294,6 +309,7 @@ public final class VoidVisualsPage extends PanelPage {
 			}));
 		add("Damage numbers", "Floating numbers for the damage you deal. Simple numbers rise and fade; markers punch in, slash, stack into "
 			+ "combos and break apart, and crits get spikes and a tag", Icon.INFO, Group.COMBAT, bool(v.damageNumbers), List.of(), grid("STYLE", numberStyles));
+		visuals.getLast().scene = dummy(new PreviewShow().mine(v.damageNumbers));
 		formerly("Damage numbers", "Damage markers");
 		merged("Kills", "What happens when your target falls: an effect where it dies, the world turning into a drawing, and a crown "
 				+ "that grows with every kill in a row", Icon.TOTEM, Group.COMBAT, List.of(),
@@ -304,6 +320,8 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Kill streak crown", "Kills in a row build a crown of light over your head, one spike per kill", bool(vs.killCrown), null,
 				opt(vs.actionColor), opt(vs.youInFirstPerson, "Also in first person", "Show the crown at the top of your view while you look "
 					+ "through your own eyes"), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = dummy(new PreviewShow().mine(v.killEffect, GameVisuals.KillEffect.NONE, GameVisuals.KillEffect.VORTEX)
+			.mine(vs.noirKill).mine(vs.killCrown));
 		List<PictureTile> crystalTiles = new ArrayList<>();
 		for (VoidSettings.CrystalStyle which : VoidSettings.CrystalStyle.values()) {
 			crystalTiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> VisualPreviews.crystal(g, which, x, y, w, h, a),
@@ -314,6 +332,8 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Crystal style", "How end crystals look", choice(vs.crystalStyle, VoidSettings.CrystalStyle.VANILLA, VoidSettings.CrystalStyle.PRISM),
 				pictures("LOOK", crystalTiles), opt(vs.crystalGlow)),
 			part("Crystal pop", "A burst of light, a ring and a ripple when a crystal explodes", bool(vs.crystalPop), null));
+		visuals.getLast().scene = new CrystalScene(new VoidCrystalPreview(new PreviewShow()
+			.mine(vs.crystalStyle, VoidSettings.CrystalStyle.VANILLA, VoidSettings.CrystalStyle.PRISM).mine(vs.crystalPop)));
 		visuals.getLast().art = (g, x, y, w, h, a) -> VisualPreviews.crystal(g,
 			vs.crystalStyle.get() == VoidSettings.CrystalStyle.VANILLA ? VoidSettings.CrystalStyle.PRISM : vs.crystalStyle.get(), x, y, w, h, a);
 		formerly("Crystals", "Prism", "Void core", "Plasma", "Hologram");
@@ -328,10 +348,13 @@ public final class VoidVisualsPage extends PanelPage {
 		// Hand
 		add("Attack animation", "How your weapon moves when you swing", Icon.SWORD, Group.HAND,
 			choice(v.swingStyle, GameVisuals.SwingStyle.VANILLA, GameVisuals.SwingStyle.SLASH), List.of(v.swingDuration), grid("STYLE", VisualsArt.swingTiles()));
+		visuals.getLast().scene = hand(HandPreview.Mode.ATTACK, new PreviewShow().mine(v.swingStyle, GameVisuals.SwingStyle.VANILLA, GameVisuals.SwingStyle.SLASH));
 		add("Mining animation", "How your tool moves while you break blocks", Icon.CUBE, Group.HAND,
 			choice(v.miningStyle, GameVisuals.MiningStyle.VANILLA, GameVisuals.MiningStyle.SMOOTH), List.of(v.miningDuration), grid("STYLE", VisualsArt.miningTiles()));
+		visuals.getLast().scene = hand(HandPreview.Mode.MINING, new PreviewShow().mine(v.miningStyle, GameVisuals.MiningStyle.VANILLA, GameVisuals.MiningStyle.SMOOTH));
 		add("Inspect", "Show off the item in your hand with a key, like in shooters", Icon.KEYBOARD, Group.HAND, inspectBinding(v),
 			List.of(v.inspectKey), grid("STYLE", VisualsArt.inspectTiles()));
+		visuals.getLast().scene = hand(HandPreview.Mode.INSPECT, new PreviewShow());
 		merged("Weapon light", "Light on your weapon: a streak behind the blade, a blade of light when you swing and rings that fill as "
 				+ "your attack charges", Icon.SWORD, Group.HAND, List.of(),
 			part("Swing trail", "A glowing streak follows the blade", bool(v.swingTrail), null, opt(v.swingTrailRainbow)),
@@ -339,12 +362,15 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(vs.slashSize), opt(vs.slashGlow)),
 			part("Weapon aura", "Rings of light and runes round your sword, axe or mace that fill as your attack charges", bool(vs.weaponAura), null,
 				opt(vs.actionColor), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = hand(HandPreview.Mode.ATTACK, new PreviewShow().mine(v.swingTrail).mine(vs.slashes).mine(vs.weaponAura));
 		merged("Held item", "A shimmer or a glowing outline on what you hold, and the enchantment shine in another colour", Icon.SUN, Group.HAND,
 			List.of(),
 			part("Held item glow", "A shimmer or a glowing outline on what you hold", choice(v.heldShine, GameVisuals.HeldShine.NONE,
 				GameVisuals.HeldShine.OUTLINE), grid("LOOK", VisualsArt.shineTiles())),
 			part("Enchant colour", "Recolour the enchantment shine on every item", choice(v.glintColor, GameVisuals.GlintColor.VANILLA,
 				GameVisuals.GlintColor.ACCENT), grid("COLOUR", VisualsArt.glintTiles()), opt(v.glintCustom)));
+		visuals.getLast().scene = hand(HandPreview.Mode.ATTACK, new PreviewShow().mine(v.heldShine, GameVisuals.HeldShine.NONE, GameVisuals.HeldShine.BOTH)
+			.mine(v.glintColor, GameVisuals.GlintColor.VANILLA, GameVisuals.GlintColor.RAINBOW));
 
 		// World
 		merged("Ambient lights", "Light hanging in the air around you: drifting ribbons, small motes, waves sweeping over the land, "
@@ -368,7 +394,9 @@ public final class VoidVisualsPage extends PanelPage {
 		add("Projectile trails", "Arrows, pearls, tridents and snowballs leave a trail", Icon.ARROW_RIGHT, Group.WORLD,
 			choice(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT), List.of(v.trailOnlyMine, v.pearlRipple),
 			grid("TRAIL", VisualsArt.projectileTiles()));
+		visuals.getLast().scene = new ArrowScene(new PreviewShow().mine(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT));
 		add("Item physics", "Dropped items lie flat and tumble as they fall", Icon.BOX, Group.WORLD, bool(v.itemPhysics), List.of(v.rareItemGlow), null);
+		visuals.getLast().scene = new DropScene(new PreviewShow().mine(v.itemPhysics).mine(v.rareItemGlow));
 		add("Explosions", "Bigger blasts, camera shake and a flash", Icon.FLAME, Group.WORLD,
 			choice(v.explosionStyle, GameVisuals.ExplosionStyle.VANILLA, GameVisuals.ExplosionStyle.SHOCKWAVE), List.of(v.explosionShake, v.explosionFlash),
 			grid("STYLE", VisualsArt.explosionTiles()));
@@ -397,12 +425,15 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(vs.auraColor, "Colour", ""), opt(vs.auraSpeed, "Speed", ""), opt(vs.fxCustomColor)),
 			part("Line glyphs", "Animated angular lines turning around you: ticks, brackets and runes", bool(vs.glyphs), null,
 				opt(vs.glyphColor, "Colour", "")));
+		visuals.getLast().scene = player(new PreviewShow().mine(vs.aura, VoidSettings.AuraStyle.NONE, VoidSettings.AuraStyle.CUBES).mine(vs.glyphs));
 		add("Player trail", "A fading trail of light behind you as you move", Icon.ARROW_RIGHT, Group.YOU,
 			choice(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON), List.of(vs.trailColor, vs.trailLength, vs.fxCustomColor),
 			grid("STYLE", tiles(vs.playerTrail, VoidSettings.TrailStyle.NONE, Icon.ARROW_RIGHT)));
+		visuals.getLast().scene = player(new PreviewShow().mine(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON));
 		add("Your look", "An outline, a glow or a hologram look on your own player (never on others)", Icon.USER, Group.YOU,
 			choice(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM), List.of(opt(vs.auraColor, "Colour", "")),
 			grid("LOOK", tiles(vs.selfLook, VoidSettings.SelfLook.NONE, Icon.USER)), List.of());
+		visuals.getLast().scene = player(new PreviewShow().mine(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM));
 		merged("Movement effects", "Light as you move: a puff or ring when you jump and land, ripples where you step and streaks when you "
 				+ "rush", Icon.ARROW_RIGHT, Group.YOU, List.of(),
 			part("Jump effects", "A puff, ring or sparkles when you jump and land", choice(v.jumpEffect, GameVisuals.JumpEffect.NONE,
@@ -411,6 +442,8 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(vs.actionColor)),
 			part("Rush streaks", "Lines of light stream past when you sprint-jump or fall fast, and a ring when you start sprinting",
 				bool(vs.rushStreaks), null, opt(vs.actionColor), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = player(new PreviewShow().mine(v.jumpEffect, GameVisuals.JumpEffect.NONE, GameVisuals.JumpEffect.RING)
+			.mine(v.landingEffect).mine(vs.footsteps).mine(vs.rushStreaks));
 
 		// Screen
 		add("Colour filter", "Cinematic, neon, noir, vaporwave and more", Icon.IMAGE, Group.SCREEN,
@@ -725,6 +758,34 @@ public final class VoidVisualsPage extends PanelPage {
 			tiles.add(PickTile.icon("Add picture…", Icon.PLUS, 0xFFE6EEF6, () -> false, dev.mordo.kairo.render.SkyImage::importImage));
 			return PickTile.grid(g, "YOUR PICTURES (A WIDE 2:1 PANORAMA WRAPS ALL THE WAY ROUND)", tiles, x, y, w, fade, put);
 		};
+	}
+
+	/** A preview of the item in your hand (a pickaxe for mining, an enchanted sword otherwise), with this row's effects. */
+	private static HandScene hand(HandPreview.Mode mode, PreviewShow show) {
+		return new HandScene(() -> previewItem(mode), mode, new VoidHandPreview(show));
+	}
+
+	private static final net.minecraft.world.item.ItemStack SWORD = enchanted(net.minecraft.world.item.Items.DIAMOND_SWORD);
+	private static final net.minecraft.world.item.ItemStack PICKAXE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+
+	private static net.minecraft.world.item.ItemStack enchanted(net.minecraft.world.item.Item item) {
+		net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
+		stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return stack;
+	}
+
+	private static net.minecraft.world.item.ItemStack previewItem(HandPreview.Mode mode) {
+		return mode == HandPreview.Mode.MINING ? PICKAXE : SWORD;
+	}
+
+	/** A preview of a zombie taking your hits, with this row's effects. */
+	private static DummyScene dummy(PreviewShow show) {
+		return new DummyScene(new VoidDummyPreview(show));
+	}
+
+	/** A preview of your player running, with this row's effects. */
+	private static PlayerScene player(PreviewShow show) {
+		return new PlayerScene(new VoidPlayerPreview(show));
 	}
 
 	private static Binding<Boolean> bool(BooleanSetting setting) {

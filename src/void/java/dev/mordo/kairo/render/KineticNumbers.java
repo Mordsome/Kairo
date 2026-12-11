@@ -26,7 +26,11 @@ public final class KineticNumbers {
 	private static final float COMBO_WINDOW = 0.7f;
 
 	private static final class Marker {
-		final Entity entity;
+		/** What was hit (in a preview: a stand-in key). */
+		final Object entity;
+		/** Where it stands now. */
+		final java.util.function.Supplier<Vec3> at;
+		final java.util.function.BooleanSupplier gone;
 		final Vec3 offset;
 		final float side;
 		float total;
@@ -35,8 +39,10 @@ public final class KineticNumbers {
 		long start;
 		long last;
 
-		Marker(Entity entity, Vec3 offset, float side) {
+		Marker(Object entity, java.util.function.Supplier<Vec3> at, java.util.function.BooleanSupplier gone, Vec3 offset, float side) {
 			this.entity = entity;
+			this.at = at;
+			this.gone = gone;
 			this.offset = offset;
 			this.side = side;
 		}
@@ -53,8 +59,13 @@ public final class KineticNumbers {
 	}
 
 	public static void add(Entity entity, float amount, boolean crit) {
+		add(MARKERS, entity, entity::position, entity::isRemoved, entity.getBbHeight(), amount, crit);
+	}
+
+	private static void add(List<Marker> markers, Object entity, java.util.function.Supplier<Vec3> at, java.util.function.BooleanSupplier gone,
+							float height, float amount, boolean crit) {
 		long now = System.nanoTime();
-		for (Marker m : MARKERS) {
+		for (Marker m : markers) {
 			if (m.entity == entity && (now - m.last) / 1e9f < COMBO_WINDOW) {
 				m.total += amount;
 				m.hits++;
@@ -66,15 +77,37 @@ public final class KineticNumbers {
 		}
 		count++;
 		float side = count % 2 == 0 ? 1 : -1;
-		Marker m = new Marker(entity, new Vec3(0, entity.getBbHeight() + 0.25, 0), side);
+		Marker m = new Marker(entity, at, gone, new Vec3(0, height + 0.25, 0), side);
 		m.total = amount;
 		m.hits = 1;
 		m.crit = crit;
 		m.start = now;
 		m.last = now;
-		MARKERS.add(m);
-		if (MARKERS.size() > 16) {
-			MARKERS.removeFirst();
+		markers.add(m);
+		if (markers.size() > 16) {
+			markers.removeFirst();
+		}
+	}
+
+	/** Where a point lands on screen: {x, y, depth}, or null when it can't be seen. */
+	public interface Projector {
+		float @org.jspecify.annotations.Nullable [] project(Vec3 pos);
+	}
+
+	/** A menu preview's own numbers, drawn over its picture. */
+	public static final class Preview {
+		private final List<Marker> markers = new ArrayList<>();
+
+		public void add(Object key, java.util.function.Supplier<Vec3> at, float height, float amount, boolean crit) {
+			KineticNumbers.add(markers, key, at, () -> false, height, amount, crit);
+		}
+
+		public void draw(GuiGraphicsExtractor g, Projector projector) {
+			KineticNumbers.draw(g, markers, projector);
+		}
+
+		public void clear() {
+			markers.clear();
 		}
 	}
 
@@ -86,28 +119,42 @@ public final class KineticNumbers {
 		var camera = mc.gameRenderer.mainCamera();
 		Vec3 eye = camera.position();
 		Vector3fc forward = camera.forwardVector();
+		draw(g, MARKERS, pos -> {
+			double depth = (pos.x - eye.x) * forward.x() + (pos.y - eye.y) * forward.y() + (pos.z - eye.z) * forward.z();
+			if (depth < 0.3) {
+				return null;
+			}
+			Vec3 ndc = mc.gameRenderer.projectPointToScreen(pos);
+			if (Math.abs(ndc.x) > 1.1 || Math.abs(ndc.y) > 1.1) {
+				return null;
+			}
+			return new float[] {(float) ((ndc.x * 0.5 + 0.5) * g.guiWidth()), (float) ((1 - (ndc.y * 0.5 + 0.5)) * g.guiHeight()), (float) depth};
+		});
+	}
+
+	private static void draw(GuiGraphicsExtractor g, List<Marker> markers, Projector projector) {
+		if (markers.isEmpty()) {
+			return;
+		}
 		long now = System.nanoTime();
 		int accent = Theme.accent() | 0xFF000000;
 		boolean still = Animation.reduceMotion();
-		for (Iterator<Marker> it = MARKERS.iterator(); it.hasNext(); ) {
+		for (Iterator<Marker> it = markers.iterator(); it.hasNext(); ) {
 			Marker m = it.next();
 			float age = (now - m.start) / 1e9f;
-			if (age > LIFE || m.entity.isRemoved() && age > 0.6f) {
+			if (age > LIFE || m.gone.getAsBoolean() && age > 0.6f) {
 				it.remove();
 				continue;
 			}
 			float rise = still ? age * 0.3f : age * 0.55f;
-			Vec3 pos = m.entity.position().add(m.offset).add(0, rise, 0);
-			double depth = (pos.x - eye.x) * forward.x() + (pos.y - eye.y) * forward.y() + (pos.z - eye.z) * forward.z();
-			if (depth < 0.3) {
+			Vec3 pos = m.at.get().add(m.offset).add(0, rise, 0);
+			float[] screen = projector.project(pos);
+			if (screen == null) {
 				continue;
 			}
-			Vec3 ndc = mc.gameRenderer.projectPointToScreen(pos);
-			if (Math.abs(ndc.x) > 1.1 || Math.abs(ndc.y) > 1.1) {
-				continue;
-			}
-			float sx = (float) ((ndc.x * 0.5 + 0.5) * g.guiWidth());
-			float sy = (float) ((1 - (ndc.y * 0.5 + 0.5)) * g.guiHeight());
+			float sx = screen[0];
+			float sy = screen[1];
+			double depth = screen[2];
 			// Away to one side as it rises.
 			sx += m.side * (still ? 0 : age * 18);
 			boolean big = m.crit || m.total >= 6;

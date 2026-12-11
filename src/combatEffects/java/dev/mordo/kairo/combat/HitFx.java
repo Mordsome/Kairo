@@ -108,7 +108,7 @@ public final class HitFx implements HitTracker.Listener {
 
 	// ---- hit bursts ----
 
-	private static void burst(ClientLevel level, HitBurst style, Vec3 c, float height, float amount) {
+	private static void burst(@org.jspecify.annotations.Nullable ClientLevel level, HitBurst style, Vec3 c, float height, float amount) {
 		if (style == HitBurst.NONE) {
 			return;
 		}
@@ -148,11 +148,16 @@ public final class HitFx implements HitTracker.Listener {
 	// ---- kill effects ----
 
 	private static void kill(ClientLevel level, KillEffect effect, Vec3 at, float height) {
+		kill(level, effect, at, height, RUNNING);
+	}
+
+	/** {@code level} null: a menu preview (light particles in its own pool, no sound, a column of sparks for lightning). */
+	private static void kill(@org.jspecify.annotations.Nullable ClientLevel level, KillEffect effect, Vec3 at, float height, List<Effect> running) {
 		boolean sound = GameVisuals.INSTANCE.killSound.isOn();
 		Vec3 mid = at.add(0, height * 0.5, 0);
 		switch (effect) {
 			case LIGHTNING -> {
-				if (WorldFx.calm()) {
+				if (WorldFx.calm() || level == null) {
 					// Fewer flashes: a column of sparks where the bolt would strike, without the sky flash.
 					for (int i = 0; i < 40; i++) {
 						dev.mordo.kairo.render.LightParticles.add(level, ParticleTypes.ELECTRIC_SPARK, at.x + RANDOM.nextGaussian() * 0.2, at.y + RANDOM.nextDouble() * 3, at.z + RANDOM.nextGaussian() * 0.2,
@@ -174,7 +179,7 @@ public final class HitFx implements HitTracker.Listener {
 				play(level, mid, SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, sound, 0.8f, 1.1f);
 			}
 			case SOUL -> {
-				RUNNING.add(new Effect((lv, t) -> {
+				running.add(new Effect((lv, t) -> {
 					for (int i = 0; i < 4; i++) {
 						double a = RANDOM.nextDouble() * Math.PI * 2;
 						double r = 0.3 + RANDOM.nextDouble() * 0.3;
@@ -200,7 +205,7 @@ public final class HitFx implements HitTracker.Listener {
 				play(level, mid, SoundEvents.TOTEM_USE, sound, 0.35f, 1.3f);
 			}
 			case HEARTS -> {
-				RUNNING.add(new Effect((lv, t) -> {
+				running.add(new Effect((lv, t) -> {
 					if (t % 2 == 0) {
 						dev.mordo.kairo.render.LightParticles.add(lv, ParticleTypes.HEART, at.x + RANDOM.nextGaussian() * 0.4, at.y + height + t * 0.05, at.z + RANDOM.nextGaussian() * 0.4, 0, 0.1, 0);
 					}
@@ -216,7 +221,7 @@ public final class HitFx implements HitTracker.Listener {
 				play(level, mid, SoundEvents.HONEY_BLOCK_BREAK, sound, 1f, 0.7f);
 			}
 			case VORTEX -> {
-				RUNNING.add(new Effect((lv, t) -> {
+				running.add(new Effect((lv, t) -> {
 					for (int arm = 0; arm < 3; arm++) {
 						double a = t * 0.45 + arm * Math.PI * 2 / 3;
 						double r = 1.1 - t * 0.03;
@@ -240,7 +245,7 @@ public final class HitFx implements HitTracker.Listener {
 			}
 			case IMPLODE -> {
 				// Everything is pulled into one point, then it bursts out with a ripple.
-				RUNNING.add(new Effect((lv, t) -> {
+				running.add(new Effect((lv, t) -> {
 					if (t < 12) {
 						double r = 1.8 * (1 - t / 12.0) + 0.1;
 						for (int i = 0; i < 10; i++) {
@@ -261,7 +266,7 @@ public final class HitFx implements HitTracker.Listener {
 			}
 			case ASCEND -> {
 				// A column of light rises from where it fell.
-				RUNNING.add(new Effect((lv, t) -> {
+				running.add(new Effect((lv, t) -> {
 					// A spiral of light climbing round where it stood, with sparks streaming up the middle.
 					for (int i = 0; i < 6; i++) {
 						double a = t * 0.5 + i * Math.PI / 3;
@@ -278,13 +283,48 @@ public final class HitFx implements HitTracker.Listener {
 		}
 	}
 
+	/** Hit bursts and kill effects for a menu preview, with no level: see {@link dev.mordo.kairo.part.PartHooks#HIT_PREVIEWS}. */
+	static final class Preview implements dev.mordo.kairo.part.HitPreview {
+		private final List<Effect> running = new ArrayList<>();
+
+		@Override
+		public void hit(Vec3 at, float height, boolean crit) {
+			GameVisuals v = GameVisuals.INSTANCE;
+			burst(null, v.hitBurst.get(), at, height, v.hitAmount.floatValue() * (crit ? 1.4f : 1));
+		}
+
+		@Override
+		public void kill(Vec3 feet, float height) {
+			KillEffect effect = GameVisuals.INSTANCE.killEffect.get();
+			if (effect != KillEffect.NONE) {
+				HitFx.kill(null, effect, feet, height, running);
+			}
+		}
+
+		@Override
+		public void tick() {
+			for (Iterator<Effect> it = running.iterator(); it.hasNext(); ) {
+				Effect e = it.next();
+				e.step().run(null, e.age()[0]);
+				if (++e.age()[0] >= e.length()) {
+					it.remove();
+				}
+			}
+		}
+
+		@Override
+		public void reset() {
+			running.clear();
+		}
+	}
+
 	private static Vec3 randomDir() {
 		Vec3 v = new Vec3(RANDOM.nextGaussian(), RANDOM.nextGaussian(), RANDOM.nextGaussian());
 		return v.lengthSqr() < 1e-6 ? new Vec3(0, 1, 0) : v.normalize();
 	}
 
-	private static void play(ClientLevel level, Vec3 at, SoundEvent sound, boolean on, float volume, float pitch) {
-		if (!on) {
+	private static void play(@org.jspecify.annotations.Nullable ClientLevel level, Vec3 at, SoundEvent sound, boolean on, float volume, float pitch) {
+		if (!on || level == null) {
 			return;
 		}
 		// A sound pack (Hit Sounds) has its own kill sound: that plays once, instead of the effect's own.

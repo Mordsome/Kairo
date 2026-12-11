@@ -115,7 +115,17 @@ public final class LightParticles {
 
 	/** The world's light particles. */
 	public static final Pool WORLD = new Pool();
-	private static final ArrayList<P> LIVE = WORLD.live;
+	private static Pool current = WORLD;
+
+	/** The pool in use now: the world's, or a preview's while it draws. */
+	public static Pool current() {
+		return current;
+	}
+
+	/** Uses {@code pool} for everything until {@link #use} is called again (a preview drawing). */
+	public static void use(Pool pool) {
+		current = pool;
+	}
 	private static final Map<ParticleType<?>, String> NAMES = new IdentityHashMap<>();
 	private static final Random RANDOM = new Random();
 	private static Level lastLevel;
@@ -125,8 +135,10 @@ public final class LightParticles {
 	}
 
 	/** For Kairo's own effects: light when Light particles is on, a normal particle otherwise. */
-	public static void add(Level level, ParticleOptions options, double x, double y, double z, double xa, double ya, double za) {
-		if (active()) {
+	public static void add(@org.jspecify.annotations.Nullable Level level, ParticleOptions options, double x, double y, double z, double xa,
+						   double ya, double za) {
+		// A preview (its own pool, no level) always gets light.
+		if (active() || current != WORLD || level == null) {
 			spawn(options, x, y, z, xa, ya, za);
 		} else {
 			level.addParticle(options, x, y, z, xa, ya, za);
@@ -150,8 +162,8 @@ public final class LightParticles {
 	}
 
 	private static void spawn(ParticleOptions options, double x, double y, double z, double xa, double ya, double za) {
-		if (LIVE.size() >= MAX) {
-			LIVE.removeFirst();
+		if (current.live.size() >= MAX) {
+			current.live.removeFirst();
 		}
 		String name = name(options.getType());
 		P p = new P();
@@ -222,12 +234,12 @@ public final class LightParticles {
 				look(p, shape, color, size, 0.9f, shape == Shape.SHARD ? 6 : 0);
 			}
 		}
-		LIVE.add(p);
+		current.live.add(p);
 	}
 
 	/** Sparks flying out in every direction from one point. */
 	private static void burst(double x, double y, double z, int count, float speed, int color) {
-		for (int i = 0; i < count && LIVE.size() < MAX; i++) {
+		for (int i = 0; i < count && current.live.size() < MAX; i++) {
 			P q = new P();
 			q.x = x;
 			q.y = y;
@@ -239,7 +251,7 @@ public final class LightParticles {
 			q.vz = d.z;
 			q.drag = 2.6f;
 			look(q, Shape.SPARK, RANDOM.nextInt(3) == 0 ? 0xFFFFF4E0 : color, 0.06f, 0.7f, 3);
-			LIVE.add(q);
+			current.live.add(q);
 		}
 	}
 
@@ -259,15 +271,17 @@ public final class LightParticles {
 	/** A new level clears what was left of the last one, then the world's particles move on. */
 	private static void update(Level level) {
 		if (level != lastLevel) {
-			LIVE.clear();
+			WORLD.live.clear();
 			lastLevel = level;
 		}
 	}
 
 	/** Draws every light particle (called inside VoidWorldFx's glow geometry). */
 	static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level) {
-		update(level);
-		WORLD.draw(pose, b, cam);
+		if (current == WORLD) {
+			update(level);
+		}
+		current.draw(pose, b, cam);
 	}
 
 	private static void drawAll(List<P> live, PoseStack.Pose pose, VertexConsumer b, Vec3 cam) {
@@ -337,15 +351,15 @@ public final class LightParticles {
 
 	/** Shards of light bursting out of a point (a broken block), in one colour. */
 	public static void shards(double x, double y, double z, int color, int count) {
-		WORLD.shards(x, y, z, color, count);
+		current.shards(x, y, z, color, count);
 	}
 
 	/** How many light particles are alive (for the tests). */
 	public static int count() {
-		return LIVE.size();
+		return current.live.size();
 	}
 
 	public static void clear() {
-		LIVE.clear();
+		current.live.clear();
 	}
 }

@@ -22,4 +22,31 @@ public interface PreviewScene {
 	/** The preview stopped showing (scrolled away, another one picked): drop anything still flying about. */
 	default void reset() {
 	}
+
+	/** False for a scene seen through your own eyes: the camera stays put and can't be dragged. */
+	default boolean turns() {
+		return true;
+	}
+
+	/** How the scene is lit. */
+	default com.mojang.blaze3d.platform.Lighting.Entry lighting() {
+		return com.mojang.blaze3d.platform.Lighting.Entry.ENTITY_IN_UI;
+	}
+
+	/** For a scene that doesn't turn: the way the camera looks, {yaw, pitch} in degrees. */
+	default float[] view() {
+		return new float[] {30, 24};
+	}
+
+	/** Where a point of the scene lands on screen: {x, y, depth} in the menu's reference units, or null. */
+	interface Projector {
+		float @org.jspecify.annotations.Nullable [] project(Vec3 pos);
+	}
+
+	/**
+	 * Drawn over the picture, in the menu's reference units: things the world draws on the HUD (damage numbers) or round
+	 * the screen's edges, here kept inside (x, y, w, h).
+	 */
+	default void overlay(net.minecraft.client.gui.GuiGraphicsExtractor g, Projector projector, float x, float y, float w, float h, float time) {
+	}
 }

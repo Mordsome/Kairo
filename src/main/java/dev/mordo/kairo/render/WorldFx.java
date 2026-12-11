@@ -71,7 +71,8 @@ public final class WorldFx {
 
 	// ---- jumps and landings ----
 
-	private static void jump(ClientLevel level, Vec3 feet, JumpEffect effect, float scale) {
+	/** A jump or landing effect at {@code feet}; level null for a menu preview (drawn as light in its own pool). */
+	public static void jump(@org.jspecify.annotations.Nullable ClientLevel level, Vec3 feet, JumpEffect effect, float scale) {
 		int n = Math.round(12 * scale);
 		for (int i = 0; i < n; i++) {
 			double a = i * Math.PI * 2 / n + RANDOM.nextDouble() * 0.3;

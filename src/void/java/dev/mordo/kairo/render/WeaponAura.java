@@ -28,6 +28,9 @@ public final class WeaponAura {
 			&& (stack.is(ItemTags.SWORDS) || stack.is(ItemTags.AXES) || stack.is(Items.MACE));
 	}
 
+	/** While a menu preview draws: its attack charge (0..1), or -1 for your own. */
+	public static float previewCharge = -1;
+
 	/** Draws the aura for {@code item}, about to be drawn with {@code poseStack}. */
 	public static void draw(PoseStack poseStack, SubmitNodeCollector collector, ItemStackRenderState item) {
 		var access = (ItemStackRenderStateAccessor) (Object) item;
@@ -40,7 +43,7 @@ public final class WeaponAura {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		float charge = mc.player == null ? 1 : mc.player.getAttackStrengthScale(0);
+		float charge = previewCharge >= 0 ? previewCharge : mc.player == null ? 1 : mc.player.getAttackStrengthScale(0);
 		float t = (System.nanoTime() / 1e9f) % 3600 * (Animation.reduceMotion() ? 0.5f : 1f);
 		VoidSettings s = VoidSettings.INSTANCE;
 		int accent = VoidColors.color(s.actionColor.get(), 0.3f, t);

@@ -42,6 +42,10 @@ public final class PartHooks {
 	public static final List<BooleanSupplier> HANDS_BUSY = new CopyOnWriteArrayList<>();
 	/** Your hits and kills (see {@link HitTracker}). */
 	public static final List<HitTracker.Listener> HITS = new CopyOnWriteArrayList<>();
+	/** Parts that draw hit bursts and kill effects in a menu preview (each preview makes its own). */
+	public static final List<java.util.function.Supplier<HitPreview>> HIT_PREVIEWS = new CopyOnWriteArrayList<>();
+	/** Parts that animate the hand in a menu preview (each preview makes its own). */
+	public static final List<java.util.function.Supplier<HandPreview>> HAND_PREVIEWS = new CopyOnWriteArrayList<>();
 
 	/** The edge flash of your last hit, 0..1 (Combat Effects). */
 	public static java.util.function.DoubleSupplier hitFlash = () -> 0;

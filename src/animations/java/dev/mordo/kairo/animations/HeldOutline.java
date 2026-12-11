@@ -50,6 +50,9 @@ public final class HeldOutline {
 	public static void draw(PoseStack poseStack, SubmitNodeCollector collector, ItemStackRenderState item) {
 		var access = (ItemStackRenderStateAccessor) (Object) item;
 		var layers = access.kairo$layers();
+		// In a menu preview the space is the picture's (many pixels to a block, seen straight on, no perspective).
+		float pixels = poseStack.last().pose().getScale(new Vector3f()).x;
+		boolean flat = pixels > 4;
 		int color = HeldGlow.color() | 0xFF000000;
 		for (int i = 0; i < access.kairo$activeLayerCount() && i < layers.length; i++) {
 			var layer = (LayerRenderStateAccessor) (Object) layers[i];
@@ -83,7 +86,11 @@ public final class HeldOutline {
 			float distance = world.length();
 			float compensate = 1;
 			Vector3f back = new Vector3f();
-			if (distance > 1e-3f) {
+			if (flat) {
+				// Straight back from the viewer, and a rim as wide as one about a block away.
+				back.set(0, 0, -behind * pixels);
+				distance = pixels;
+			} else if (distance > 1e-3f) {
 				compensate = (distance + behind) / distance;
 				back.set(world).normalize().mul(behind);
 			}

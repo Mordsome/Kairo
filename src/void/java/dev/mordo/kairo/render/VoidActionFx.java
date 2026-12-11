@@ -43,23 +43,24 @@ public final class VoidActionFx {
 	private record Dash(Vec3 pos, long start, Vec3 dir) {
 	}
 
-	private static final List<Ripple> RIPPLES = new ArrayList<>();
+
 	/**
 	 * Block shatter and place pulse: frames of light and the shards a broken block bursts into. The world has one
 	 * ({@link #BLOCKS}); a menu preview makes its own, so it draws with exactly this code.
 	 */
 	public static final class Blocks {
 		private final List<Frame> frames = new ArrayList<>();
-		private final LightParticles.Pool particles;
+		private final LightParticles.@org.jspecify.annotations.Nullable Pool particles;
 
-		public Blocks(LightParticles.Pool particles) {
+		/** {@code particles} null: the light particles in use now (the world's, or a preview's). */
+		public Blocks(LightParticles.@org.jspecify.annotations.Nullable Pool particles) {
 			this.particles = particles;
 		}
 
 		/** A block broke: shards of light in its colour and a frame flying apart. */
 		public void shatter(AABB box, int color) {
 			Vec3 c = box.getCenter();
-			particles.shards(c.x, c.y, c.z, color, 16);
+			(particles != null ? particles : LightParticles.current()).shards(c.x, c.y, c.z, color, 16);
 			if (frames.size() < 24) {
 				frames.add(new Frame(box, System.nanoTime(), color, false));
 			}
@@ -100,20 +101,31 @@ public final class VoidActionFx {
 		}
 	}
 
-	private static final Blocks BLOCKS = new Blocks(LightParticles.WORLD);
-	private static final List<Echo> ECHOES = new ArrayList<>();
-	private static final List<Dash> DASHES = new ArrayList<>();
+	/**
+	 * Everything these effects remember: the world's ({@link #WORLD}), or a menu preview's own. Code here always works
+	 * on {@link #scope}; a preview switches it to its own scope while it draws (see VoidScope).
+	 */
+	public static final class Scope {
+		final List<Ripple> ripples = new ArrayList<>();
+		final Blocks blocks = new Blocks(null);
+		final List<Echo> echoes = new ArrayList<>();
+		final List<Dash> dashes = new ArrayList<>();
+		Vec3 lastFeet;
+		double walked;
+		boolean wasOnGround = true;
+		double airTop;
+		boolean wasSprinting;
+		final Vector3f velocity = new Vector3f();
+		int streak;
+		long lastKill;
+	}
+
+	public static final Scope WORLD = new Scope();
+	/** The scope being drawn or told about now. */
+	public static Scope scope = WORLD;
 	/** How long a kill streak lasts after the last kill. */
 	private static final float STREAK_SECONDS = 12;
 
-	private static Vec3 lastFeet;
-	private static double walked;
-	private static boolean wasOnGround = true;
-	private static double airTop;
-	private static boolean wasSprinting;
-	private static final Vector3f velocity = new Vector3f();
-	private static int streak;
-	private static long lastKill;
 
 	private VoidActionFx() {
 	}
@@ -133,20 +145,20 @@ public final class VoidActionFx {
 		if (!Visuals.on()) {
 			return;
 		}
-		streak = age(lastKill) < STREAK_SECONDS && lastKill != 0 ? streak + 1 : 1;
-		lastKill = System.nanoTime();
+		scope.streak = age(scope.lastKill) < STREAK_SECONDS && scope.lastKill != 0 ? scope.streak + 1 : 1;
+		scope.lastKill = System.nanoTime();
 	}
 
 	/** For the tests: a streak of this many kills, as if the last was just now. */
 	public static void testStreak(int kills) {
-		streak = kills;
-		lastKill = kills > 0 ? System.nanoTime() : 0;
+		scope.streak = kills;
+		scope.lastKill = kills > 0 ? System.nanoTime() : 0;
 	}
 
 	/** A hit of yours landed on something standing at {@code feet}; {@code push} is the way it gets knocked. */
 	public static void onHit(Vec3 feet, float width, float height, Vec3 push) {
-		if (Visuals.on() && VoidSettings.INSTANCE.hitEcho.isOn() && ECHOES.size() < 12) {
-			ECHOES.add(new Echo(feet, System.nanoTime(), width, height, push));
+		if (Visuals.on() && VoidSettings.INSTANCE.hitEcho.isOn() && scope.echoes.size() < 12) {
+			scope.echoes.add(new Echo(feet, System.nanoTime(), width, height, push));
 		}
 	}
 
@@ -159,7 +171,7 @@ public final class VoidActionFx {
 		if (mc.level == null) {
 			return false;
 		}
-		BLOCKS.shatter(new AABB(pos), shatterColor(state, mc.level, pos));
+		scope.blocks.shatter(new AABB(pos), shatterColor(state, mc.level, pos));
 		return true;
 	}
 
@@ -172,7 +184,7 @@ public final class VoidActionFx {
 	/** You placed a block here. */
 	public static void onPlace(BlockPos pos) {
 		if (Visuals.on() && VoidSettings.INSTANCE.placePulse.isOn()) {
-			BLOCKS.place(new AABB(pos));
+			scope.blocks.place(new AABB(pos));
 		}
 	}
 
@@ -180,58 +192,60 @@ public final class VoidActionFx {
 
 	/** Follows your movement: steps, landings, the start of a sprint, your speed. */
 	static void track(LocalPlayer player, Vec3 feet, VoidSettings s, float dt) {
-		if (lastFeet == null || lastFeet.distanceToSqr(feet) > 100) {
-			lastFeet = feet;
-			velocity.zero();
+		track(feet, player.onGround(), player.isSprinting(), !player.isSpectator() && !player.isInvisible(), player.getYRot(), s, dt);
+	}
+
+	/** Follows movement without a player: a menu preview's runner (on the ground or not, sprinting, facing yaw). */
+	public static void track(Vec3 feet, boolean ground, boolean sprinting, boolean showing, float yaw, VoidSettings s, float dt) {
+		if (scope.lastFeet == null || scope.lastFeet.distanceToSqr(feet) > 100) {
+			scope.lastFeet = feet;
+			scope.velocity.zero();
 		}
-		Vec3 moved = feet.subtract(lastFeet);
-		lastFeet = feet;
+		Vec3 moved = feet.subtract(scope.lastFeet);
+		scope.lastFeet = feet;
 		if (dt > 1e-4f) {
 			Vector3f now = new Vector3f((float) moved.x, (float) moved.y, (float) moved.z).div(dt);
-			velocity.lerp(now, Math.min(1, dt * 8));
+			scope.velocity.lerp(now, Math.min(1, dt * 8));
 		}
-		boolean ground = player.onGround();
-		boolean showing = !player.isSpectator() && !player.isInvisible();
 		if (s.footsteps.isOn() && showing) {
 			// Level movement counts as walking (the frame a step lands in isn't always one where you're "on the ground").
 			if (Math.abs(moved.y) < 0.02) {
-				walked += Math.sqrt(moved.x * moved.x + moved.z * moved.z);
+				scope.walked += Math.sqrt(moved.x * moved.x + moved.z * moved.z);
 			}
 			if (ground) {
-				float stride = player.isSprinting() ? 2.3f : 1.6f;
-				if (walked >= stride) {
-					walked = 0;
-					ripple(feet, player.isSprinting() ? 1.25f : 0.95f, 0.9f, false);
+				float stride = sprinting ? 2.3f : 1.6f;
+				if (scope.walked >= stride) {
+					scope.walked = 0;
+					ripple(feet, sprinting ? 1.25f : 0.95f, 0.9f, false);
 				}
-				if (!wasOnGround) {
-					double drop = airTop - feet.y;
+				if (!scope.wasOnGround) {
+					double drop = scope.airTop - feet.y;
 					if (drop > 1.1) {
 						ripple(feet, (float) Math.min(4.5, 1.4 + drop * 0.45), 1.15f, true);
 					}
 					// A real jump or fall starts the stride again; a one-frame "not on the ground" doesn't.
 					if (drop > 0.3) {
-						walked = 0;
+						scope.walked = 0;
 					}
 				}
 			}
 		}
 		if (ground) {
-			airTop = feet.y;
+			scope.airTop = feet.y;
 		} else {
-			airTop = wasOnGround ? feet.y : Math.max(airTop, feet.y);
+			scope.airTop = scope.wasOnGround ? feet.y : Math.max(scope.airTop, feet.y);
 		}
-		wasOnGround = ground;
-		boolean sprinting = player.isSprinting();
-		if (sprinting && !wasSprinting && s.rushStreaks.isOn() && showing && DASHES.size() < 6) {
-			Vec3 look = Vec3.directionFromRotation(0, player.getYRot());
-			DASHES.add(new Dash(feet.add(0, 1.0, 0).add(look.scale(0.6)), System.nanoTime(), look));
+		scope.wasOnGround = ground;
+		if (sprinting && !scope.wasSprinting && s.rushStreaks.isOn() && showing && scope.dashes.size() < 6) {
+			Vec3 look = Vec3.directionFromRotation(0, yaw);
+			scope.dashes.add(new Dash(feet.add(0, 1.0, 0).add(look.scale(0.6)), System.nanoTime(), look));
 		}
-		wasSprinting = sprinting;
+		scope.wasSprinting = sprinting;
 	}
 
 	private static void ripple(Vec3 feet, float size, float life, boolean landing) {
-		if (RIPPLES.size() < 40) {
-			RIPPLES.add(new Ripple(feet.add(0, 0.04, 0), System.nanoTime(), size, life, landing));
+		if (scope.ripples.size() < 40) {
+			scope.ripples.add(new Ripple(feet.add(0, 0.04, 0), System.nanoTime(), size, life, landing));
 		}
 	}
 
@@ -239,11 +253,11 @@ public final class VoidActionFx {
 		return new Vector3f((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
 	}
 
-	static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, Vector3f at, float t, VoidSettings s, boolean thirdPerson, boolean showYou) {
+	public static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, Vector3f at, float t, VoidSettings s, boolean thirdPerson, boolean showYou) {
 		Vector3f flatX = new Vector3f(1, 0, 0);
 		Vector3f flatZ = new Vector3f(0, 0, 1);
 		// Footstep ripples.
-		for (Iterator<Ripple> it = RIPPLES.iterator(); it.hasNext(); ) {
+		for (Iterator<Ripple> it = scope.ripples.iterator(); it.hasNext(); ) {
 			Ripple r = it.next();
 			float k = age(r.start()) / r.life();
 			if (k >= 1) {
@@ -270,7 +284,7 @@ public final class VoidActionFx {
 			}
 		}
 		// The ring you leave behind when you break into a sprint.
-		for (Iterator<Dash> it = DASHES.iterator(); it.hasNext(); ) {
+		for (Iterator<Dash> it = scope.dashes.iterator(); it.hasNext(); ) {
 			Dash d = it.next();
 			float k = age(d.start()) / 0.55f;
 			if (k >= 1) {
@@ -292,9 +306,9 @@ public final class VoidActionFx {
 			streaks(pose, b, at, t, s);
 		}
 		// Block frames: flying apart (broken) or lighting up and pulsing outwards (placed).
-		BLOCKS.draw(pose, b, cam, t, s);
+		scope.blocks.draw(pose, b, cam, t, s);
 		// Hit echoes.
-		for (Iterator<Echo> it = ECHOES.iterator(); it.hasNext(); ) {
+		for (Iterator<Echo> it = scope.echoes.iterator(); it.hasNext(); ) {
 			Echo e = it.next();
 			float k = age(e.start()) / 0.65f;
 			if (k >= 1) {
@@ -326,12 +340,12 @@ public final class VoidActionFx {
 
 	/** Lines of light streaming past you along the way you're moving, the faster the more. */
 	private static void streaks(PoseStack.Pose pose, VertexConsumer b, Vector3f at, float t, VoidSettings s) {
-		float flat = (float) Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
-		float strength = Math.max(Math.clamp((flat - 6.3f) / 2.2f, 0, 1), Math.clamp((Math.abs(velocity.y) - 10) / 9, 0, 1));
-		if (strength < 0.03f || velocity.lengthSquared() < 1) {
+		float flat = (float) Math.sqrt(scope.velocity.x * scope.velocity.x + scope.velocity.z * scope.velocity.z);
+		float strength = Math.max(Math.clamp((flat - 6.3f) / 2.2f, 0, 1), Math.clamp((Math.abs(scope.velocity.y) - 10) / 9, 0, 1));
+		if (strength < 0.03f || scope.velocity.lengthSquared() < 1) {
 			return;
 		}
-		Vector3f axis = new Vector3f(velocity).normalize();
+		Vector3f axis = new Vector3f(scope.velocity).normalize();
 		Vector3f side = Math.abs(axis.y) > 0.95f ? new Vector3f(1, 0, 0) : new Vector3f(axis).cross(0, 1, 0).normalize();
 		Vector3f up = new Vector3f(side).cross(axis).normalize();
 		Vector3f centre = new Vector3f(at).add(0, 1.0f, 0);
@@ -353,8 +367,8 @@ public final class VoidActionFx {
 
 	/** The kill streak crown: a ring over your head with one spike of light per kill (up to ten), fading when it ends. */
 	private static void crown(PoseStack.Pose pose, VertexConsumer b, Vector3f at, float t, VoidSettings s, boolean thirdPerson) {
-		float since = age(lastKill);
-		if (streak < 2 || lastKill == 0 || since >= STREAK_SECONDS) {
+		float since = age(scope.lastKill);
+		if (scope.streak < 2 || scope.lastKill == 0 || since >= STREAK_SECONDS) {
 			return;
 		}
 		float fade = Math.min(1, since / 0.3f) * Math.clamp((STREAK_SECONDS - since) / 2.5f, 0, 1);
@@ -365,7 +379,7 @@ public final class VoidActionFx {
 		Vector3f c = new Vector3f(at).add(0, thirdPerson ? 2.22f : 2.9f, 0);
 		Vector3f flatX = new Vector3f(1, 0, 0);
 		Vector3f flatZ = new Vector3f(0, 0, 1);
-		int spikes = Math.min(streak, 10);
+		int spikes = Math.min(scope.streak, 10);
 		int gold = Colors.lerp(color(s, 0.3f, t), 0xFFFFD86B, 0.55f);
 		GlowGeo.arc(pose, b, c, flatX, flatZ, radius, width, 0, Math.PI * 2, Colors.withAlpha(gold, 0.9f * fade));
 		GlowGeo.arc(pose, b, new Vector3f(c).sub(0, tall * 0.18f, 0), flatX, flatZ, radius * 1.04f, width * 0.6f, 0, Math.PI * 2, Colors.withAlpha(gold, 0.45f * fade));
@@ -401,10 +415,20 @@ public final class VoidActionFx {
 	}
 
 	public static void clear() {
-		RIPPLES.clear();
-		BLOCKS.clear();
-		ECHOES.clear();
-		DASHES.clear();
-		lastFeet = null;
+		clear(scope);
+	}
+
+	public static void clear(Scope at) {
+		at.ripples.clear();
+		at.blocks.clear();
+		at.echoes.clear();
+		at.dashes.clear();
+		at.lastFeet = null;
+		at.velocity.zero();
+		at.walked = 0;
+		at.wasOnGround = true;
+		at.wasSprinting = false;
+		at.streak = 0;
+		at.lastKill = 0;
 	}
 }

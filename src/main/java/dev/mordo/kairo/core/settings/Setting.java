@@ -122,6 +122,9 @@ public abstract class Setting<T> {
 
 	/** The effective value: the PvP override while PvP mode is on (if there is one), otherwise the normal value. */
 	public T get() {
+		if (shown != null) {
+			return shown;
+		}
 		if (lockedValue != null && !unlocked.getAsBoolean()) {
 			return lockedValue;
 		}
@@ -130,6 +133,16 @@ public abstract class Setting<T> {
 			return override;
 		}
 		return value;
+	}
+
+	private @org.jspecify.annotations.Nullable T shown;
+
+	/**
+	 * While a menu preview draws: what the effect should see (a part switched off but shown in its row's preview),
+	 * null to stop. Never saved and never seen by the settings pages ({@link #getNormal}).
+	 */
+	public void showInPreview(@org.jspecify.annotations.Nullable T value) {
+		shown = value;
 	}
 
 	/** The player's normal value, ignoring PvP mode. */

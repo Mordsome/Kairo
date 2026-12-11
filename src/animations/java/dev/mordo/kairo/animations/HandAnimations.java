@@ -36,6 +36,9 @@ public final class HandAnimations {
 	private static long inspectStart = -1;
 	private static net.minecraft.world.item.@org.jspecify.annotations.Nullable ItemStack inspectItem;
 
+	/** True while a preview that mines is drawn. */
+	private static boolean previewMining;
+
 	/** Automated screenshots pin the animation clock here (nanoseconds; 0 = real time). */
 	public static long testClock;
 
@@ -189,6 +192,9 @@ public final class HandAnimations {
 	}
 
 	private static boolean mining() {
+		if (previewMining) {
+			return GameVisuals.INSTANCE.miningStyle.get() != MiningStyle.VANILLA;
+		}
 		Minecraft mc = Minecraft.getInstance();
 		return mc.gameMode != null && mc.gameMode.isDestroying() && GameVisuals.INSTANCE.miningStyle.get() != MiningStyle.VANILLA;
 	}
@@ -562,5 +568,115 @@ public final class HandAnimations {
 			}
 		}
 		return kv[kv.length - 1];
+	}
+
+	/**
+	 * A menu preview's own animation state. While it draws, it is swapped in for the real one (and back out after), so
+	 * the preview's swings never touch yours.
+	 */
+	static final class Preview implements dev.mordo.kairo.part.HandPreview {
+		private static final float SWING_EVERY = 1.3f;
+		private static final float INSPECT_EVERY = 3.6f;
+
+		private long swingStart = -1;
+		private InteractionHand swingHand = InteractionHand.MAIN_HAND;
+		private double miningPhase;
+		private boolean miningActive;
+		private long lastFrame = -1;
+		private long inspectStart = -1;
+		private net.minecraft.world.item.@org.jspecify.annotations.Nullable ItemStack inspectItem;
+		private long energyMarked;
+		private boolean energyCritMarked;
+		private float energyMarkedPower = 1;
+		private boolean energySwing;
+		private boolean energyCrit;
+		private float energyPower = 1;
+		private boolean mining;
+		private long clock;
+		private int swings;
+		private int inspects;
+
+		/** Exchanges this preview's state with the live one. */
+		private void swap() {
+			long a = HandAnimations.swingStart; HandAnimations.swingStart = swingStart; swingStart = a;
+			InteractionHand h = HandAnimations.swingHand; HandAnimations.swingHand = swingHand; swingHand = h;
+			double d = HandAnimations.miningPhase; HandAnimations.miningPhase = miningPhase; miningPhase = d;
+			boolean b = HandAnimations.miningActive; HandAnimations.miningActive = miningActive; miningActive = b;
+			a = HandAnimations.lastFrame; HandAnimations.lastFrame = lastFrame; lastFrame = a;
+			a = HandAnimations.inspectStart; HandAnimations.inspectStart = inspectStart; inspectStart = a;
+			var i = HandAnimations.inspectItem; HandAnimations.inspectItem = inspectItem; inspectItem = i;
+			a = HandAnimations.energyMarked; HandAnimations.energyMarked = energyMarked; energyMarked = a;
+			b = HandAnimations.energyCritMarked; HandAnimations.energyCritMarked = energyCritMarked; energyCritMarked = b;
+			float f = HandAnimations.energyMarkedPower; HandAnimations.energyMarkedPower = energyMarkedPower; energyMarkedPower = f;
+			b = HandAnimations.energySwing; HandAnimations.energySwing = energySwing; energySwing = b;
+			b = HandAnimations.energyCrit; HandAnimations.energyCrit = energyCrit; energyCrit = b;
+			f = HandAnimations.energyPower; HandAnimations.energyPower = energyPower; energyPower = f;
+			b = HandAnimations.previewMining; HandAnimations.previewMining = mining; mining = b;
+			a = HandAnimations.testClock; HandAnimations.testClock = clock; clock = a;
+		}
+
+		@Override
+		public void animate(PoseStack pose, SubmitNodeCollector collector, net.minecraft.world.item.ItemStack stack, Mode mode, float time) {
+			mining = mode == Mode.MINING;
+			// The clock never reads 0 (that means "real time").
+			clock = 1 + (long) (time * 1e9);
+			swap();
+			try {
+				if (mode == Mode.ATTACK && time >= swings * SWING_EVERY + 0.3f) {
+					// Every third swing is a critical hit, for the energy blade.
+					markEnergy(1);
+					onSwing(InteractionHand.MAIN_HAND);
+					if (swings % 3 == 2) {
+						markCrit();
+					}
+					swings++;
+				}
+				if (mode == Mode.INSPECT && time >= inspects * INSPECT_EVERY + 0.4f) {
+					inspectStart = now();
+					inspectItem = stack;
+					inspects++;
+				}
+				if (mode == Mode.INSPECT && inspecting()) {
+					inspectPose(pose, inspectProgress(), 1);
+				} else {
+					apply(pose, collector, InteractionHand.MAIN_HAND, 1);
+				}
+			} finally {
+				swap();
+			}
+		}
+
+		@Override
+		public void dress(net.minecraft.client.renderer.item.ItemStackRenderState item) {
+			var shine = GameVisuals.INSTANCE.heldShine.get();
+			if (shine == GameVisuals.HeldShine.SHIMMER || shine == GameVisuals.HeldShine.BOTH) {
+				var access = (dev.mordo.kairo.mixin.ItemStackRenderStateAccessor) (Object) item;
+				var layers = access.kairo$layers();
+				for (int i = 0; i < access.kairo$activeLayerCount() && i < layers.length; i++) {
+					layers[i].setFoilType(net.minecraft.client.renderer.item.ItemStackRenderState.FoilType.STANDARD);
+				}
+			}
+		}
+
+		@Override
+		public void decorate(PoseStack pose, SubmitNodeCollector collector, net.minecraft.client.renderer.item.ItemStackRenderState item) {
+			var shine = GameVisuals.INSTANCE.heldShine.get();
+			if (shine == GameVisuals.HeldShine.OUTLINE || shine == GameVisuals.HeldShine.BOTH) {
+				HeldOutline.draw(pose, collector, item);
+			}
+		}
+
+		@Override
+		public void reset() {
+			swingStart = -1;
+			miningPhase = 0;
+			miningActive = false;
+			lastFrame = -1;
+			inspectStart = -1;
+			inspectItem = null;
+			energySwing = false;
+			swings = 0;
+			inspects = 0;
+		}
 	}
 }

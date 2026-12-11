@@ -40,8 +40,17 @@ public final class VoidWorldFx {
 	private record TrailPoint(Vec3 pos, long time, Vec3 side) {
 	}
 
-	private static final List<Impact> IMPACTS = new ArrayList<>();
-	private static final Deque<TrailPoint> TRAIL = new ArrayDeque<>();
+	/** What these effects remember: the world's, or a menu preview's own (see VoidActionFx.Scope). */
+	public static final class Scope {
+		final List<Impact> impacts = new ArrayList<>();
+		final Deque<TrailPoint> trail = new ArrayDeque<>();
+		AABB overlayBox;
+		float overlayShown;
+		float overlayFade = 1;
+	}
+
+	public static final Scope WORLD = new Scope();
+	public static Scope scope = WORLD;
 	private static final long START = System.nanoTime();
 
 	private VoidWorldFx() {
@@ -71,17 +80,17 @@ public final class VoidWorldFx {
 		if (!Visuals.on() || VoidSettings.INSTANCE.hitImpact.get() == VoidSettings.HitImpact.NONE) {
 			return;
 		}
-		IMPACTS.add(new Impact(pos, System.nanoTime(), crit, System.nanoTime() ^ 0x5DEECE66DL, Math.clamp(targetHeight / 1.8f, 0.6f, 1.6f)));
-		while (IMPACTS.size() > 12) {
-			IMPACTS.removeFirst();
+		scope.impacts.add(new Impact(pos, System.nanoTime(), crit, System.nanoTime() ^ 0x5DEECE66DL, Math.clamp(targetHeight / 1.8f, 0.6f, 1.6f)));
+		while (scope.impacts.size() > 12) {
+			scope.impacts.removeFirst();
 		}
 	}
 
 	/** Fabric's level render event: submit everything for this frame. */
 	public static void submit(LevelRenderContext context) {
 		if (!Visuals.on()) {
-			TRAIL.clear();
-			IMPACTS.clear();
+			scope.trail.clear();
+			scope.impacts.clear();
 			LightParticles.clear();
 			VoidActionFx.clear();
 			return;
@@ -106,8 +115,20 @@ public final class VoidWorldFx {
 		float dt = frameTime();
 		VoidActionFx.track(player, feet, s, dt);
 
-		updateTrail(player, feet, s);
-		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> {
+		updateTrail(feet, player.getYRot(), s);
+		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> draw(pose, b, cam, at, t, s, thirdPerson, showYou, spread, mc.level,
+			context.levelState().skyRenderState, context.levelState().blockOutlineRenderState, dt));
+	}
+
+	/**
+	 * Draws everything for one frame, positions relative to {@code cam}; {@code at} is your feet. A menu preview calls
+	 * this too (inside its own scope), without a level: then the ambient lights and the block overlay are left out.
+	 */
+	public static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, Vector3f at, float t, VoidSettings s, boolean thirdPerson,
+							boolean showYou, float spread, net.minecraft.client.multiplayer.@org.jspecify.annotations.Nullable ClientLevel level,
+							net.minecraft.client.renderer.state.level.@org.jspecify.annotations.Nullable SkyRenderState sky,
+							@org.jspecify.annotations.Nullable BlockOutlineRenderState outline, float dt) {
+		{
 			if (showYou) {
 				switch (s.aura.get()) {
 					case CUBES -> cubes(pose, b, at, t, s, spread);
@@ -121,17 +142,34 @@ public final class VoidWorldFx {
 					glyphs(pose, b, at, t, s, thirdPerson);
 				}
 			}
-			VoidAmbient.draw(pose, b, cam, mc.level, context.levelState().skyRenderState, t, s);
+			if (level != null && sky != null) {
+				VoidAmbient.draw(pose, b, cam, level, sky, t, s);
+			}
 			VoidActionFx.draw(pose, b, cam, at, t, s, thirdPerson, showYou);
 			if (s.playerTrail.get() != VoidSettings.TrailStyle.NONE && (thirdPerson || s.youInFirstPerson.isOn())) {
 				trail(pose, b, cam, s);
 			}
 			impacts(pose, b, cam, s);
-			LightParticles.draw(pose, b, cam, mc.level);
-			if (s.blockOverlay.get() != VoidSettings.BlockOverlay.NONE) {
-				blockOverlay(pose, b, context.levelState().blockOutlineRenderState, cam, t, s, dt);
+			if (level != null) {
+				LightParticles.draw(pose, b, cam, level);
+			} else {
+				LightParticles.current().draw(pose, b, cam);
 			}
-		});
+			if (s.blockOverlay.get() != VoidSettings.BlockOverlay.NONE && (level != null || outline != null)) {
+				blockOverlay(pose, b, outline, cam, t, s, dt);
+			}
+		}
+	}
+
+	public static void clear(Scope at) {
+		at.impacts.clear();
+		at.trail.clear();
+		at.overlayBox = null;
+	}
+
+	/** The time the effects animate by (seconds; slower with Reduce motion). */
+	public static float now() {
+		return time();
 	}
 
 	// ---- aura ----
@@ -361,30 +399,31 @@ public final class VoidWorldFx {
 
 	// ---- trail ----
 
-	private static void updateTrail(LocalPlayer player, Vec3 feet, VoidSettings s) {
+	/** Remembers where your feet were, for the player trail ({@code yaw}: the way you face, for the first point). */
+	public static void updateTrail(Vec3 feet, float yaw, VoidSettings s) {
 		long now = System.nanoTime();
 		long keep = (long) (s.trailLength.floatValue() * 1e9);
-		while (!TRAIL.isEmpty() && now - TRAIL.peekFirst().time() > keep) {
-			TRAIL.removeFirst();
+		while (!scope.trail.isEmpty() && now - scope.trail.peekFirst().time() > keep) {
+			scope.trail.removeFirst();
 		}
 		if (s.playerTrail.get() == VoidSettings.TrailStyle.NONE) {
-			TRAIL.clear();
+			scope.trail.clear();
 			return;
 		}
-		TrailPoint last = TRAIL.peekLast();
+		TrailPoint last = scope.trail.peekLast();
 		if (last == null || last.pos().distanceToSqr(feet) > 0.0016) {
-			Vec3 move = last == null ? Vec3.directionFromRotation(0, player.getYRot()) : feet.subtract(last.pos());
+			Vec3 move = last == null ? Vec3.directionFromRotation(0, yaw) : feet.subtract(last.pos());
 			Vec3 side = new Vec3(-move.z, 0, move.x);
 			side = side.lengthSqr() < 1e-6 ? new Vec3(1, 0, 0) : side.normalize();
-			TRAIL.addLast(new TrailPoint(feet, now, side));
+			scope.trail.addLast(new TrailPoint(feet, now, side));
 		}
-		while (TRAIL.size() > 400) {
-			TRAIL.removeFirst();
+		while (scope.trail.size() > 400) {
+			scope.trail.removeFirst();
 		}
 	}
 
 	private static void trail(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, VoidSettings s) {
-		if (TRAIL.size() < 2) {
+		if (scope.trail.size() < 2) {
 			return;
 		}
 		long now = System.nanoTime();
@@ -393,8 +432,8 @@ public final class VoidWorldFx {
 		float t = time();
 		TrailPoint prev = null;
 		int i = 0;
-		int n = TRAIL.size();
-		for (TrailPoint p : TRAIL) {
+		int n = scope.trail.size();
+		for (TrailPoint p : scope.trail) {
 			if (prev != null) {
 				float age0 = (now - prev.time()) / 1e9f / keep;
 				float age1 = (now - p.time()) / 1e9f / keep;
@@ -444,13 +483,13 @@ public final class VoidWorldFx {
 	// ---- hit impacts ----
 
 	private static void impacts(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, VoidSettings s) {
-		if (IMPACTS.isEmpty()) {
+		if (scope.impacts.isEmpty()) {
 			return;
 		}
 		long now = System.nanoTime();
 		boolean calm = WorldFx.calm();
 		float time = time();
-		for (Iterator<Impact> it = IMPACTS.iterator(); it.hasNext(); ) {
+		for (Iterator<Impact> it = scope.impacts.iterator(); it.hasNext(); ) {
 			Impact im = it.next();
 			float length = im.crit() ? 0.6f : 0.45f;
 			float age = (now - im.start()) / 1e9f / length;
@@ -545,12 +584,9 @@ public final class VoidWorldFx {
 	// ---- block overlay ----
 
 	/** Where the overlay is drawn right now (world space): it glides towards the block you look at. */
-	private static AABB overlayBox;
-	private static float overlayShown;
-	private static float overlayFade = 1;
 
 	private static int fade(int color, float alpha) {
-		return Colors.withAlpha(color, alpha * overlayFade);
+		return Colors.withAlpha(color, alpha * scope.overlayFade);
 	}
 
 	private static void blockOverlay(PoseStack.Pose pose, VertexConsumer b, @org.jspecify.annotations.Nullable BlockOutlineRenderState outline,
@@ -558,23 +594,23 @@ public final class VoidWorldFx {
 		boolean glide = s.overlayGlide.isOn();
 		AABB target = outline == null || outline.shape().isEmpty() ? null : outline.shape().bounds().move(outline.pos()).inflate(0.003);
 		if (target != null) {
-			if (overlayBox == null || !glide || overlayShown <= 0 || overlayBox.getCenter().distanceToSqr(target.getCenter()) > 64) {
-				overlayBox = target;
+			if (scope.overlayBox == null || !glide || scope.overlayShown <= 0 || scope.overlayBox.getCenter().distanceToSqr(target.getCenter()) > 64) {
+				scope.overlayBox = target;
 			} else {
 				// Slide and reshape towards the new block (a little quicker with Reduce motion, so it settles sooner).
 				double k = 1 - Math.exp(-dt * (Animation.reduceMotion() ? 30 : 16));
-				overlayBox = new AABB(Mth.lerp(k, overlayBox.minX, target.minX), Mth.lerp(k, overlayBox.minY, target.minY), Mth.lerp(k, overlayBox.minZ, target.minZ),
-					Mth.lerp(k, overlayBox.maxX, target.maxX), Mth.lerp(k, overlayBox.maxY, target.maxY), Mth.lerp(k, overlayBox.maxZ, target.maxZ));
+				scope.overlayBox = new AABB(Mth.lerp(k, scope.overlayBox.minX, target.minX), Mth.lerp(k, scope.overlayBox.minY, target.minY), Mth.lerp(k, scope.overlayBox.minZ, target.minZ),
+					Mth.lerp(k, scope.overlayBox.maxX, target.maxX), Mth.lerp(k, scope.overlayBox.maxY, target.maxY), Mth.lerp(k, scope.overlayBox.maxZ, target.maxZ));
 			}
-			overlayShown = glide ? Math.min(1, overlayShown + dt * 7) : 1;
+			scope.overlayShown = glide ? Math.min(1, scope.overlayShown + dt * 7) : 1;
 		} else {
-			overlayShown = glide ? Math.max(0, overlayShown - dt * 5) : 0;
+			scope.overlayShown = glide ? Math.max(0, scope.overlayShown - dt * 5) : 0;
 		}
-		if (overlayBox == null || overlayShown <= 0) {
+		if (scope.overlayBox == null || scope.overlayShown <= 0) {
 			return;
 		}
-		overlayFade = overlayShown * overlayShown * (3 - 2 * overlayShown);
-		AABB box = overlayBox;
+		scope.overlayFade = scope.overlayShown * scope.overlayShown * (3 - 2 * scope.overlayShown);
+		AABB box = scope.overlayBox;
 		Vector3f lo = new Vector3f((float) (box.minX - cam.x), (float) (box.minY - cam.y), (float) (box.minZ - cam.z));
 		Vector3f hi = new Vector3f((float) (box.maxX - cam.x), (float) (box.maxY - cam.y), (float) (box.maxZ - cam.z));
 		Vector3f size = new Vector3f(hi).sub(lo);

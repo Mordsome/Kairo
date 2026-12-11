@@ -15,6 +15,7 @@ public final class CombatPart implements KairoPart, KairoAddon {
 	@Override
 	public void start() {
 		PartHooks.HITS.add(new HitFx());
+		PartHooks.HIT_PREVIEWS.add(HitFx.Preview::new);
 		PartHooks.hitFlash = HitFx::hitFlash;
 		HudElementRegistry.addLast(ClientInfo.id("damage_numbers"), (g, delta) -> DamageNumbers.draw(g));
 	}

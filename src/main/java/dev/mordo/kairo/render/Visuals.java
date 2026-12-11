@@ -12,8 +12,11 @@ public final class Visuals {
 
 	/** True when Void's visuals should draw (always false in the main Kairo jar). */
 	public static boolean on() {
-		return PartHooks.style.visualsOn();
+		return previewing || PartHooks.style.visualsOn();
 	}
+
+	/** True while a menu preview draws: its effects show even with every visual switched off. */
+	public static boolean previewing;
 
 	/** Whether the shared in-game visuals (filters, hand animations, hit effects...) run: always in Kairo, unless switched off in Void. */
 	public static boolean live() {

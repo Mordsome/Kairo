@@ -26,8 +26,8 @@ public final class PreviewRenderer extends PictureInPictureRenderer<PreviewState
 
 	@Override
 	protected void renderToTexture(PreviewState state, PoseStack pose, SubmitNodeCollector collector) {
-		Minecraft.getInstance().gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI);
 		PreviewScene scene = state.scene();
+		Minecraft.getInstance().gameRenderer.lighting().setupFor(scene.lighting());
 		// Picture y runs down: turn it over, then tilt and turn the world under the camera.
 		Quaternionf view = new Quaternionf().rotateX((float) Math.toRadians(-state.pitch())).rotateY((float) Math.toRadians(state.yaw()));
 		pose.rotate(new Quaternionf().rotateZ((float) Math.PI));

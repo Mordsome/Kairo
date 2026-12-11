@@ -54,19 +54,30 @@ public final class ProjectileTrails {
 			if (moved < 0.0025) {
 				continue; // stuck in a block, or resting
 			}
-			int steps = (int) Math.clamp(Math.sqrt(moved) * 3, 2, 8);
-			for (int i = 0; i < steps; i++) {
-				Vec3 at = from.lerp(to, i / (double) steps).add(0, e.getBbHeight() * 0.5, 0);
-				dev.mordo.kairo.render.LightParticles.add(level, particle(style, e, i), at.x, at.y, at.z, RANDOM.nextGaussian() * 0.004, RANDOM.nextGaussian() * 0.004, RANDOM.nextGaussian() * 0.004);
-			}
+			segment(level, style, from, to, e.getBbHeight() * 0.5, e.getId());
 		}
 	}
 
-	private static ParticleOptions particle(ProjectileTrail style, Entity e, int i) {
+	/**
+	 * The trail along one tick's flight from {@code from} to {@code to} ({@code id} varies the rainbow). Level null for a
+	 * menu preview (light particles in its own pool). Counts as a tick.
+	 */
+	public static void segment(@org.jspecify.annotations.Nullable ClientLevel level, ProjectileTrail style, Vec3 from, Vec3 to, double height, int id) {
+		if (level == null) {
+			tick++;
+		}
+		int steps = (int) Math.clamp(Math.sqrt(from.distanceToSqr(to)) * 3, 2, 8);
+		for (int i = 0; i < steps; i++) {
+			Vec3 at = from.lerp(to, i / (double) steps).add(0, height, 0);
+			dev.mordo.kairo.render.LightParticles.add(level, particle(style, id, i), at.x, at.y, at.z, RANDOM.nextGaussian() * 0.004, RANDOM.nextGaussian() * 0.004, RANDOM.nextGaussian() * 0.004);
+		}
+	}
+
+	private static ParticleOptions particle(ProjectileTrail style, int id, int i) {
 		return switch (style) {
 			case ACCENT -> i % 4 == 0 ? ParticleTypes.END_ROD : new DustParticleOptions(Theme.accent() & 0xFFFFFF, 1.1f);
 			case RAINBOW -> {
-				float hue = ((tick * 3 + i * 9 + e.getId() * 37) % 360) / 360f;
+				float hue = ((tick * 3 + i * 9 + id * 37) % 360) / 360f;
 				yield new DustParticleOptions(net.minecraft.util.Mth.hsvToRgb(hue, 0.8f, 1f) & 0xFFFFFF, 1.1f);
 			}
 			case FLAME -> i % 3 == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.FLAME;

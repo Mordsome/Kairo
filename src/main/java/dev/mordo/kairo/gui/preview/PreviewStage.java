@@ -1,5 +1,9 @@
 package dev.mordo.kairo.gui.preview;
 
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.mixin.GuiGraphicsExtractorAccessor;
 import dev.mordo.kairo.render.Animation;
@@ -44,6 +48,10 @@ public final class PreviewStage {
 			if (this.scene != null) {
 				this.scene.reset();
 			}
+			if (this.scene != scene) {
+				yaw = 30;
+				pitch = 24;
+			}
 			scene.reset();
 			this.scene = scene;
 			started = now;
@@ -51,7 +59,10 @@ public final class PreviewStage {
 		running = this;
 		float dt = lastDrawn == 0 ? 0 : Math.min(0.1f, (now - lastDrawn) / 1e9f);
 		lastDrawn = now;
-		if (!dragging && !Animation.reduceMotion()) {
+		if (!scene.turns()) {
+			yaw = scene.view()[0];
+			pitch = scene.view()[1];
+		} else if (!dragging && !Animation.reduceMotion()) {
 			yaw = (yaw + dt * 9) % 360;
 		}
 		if (fade < 0.5f) {
@@ -69,7 +80,20 @@ public final class PreviewStage {
 		((GuiGraphicsExtractorAccessor) g).kairo$guiRenderState().addPicturesInPictureState(new PreviewState(scene, yaw, pitch,
 			(now - started) / 1e9f, x0, y0, x1, y1, scale, null, bounds));
 		g.pose().popMatrix();
-		if (fade > 0.8f) {
+		float time = (now - started) / 1e9f;
+		float cx = (x0 + x1) / 2f;
+		float cy = (y0 + y1) / 2f;
+		// The same turn as PreviewRenderer: the view, then upside down (the picture's y runs down).
+		Quaternionf view = new Quaternionf().rotateZ((float) Math.PI)
+			.mul(new Quaternionf().rotateX((float) Math.toRadians(-pitch)).rotateY((float) Math.toRadians(yaw)));
+		Vec3 target = scene.target();
+		g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
+		scene.overlay(g, pos -> {
+			Vector3f v = view.transform(new Vector3f((float) (pos.x - target.x), (float) (pos.y - target.y), (float) (pos.z - target.z)));
+			return new float[] {(cx + v.x * scale) / unit, (cy + v.y * scale) / unit, 3};
+		}, x, y, w, h, time);
+		g.disableScissor();
+		if (fade > 0.8f && scene.turns()) {
 			Fonts.drawCentered(g, Typeface.MONO_BOLD, "DRAG TO TURN", x + w / 2, y + h - 12, 7, Theme.text(0.3f, fade));
 		}
 	}
@@ -80,7 +104,7 @@ public final class PreviewStage {
 
 	/** A press on the picture starts turning it. */
 	public boolean mouseClicked(float mx, float my) {
-		if (!contains(mx, my)) {
+		if (!contains(mx, my) || scene == null || !scene.turns()) {
 			return false;
 		}
 		dragging = true;

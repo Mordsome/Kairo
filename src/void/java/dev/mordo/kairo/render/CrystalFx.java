@@ -246,9 +246,12 @@ public final class CrystalFx {
 		}
 	}
 
-	private static void pop(ClientLevel level, Vec3 at) {
+	/** A crystal popped at {@code at}; level null for a menu preview (light in its own pool, no screen ripple). */
+	public static void pop(@org.jspecify.annotations.Nullable ClientLevel level, Vec3 at) {
 		int accent = Theme.accent();
-		VoidFx.crystalPop(at);
+		if (level != null) {
+			VoidFx.crystalPop(at);
+		}
 		// A flat ring racing out along the ground, and sparks thrown up.
 		for (int i = 0; i < 48; i++) {
 			double a = i * Math.PI * 2 / 48;

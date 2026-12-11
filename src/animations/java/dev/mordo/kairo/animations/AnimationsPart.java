@@ -16,6 +16,7 @@ public final class AnimationsPart implements KairoPart, KairoAddon {
 		PartHooks.inspect = HandAnimations::inspect;
 		PartHooks.HANDS_BUSY.add(HandAnimations::inspecting);
 		PartHooks.TICK.add(GlintTint::tick);
+		PartHooks.HAND_PREVIEWS.add(HandAnimations.Preview::new);
 	}
 
 	/** Listed as an addon only; {@link #start} does the work (an older Kairo ignores this part). */
