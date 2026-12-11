@@ -11,6 +11,10 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
   `-Pmusic` add part addons to plain Kairo.
 - Test: `./gradlew runClientGameTest` and `runClientGameTest -Pvoid`. Flags are empty files in `build/` (for example
   `build/tour-050`); screenshots land in `build/run/clientGameTest/screenshots`. Look at them.
+- Pictures: every choice (presets, atmospheres, skies, filters, styles, menus, HUD presets) shows a real in-game
+  picture, shot by the picture test in one fixed scene: `./gradlew runClientGameTest -Ppictures
+  -Pparts=animations,combat-effects`, then `./gradlew runClientGameTest -Ppictures -Pvoid`. Run both before every
+  release. `./gradlew build` fails (`checkPictures`) if one is missing. Never draw pictures by hand.
 - Nobody loses settings: keep every setting id; old configs, HUD layouts, favourites and share codes must load.
 - UI text: short, plain English, British spelling. Respect Reduce motion and Fewer flashes.
 - Text files use LF.
