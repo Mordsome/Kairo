@@ -37,16 +37,11 @@ final class Update050Tour {
 					}
 				});
 				// The live previews, a few frames through each loop.
-				voidPage(ctx, "050_void_00_u_interface_hud", p -> p.openVisual("HUD"));
-				voidPage(ctx, "050_void_00_u_interface_motion", p -> p.openVisual("Motion"));
-				for (String id : new String[] {"saturation", "inventory"}) {
-					ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get(id), null)));
-					ctx.waitTicks(30);
-					for (int i = 0; i < 3; i++) {
-						ctx.waitTicks(8);
-						ctx.takeScreenshot(String.format("050_void_00_t_mod_%s_%02d", id, i));
-					}
-				}
+				previews(ctx, "00_v_sky", "Sky", 2, 20);
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.VoidSettings.INSTANCE.cosmicSky.set(true));
+				previews(ctx, "00_w_sky_cosmic", "Sky", 2, 20);
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.VoidSettings.INSTANCE.cosmicSky.set(false));
+				previews(ctx, "00_x_atmosphere", "Atmosphere", 2, 20);
 				if (ShowcaseTour.flag("tour-050-preview")) {
 					return;
 				}

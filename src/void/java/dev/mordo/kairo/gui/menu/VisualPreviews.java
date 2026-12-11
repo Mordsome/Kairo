@@ -29,8 +29,10 @@ public final class VisualPreviews {
 		return (float) (s - Math.floor(s));
 	}
 
+	/** The pictures' clock: a quarter as fast with Reduce motion. */
 	private static double time() {
-		return System.nanoTime() / 1e9;
+		double t = System.nanoTime() / 1e9;
+		return dev.mordo.kairo.render.Animation.reduceMotion() ? t * 0.25 : t;
 	}
 
 	// ---- atmospheres ----
@@ -96,10 +98,14 @@ public final class VisualPreviews {
 						Shapes.shadow(g, cx - w * 0.15f, y + h * 0.05f, w * 0.3f, h * 0.22f, h * 0.11f, 10, Colors.argb(0.6f * alpha, 0x1C1F26));
 					}
 					float cycle = (float) (t % 3.2);
+					// Fewer flashes: the bolt without the sky lighting up.
+					boolean calm = dev.mordo.kairo.render.WorldFx.calm();
 					if (cycle < 0.18f) {
 						float bx = x + w * 0.62f;
 						float k = 1 - cycle / 0.18f;
-						Shapes.rect(g, x, y, w, h, 0, Colors.argb(0.35f * k * alpha, 0xDDE6FF));
+						if (!calm) {
+							Shapes.rect(g, x, y, w, h, 0, Colors.argb(0.35f * k * alpha, 0xDDE6FF));
+						}
 						Shapes.line(g, bx, y + h * 0.2f, bx - 8, y + h * 0.45f, 2, Colors.argb(k * alpha, 0xFFFFFF));
 						Shapes.line(g, bx - 8, y + h * 0.45f, bx + 4, y + h * 0.55f, 2, Colors.argb(k * alpha, 0xFFFFFF));
 						Shapes.line(g, bx + 4, y + h * 0.55f, bx - 6, y + h * 0.8f, 2, Colors.argb(k * alpha, 0xFFFFFF));
@@ -185,6 +191,112 @@ public final class VisualPreviews {
 			float px = x + ((hash(i * 4.7f) * w + k * wind * w * 2 + (float) Math.sin(t + i) * 3) % w + w) % w;
 			Shapes.circle(g, px, py, size * (0.6f + hash(i * 8.3f) * 0.8f), Colors.argb(alpha * (0.6f + 0.4f * hash(i * 6.1f)), rgb));
 		}
+	}
+
+	// ---- the sky ----
+
+	/**
+	 * The Sky row's picture, following its choices: Minecraft's sky with the sun crossing (Rich sunsets warms it near
+	 * the hills), the cosmic night (twinkling stars, a turning galaxy, the ringed planet, shooting stars) or your own
+	 * picture turning slowly; Depth fog lays a haze on the far hills.
+	 */
+	public static void sky(GuiGraphicsExtractor g, float x, float y, float w, float h, float alpha) {
+		double t = time();
+		dev.mordo.kairo.core.VoidSettings vs = dev.mordo.kairo.core.VoidSettings.INSTANCE;
+		boolean custom = vs.customSky.get();
+		boolean cosmic = vs.cosmicSky.get() && !custom;
+		float r = dev.mordo.kairo.gui.widgets.VisualCard.ART_RADIUS;
+		dev.mordo.kairo.gui.widgets.VisualCard.clip(g, x, y, w, h, r, () -> {
+			if (custom) {
+				var thumb = customThumbnail(vs);
+				if (thumb != null) {
+					// A wide panorama wraps round: slide along it at the chosen turning speed.
+					float u = (float) ((t * 0.02 * Math.max(0.05, vs.skySpin.floatValue())) % 1.0);
+					float span = Math.min(1, w / h * 0.28f);
+					float u1 = u + span;
+					if (u1 <= 1) {
+						g.blit(thumb, Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h), u, u1, 0, 1);
+					} else {
+						float split = x + w * (1 - u) / span;
+						g.blit(thumb, Math.round(x), Math.round(y), Math.round(split), Math.round(y + h), u, 1, 0, 1);
+						g.blit(thumb, Math.round(split), Math.round(y), Math.round(x + w), Math.round(y + h), 0, u1 - 1, 0, 1);
+					}
+				} else {
+					Shapes.gradientRect(g, x, y, w, h, 0, Colors.argb(alpha, 0x2A3550), Colors.argb(alpha, 0x0E1220));
+				}
+			} else if (cosmic) {
+				Shapes.gradientRect(g, x, y, w, h, 0, Colors.argb(alpha, 0x0A0820), Colors.argb(alpha, 0x1C1040));
+				Shapes.shadow(g, x + w * 0.15f, y + h * 0.1f, w * 0.4f, h * 0.35f, h * 0.18f, h * 0.2f, Colors.argb(0.35f * alpha, 0xB04CFF));
+				Shapes.shadow(g, x + w * 0.45f, y + h * 0.2f, w * 0.35f, h * 0.25f, h * 0.12f, h * 0.18f, Colors.argb(0.3f * alpha, 0x3F8CFF));
+				stars(g, x, y, w, h * 0.8f, 40, alpha, t);
+				// The galaxy: a slowly turning spiral of dots.
+				float gx = x + w * 0.32f;
+				float gy = y + h * 0.32f;
+				for (int i = 0; i < 70; i++) {
+					float k = i / 70f;
+					double a = t * 0.15 + k * 9 + (i % 2) * Math.PI;
+					float rr = h * 0.32f * k;
+					Shapes.circle(g, gx + (float) Math.cos(a) * rr, gy + (float) Math.sin(a) * rr * 0.45f, 0.5f + (1 - k) * 1.2f,
+						Colors.argb((0.35f + 0.5f * (1 - k)) * alpha, i % 3 == 0 ? 0xFFD9F2 : 0xC9B8FF));
+				}
+				if (vs.planet.get()) {
+					float px = x + w * 0.78f;
+					float py = y + h * 0.3f;
+					Shapes.circle(g, px, py, h * 0.1f, Colors.argb(alpha, 0xB59BD6));
+					g.pose().pushMatrix();
+					g.pose().translate(px, py);
+					g.pose().rotate(-0.35f);
+					g.pose().scale(1, 0.28f);
+					Shapes.ring(g, 0, 0, h * 0.19f, 2.4f, Colors.argb(0.8f * alpha, 0xE6D7B8));
+					g.pose().popMatrix();
+				}
+				if (vs.shootingStars.get()) {
+					float k = (float) (t % 3.5 / 0.7);
+					if (k < 1) {
+						float sx = x + w * (0.85f - 0.5f * k);
+						float sy = y + h * (0.08f + 0.3f * k);
+						Shapes.line(g, sx, sy, sx + w * 0.08f, sy - h * 0.05f, 1.2f, Colors.argb((1 - k) * alpha, 0xFFFFFF));
+					}
+				}
+			} else {
+				// Minecraft's sky: the sun crossing, warmer near the horizon at either end with Rich sunsets.
+				float day = (float) (t * 0.05 % 1.0);
+				float sunX = x + w * (0.05f + 0.9f * day);
+				float sunY = y + h * (0.65f - 0.5f * (float) Math.sin(day * Math.PI));
+				float low = 1 - (float) Math.sin(day * Math.PI);
+				float warm = vs.sunsets.get() ? low : low * 0.4f;
+				int top = Colors.lerp(Colors.argb(alpha, 0x3E6FC4), Colors.argb(alpha, 0x2A3A7A), low * 0.6f);
+				int bottom = Colors.lerp(Colors.argb(alpha, 0xA8C9F2), Colors.argb(alpha, 0xFF8A4A), warm * 0.85f);
+				Shapes.gradientRect(g, x, y, w, h, 0, top, bottom);
+				Shapes.shadow(g, sunX - h * 0.12f, sunY - h * 0.12f, h * 0.24f, h * 0.24f, h * 0.12f, h * 0.12f,
+					Colors.argb(0.5f * alpha, warm > 0.3f ? 0xFF9A4A : 0xFFF2B0));
+				Shapes.circle(g, sunX, sunY, h * 0.07f, Colors.argb(alpha, 0xFFF6CF));
+			}
+			// The land, and Depth fog's haze on the far hills.
+			float fog = (float) vs.depthFog.get().doubleValue();
+			int haze = custom || cosmic ? 0x2A2448 : 0xB8CDE6;
+			int far = Colors.lerp(Colors.argb(alpha, custom || cosmic ? 0x1C1830 : 0x3E5A3A), Colors.argb(alpha, haze), Math.min(1, fog * 1.6f));
+			int near = Colors.argb(alpha, custom || cosmic ? 0x0C0A16 : 0x2C4A28);
+			Shapes.circle(g, x + w * 0.22f, y + h * 1.18f, h * 0.55f, far);
+			Shapes.circle(g, x + w * 0.62f, y + h * 1.3f, h * 0.6f, far);
+			Shapes.circle(g, x + w * 0.95f, y + h * 1.22f, h * 0.5f, near);
+			Shapes.circle(g, x + w * 0.45f, y + h * 1.45f, h * 0.65f, near);
+		});
+	}
+
+	private static net.minecraft.resources.@org.jspecify.annotations.Nullable Identifier customThumbnail(dev.mordo.kairo.core.VoidSettings vs) {
+		String id = vs.skyImage.get();
+		if (!id.startsWith("image:")) {
+			return null;
+		}
+		String name = id.substring("image:".length());
+		for (java.nio.file.Path file : dev.mordo.kairo.render.SkyImage.list()) {
+			if (file.getFileName().toString().equals(name)) {
+				return dev.mordo.kairo.render.background.Backgrounds.thumbnail(new dev.mordo.kairo.render.background.Backgrounds.Entry("sky:" + name,
+					name, dev.mordo.kairo.render.background.Backgrounds.Kind.IMAGE, file));
+			}
+		}
+		return null;
 	}
 
 	// ---- crystals ----

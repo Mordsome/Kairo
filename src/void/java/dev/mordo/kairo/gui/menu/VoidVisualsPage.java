@@ -716,6 +716,7 @@ public final class VoidVisualsPage extends PanelPage {
 				List.of(opt(vs.skyTime), opt(vs.skyBrightness), opt(vs.skySpin), opt(vs.skyStars))),
 			part("Rich sunsets", "Deeper, warmer colours at sunrise and sunset", bool(vs.sunsets), null),
 			part("Depth fog", "Distant land fades into a sky-coloured haze", slider(vs.depthFog, 0, 0.5), null, opt(vs.depthFog, "Strength", "")));
+		visuals.getLast().art = VisualPreviews::sky;
 		formerly("Sky", "Custom sky");
 	}
 
