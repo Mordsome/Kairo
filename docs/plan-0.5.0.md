@@ -151,14 +151,14 @@ Kairo's build or release.
 - [ ] P1 Same names, colours (ice #7FD8FF, violet #B07BFF, orange #FF9A52), logo, fonts, addon names/summaries and full
       versions in the client, launcher, catalogue and both websites
 - [ ] P1 CLAUDE.md in each repo (what it is, how it links to the other two, build/test, release order)
-- [ ] P3 Picture test: one fixed scene; a JPEG (~480x270) for every preset, atmosphere, sky, filter, menu style, HUD
+- [x] P3 Picture test: one fixed scene; a JPEG (~480x270) for every preset, atmosphere, sky, filter, menu style, HUD
       preset and setup card; Void-only pictures only in the Void jar; build fails on a missing picture; lazy loading;
       drawn art deleted
-- [ ] P3 One preview frame everywhere (16:9 in Void's detail, same strip height elsewhere, "Drag to turn" chip)
-- [ ] P3 World-wide effects: real picture + Hold to peek (Sky, Sky wonders, Atmosphere, Ambient lights, Colour filter,
+- [x] P3 One preview frame everywhere (16:9 in Void's detail, same strip height elsewhere, "Drag to turn" chip)
+- [x] P3 World-wide effects: real picture + Hold to peek (Sky, Sky wonders, Atmosphere, Ambient lights, Colour filter,
       Lens, Motion, presets, Fullbright, Time and Weather Changer)
-- [ ] P3 One switch per Void row; parts become pickers with None/Vanilla mapped to the old switches
-- [ ] P3 Fixes: Armor Status, Now Playing, Totem Pops/Changer (player popping a totem, ▶), Movement & world framing,
+- [x] P3 One switch per Void row; parts become pickers with None/Vanilla mapped to the old switches
+- [x] P3 Fixes: Armor Status, Now Playing, Totem Pops/Changer (player popping a totem, ▶), Movement & world framing,
       Animations hand scene, no "drag to turn" on floors, Void list hearts on every row, distinct row icons, no mode
       card in Void's Visuals sidebar
 - [ ] P2 "Before we start" (replaces Minecraft's accessibility onboarding; language, accessibility, narrator kept)
@@ -182,3 +182,8 @@ Kairo's build or release.
 | 3 | Manual install, in-game updater updates Kairo and its addons | |
 | 4 | Mismatched addon: game starts, addon off, toast | |
 | 5 | Old launcher 0.2.0 reads the new catalogue | |
+
+Notes on P3: style tiles keep their small square layout but crop round the subject. "One switch per row": parts with a
+style picker lost their own switch (None/Vanilla in the picker is off); parts that are only on or off keep a switch.
+Nametags and Sound pack keep icons (nothing to photograph). First-person hand previews show the item only, as Minecraft
+does.
