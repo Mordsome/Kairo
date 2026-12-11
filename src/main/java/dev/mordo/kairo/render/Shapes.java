@@ -540,6 +540,11 @@ public final class Shapes {
 							   float ox, float oy, float cos, float sin, float lx0, float ly0, float lx1, float ly1,
 							   int fillTop, int fillBottom, int stroke, float strokeWidth, int typeFlags,
 							   float p0, float p1, float p2, float p3, float cornerRadius, float opacity, float saturation) {
+		if (GlobalFade.value < 1) {
+			fillTop = GlobalFade.apply(fillTop);
+			fillBottom = GlobalFade.apply(fillBottom);
+			stroke = GlobalFade.apply(stroke);
+		}
 		g.guiRenderState.addGuiElement(new ShapeElement(pipeline, textures, g.pose(), g.scissorStack.peek(),
 			ox, oy, cos, sin, lx0, ly0, lx1, ly1, fillTop, fillBottom, stroke, strokeWidth, typeFlags,
 			p0, p1, p2, p3, cornerRadius, opacity, saturation));

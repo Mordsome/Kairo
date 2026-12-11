@@ -292,7 +292,8 @@ public final class Addons {
 
 	/** The look to draw menus with, or null for Kairo's own (also when the chosen one's addon is gone or broke). */
 	public static @Nullable MenuLook activeLook() {
-		if (LOOKS.isEmpty()) {
+		// The first start always wears Kairo's own look; everything after it follows the chosen one.
+		if (LOOKS.isEmpty() || dev.mordo.kairo.gui.welcome.FirstStart.isRunning()) {
 			return null;
 		}
 		String id = ClientSettings.INSTANCE.menuLook.get();

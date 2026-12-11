@@ -37,7 +37,15 @@ public final class PreviewRenderer extends PictureInPictureRenderer<PreviewState
 		Vec3 target = scene.target();
 		Vec3 cam = target.add(back.x, back.y, back.z);
 		pose.translate((float) (cam.x - target.x), (float) (cam.y - target.y), (float) (cam.z - target.z));
-		scene.submit(pose, collector, cam, state.time());
+		// Before the first world Minecraft can't make items yet: then only your player (no floor, nothing held) draws.
+		if (scene instanceof PlayerScene || itemsReady()) {
+			scene.submit(pose, collector, cam, state.time());
+		}
+	}
+
+	/** Whether Minecraft can make items yet (not before the first world on a fresh start). */
+	public static boolean itemsReady() {
+		return net.minecraft.world.item.Items.STONE.builtInRegistryHolder().areComponentsBound();
 	}
 
 	@Override

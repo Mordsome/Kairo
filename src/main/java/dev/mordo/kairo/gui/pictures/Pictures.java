@@ -91,6 +91,19 @@ public final class Pictures {
 		};
 	}
 
+	/** Starts loading the picture for a (w, h, radius) draw now, so it's ready when it's first drawn. */
+	public static void warm(String key, float w, float h, float radius) {
+		float[] focus = focus(key);
+		float aspect = Math.round(w / h * 20) / 20f;
+		int corner = Math.round(radius / Math.max(1, h) * 64);
+		float zoom = aspect < 1.2f ? focus[2] : 1;
+		float[] crop = {focus[0], focus[1], zoom};
+		String variant = key + "|" + aspect + "|" + corner + "|" + focus[0] + "," + focus[1] + "," + zoom;
+		if (!READY.containsKey(variant)) {
+			load(key, variant, aspect, corner / 64f, crop);
+		}
+	}
+
 	public static void draw(GuiGraphicsExtractor g, String key, float x, float y, float w, float h, float radius, float alpha, float[] focus) {
 		if (w < 2 || h < 2 || alpha <= 0.01f) {
 			return;

@@ -115,8 +115,8 @@ public final class SettingsPage extends PanelPage {
 			.onSubmit(name -> createProfile());
 		create = new Button("Create", null, Button.Style.PRIMARY, this::createProfile).textSize(11.5f);
 		renderTest = new Button("Open render test", Icon.SPARKLE, Button.Style.SUBTLE, ClientScreens::openRenderTest).textSize(11.5f);
-		setupAgain = new Button("Run the welcome setup again", Icon.REFRESH, Button.Style.SUBTLE,
-			() -> menu.close(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null))).textSize(11.5f);
+		setupAgain = new Button("Play the first start again", Icon.REFRESH, Button.Style.SUBTLE,
+			() -> menu.close(dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null))).textSize(11.5f);
 		restartGame = new Button(dev.mordo.kairo.core.Restart.byLauncher() ? "Restart the game" : "Close the game", Icon.REFRESH, Button.Style.SUBTLE,
 			dev.mordo.kairo.core.Restart::restart).textSize(11.5f);
 		updateNow = new Button("Update", Icon.ARROW_RIGHT, Button.Style.PRIMARY, () -> {

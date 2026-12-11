@@ -138,14 +138,10 @@ final class VoidStyle implements EditionStyle {
 	@Override
 	public List<Pick> welcomePresets() {
 		List<Pick> picks = new ArrayList<>();
-		String[] names = {"Void", "Frostbite", "Hellfire", "Nebula", "Sakura", "Retrowave", "Abyssal", "Clean"};
-		for (String name : names) {
-			for (VoidPresets.Preset p : VoidPresets.ALL) {
-				if (p.name().equals(name)) {
-					picks.add(new Pick(p.name(), p.description(), () -> VoidPresets.active(p), () -> VoidPresets.apply(p),
-						(g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.preset(p), x, y, w, h, VisualCard.ART_RADIUS, a)));
-				}
-			}
+		for (VoidPresets.Preset p : VoidPresets.ALL) {
+			picks.add(new Pick(p.name(), p.description(), () -> VoidPresets.active(p), () -> VoidPresets.apply(p),
+				(g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.preset(p), x, y, w, h, VisualCard.ART_RADIUS, a),
+				p.accent(), null));
 		}
 		return picks;
 	}
@@ -154,28 +150,41 @@ final class VoidStyle implements EditionStyle {
 	public List<Pick> welcomeQuality() {
 		var vs = VoidSettings.INSTANCE;
 		var levels = VoidSettings.Quality.values();
-		String[] lines = {"Blades and flashes, a light sky. For older PCs", "Shockwaves, hit-stop and the cosmic sky",
-			"Adds the planet, aurora and shooting stars", "Everything, turned up: deeper fog, brighter blades"};
+		String[] lines = {"Light touches: your colour, glows and trails.", "A balance of looks and speed.",
+			"Most effects, as they were designed.", "Everything on, as much as it goes."};
+		String[] tags = {"RUNS ON ANY PC", "MOST PCS", "GOOD PCS", "STRONG PCS"};
 		List<Pick> picks = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
 			var level = levels[i];
-			picks.add(new Pick(level.label(), lines[i], () -> vs.quality.get() == level, () -> vs.quality.set(level), null));
+			picks.add(new Pick(level.label(), lines[i], () -> vs.quality.get() == level, () -> vs.quality.set(level), null, 0, tags[i]));
 		}
 		return picks;
 	}
 
-	/** A dimmed atmosphere scene that changes every few seconds. */
+	/** Real pictures of each level's effects: the plain sky, the cosmic sky, sky wonders, then the lights in the air. */
+	private static final String[] LEVEL_PICTURES = {"sky/vanilla", "sky/cosmic", "row/sky_wonders", "row/ambient_lights"};
+	private int shownLevel = -1;
+	private int lastLevel = -1;
+	private long changedAt;
+
 	@Override
 	public void welcomeBackdrop(GuiGraphicsExtractor g, float x, float y, float w, float h, float a) {
-		var all = VoidSettings.Atmosphere.values();
-		double t = System.currentTimeMillis() / 3500.0;
-		int i = (int) Math.floor(t) % (all.length - 1) + 1;
-		int next = i % (all.length - 1) + 1;
-		float k = (float) Math.clamp((t - Math.floor(t) - 0.8) / 0.2, 0, 1);
-		dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", all[i]), x, y, w, h, VisualCard.ART_RADIUS, a * 0.6f * (1 - k));
-		if (k > 0) {
-			dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", all[next]), x, y, w, h, VisualCard.ART_RADIUS, a * 0.6f * k);
+		int level = VoidSettings.INSTANCE.quality.get().ordinal();
+		if (level != shownLevel) {
+			lastLevel = shownLevel;
+			shownLevel = level;
+			changedAt = System.nanoTime();
 		}
-		Shapes.rect(g, x, y, w, h, VisualCard.ART_RADIUS, Colors.argb(0.45f * a, 0x000000));
+		float k = Math.clamp((System.nanoTime() - changedAt) / 4.5e8f, 0, 1);
+		if (lastLevel >= 0 && k < 1) {
+			dev.mordo.kairo.gui.pictures.Pictures.draw(g, LEVEL_PICTURES[Math.min(3, lastLevel)], x, y, w, h, 0, a * 0.55f);
+		}
+		dev.mordo.kairo.gui.pictures.Pictures.draw(g, LEVEL_PICTURES[Math.min(3, level)], x, y, w, h, 0, a * 0.55f * (lastLevel < 0 ? 1 : k));
+		Shapes.gradientRect(g, x, y, w, h, 0, Colors.argb(0.55f * a, 0x0A0A0C), Colors.argb(0.8f * a, 0x0A0A0C));
+	}
+
+	@Override
+	public dev.mordo.kairo.gui.welcome.Intro intro() {
+		return new VoidIntro();
 	}
 }

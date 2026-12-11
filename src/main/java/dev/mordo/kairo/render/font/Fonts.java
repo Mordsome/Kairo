@@ -147,6 +147,7 @@ public final class Fonts {
 	 */
 	public static void draw(GuiGraphicsExtractor g, Typeface typeface, String text, float x, float centerY, float size, int color,
 							Align align, float tracking, boolean shadow) {
+		color = dev.mordo.kairo.render.GlobalFade.apply(color);
 		if (text.isEmpty() || (color >>> 24) == 0) {
 			return;
 		}

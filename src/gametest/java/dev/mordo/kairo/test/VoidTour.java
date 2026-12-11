@@ -49,7 +49,7 @@ final class VoidTour {
 		ctx.waitTicks(30);
 		ctx.takeScreenshot("void_05_style_picker");
 		// The Void welcome, every step.
-		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null)));
 		input.setCursorPos(width * 0.5, height * 0.97);
 		ctx.waitTicks(60);
 		ctx.takeScreenshot("void_06_welcome_0");

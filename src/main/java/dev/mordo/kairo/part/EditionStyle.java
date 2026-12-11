@@ -18,7 +18,10 @@ import java.util.function.BooleanSupplier;
  */
 public interface EditionStyle {
 	/** A picture card on the first-run setup (a preset, a quality level). */
-	record Pick(String name, String description, BooleanSupplier chosen, Runnable apply, @Nullable Art art) {
+	record Pick(String name, String description, BooleanSupplier chosen, Runnable apply, @Nullable Art art, int color, @Nullable String tag) {
+		public Pick(String name, String description, BooleanSupplier chosen, Runnable apply, @Nullable Art art) {
+			this(name, description, chosen, apply, art, 0, null);
+		}
 	}
 
 	@FunctionalInterface
@@ -125,7 +128,12 @@ public interface EditionStyle {
 		return List.of();
 	}
 
-	/** First-run setup: the moving scene behind Void's column on the welcome page. */
+	/** The first-start intro: Kairo's, or Kairo Void's own. */
+	default dev.mordo.kairo.gui.welcome.Intro intro() {
+		return new dev.mordo.kairo.gui.welcome.KairoIntro();
+	}
+
+	/** First-run setup: what runs behind the "How much effect?" cards. */
 	default void welcomeBackdrop(GuiGraphicsExtractor g, float x, float y, float w, float h, float alpha) {
 	}
 }

@@ -92,6 +92,12 @@ public enum Features {
 		if (s.musicNoticeShown.isOn()) {
 			return;
 		}
+		if (!s.onboarded.isOn()) {
+			// A brand-new player had nothing to lose (and it would cover the first start).
+			s.musicNoticeShown.set(true);
+			s.addonsNoticeShown.set(true);
+			return;
+		}
 		boolean oldNotice = Edition.isVoid() || s.addonsNoticeShown.isOn();
 		boolean effects = !oldNotice && (!ANIMATIONS.has() || !COMBAT_EFFECTS.has());
 		boolean music = !MUSIC.has();

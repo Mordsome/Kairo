@@ -161,10 +161,10 @@ Kairo's build or release.
 - [x] P3 Fixes: Armor Status, Now Playing, Totem Pops/Changer (player popping a totem, ▶), Movement & world framing,
       Animations hand scene, no "drag to turn" on floors, Void list hearts on every row, distinct row icons, no mode
       card in Void's Visuals sidebar
-- [ ] P2 "Before we start" (replaces Minecraft's accessibility onboarding; language, accessibility, narrator kept)
-- [ ] P2 Kairo intro (spark, ring, burst, title) and Kairo Void intro (rift, atmosphere cuts, slam); vanilla sounds;
+- [x] P2 "Before we start" (replaces Minecraft's accessibility onboarding; language, accessibility, narrator kept)
+- [x] P2 Kairo intro (spark, ring, burst, title) and Kairo Void intro (rift, atmosphere cuts, slam); vanilla sounds;
       skippable; follows Fewer flashes / Reduce motion on replay
-- [ ] P2 Setup: three steps + finish per edition; Settings → About → Play the first start again; finished players never
+- [x] P2 Setup: three steps + finish per edition; Settings → About → Play the first start again; finished players never
       see it again
 - [ ] P4 HUD style: shared or per mod, the HUD style card and page, migration that changes nobody's HUD
 - [ ] P5 Launcher: two addon switches, addon previews, edition patch notes, rail labels, no Kairo Lite, Void warning
@@ -182,6 +182,12 @@ Kairo's build or release.
 | 3 | Manual install, in-game updater updates Kairo and its addons | |
 | 4 | Mismatched addon: game starts, addon off, toast | |
 | 5 | Old launcher 0.2.0 reads the new catalogue | |
+
+Notes on P2: the intro's armour sample and the finish's floor wait for the first world (Minecraft can't make items
+before it). The Void cuts are real in-game pictures of each atmosphere (an atmosphere needs a world, so the menu panorama
+can't show one). Kairo Void's rift is the Rift sky effect drawn flat, with the same shape and glows. The "Before we start"
+narrator line is Kairo's own words (Minecraft's says Enter turns the narrator on; here Enter plays the intro).
+Run the first start's tour with build/tour-050 and build/tour-050-first.
 
 Notes on P3: style tiles keep their small square layout but crop round the subject. "One switch per row": parts with a
 style picker lost their own switch (None/Vanilla in the picker is off); parts that are only on or off keep a switch.

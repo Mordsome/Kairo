@@ -361,7 +361,7 @@ final class Update020Tour {
 
 	/** The setup: the colour step with your wallpaper's colours (Kairo), and the updates step. */
 	private void welcome(ClientGameTestContext ctx, TestInput input) {
-		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null)));
 		input.setCursorPos(W / 2.0, H * 0.97);
 		ctx.waitTicks(40);
 		int steps = Edition.isVoid() ? 7 : 7;

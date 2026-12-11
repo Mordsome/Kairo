@@ -25,7 +25,7 @@ import java.util.Random;
  */
 public final class TotemPopEffects implements PlayerScene.Effects {
 	private static final float EVERY = 2.6f;
-	private static final ItemStack TOTEM = new ItemStack(Items.TOTEM_OF_UNDYING);
+	private static ItemStack totem;
 
 	private final ItemStackRenderState item = new ItemStackRenderState();
 	private final LightParticles.Pool particles = new LightParticles.Pool();
@@ -74,7 +74,14 @@ public final class TotemPopEffects implements PlayerScene.Effects {
 			pose.rotate(Axis.YP.rotationDegrees(720 * ease));
 			pose.scale(size, size, size);
 			Minecraft mc = Minecraft.getInstance();
-			mc.getItemModelResolver().updateForTopItem(item, TOTEM, ItemDisplayContext.FIXED, mc.level, null, 0);
+			if (totem == null) {
+				if (!PreviewRenderer.itemsReady()) {
+					pose.popPose();
+					return;
+				}
+				totem = new ItemStack(Items.TOTEM_OF_UNDYING);
+			}
+			mc.getItemModelResolver().updateForTopItem(item, totem, ItemDisplayContext.FIXED, mc.level, null, 0);
 			item.submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
 			pose.popPose();
 		}

@@ -20,20 +20,8 @@ final class Update050Tour {
 		ctx.waitFor(mc -> mc.gui.overlay() == null);
 		ctx.runOnClient(mc -> ClientSettings.INSTANCE.onboarded.set(true));
 		String e = Edition.isVoid() ? "void" : "kairo";
-		if (ShowcaseTour.flag("tour-050-welcome")) {
-			// The first-run setup, every step (arrow keys move on; Escape or the last step ends it).
-			ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
-			ctx.getInput().setCursorPos(800, 870);
-			ctx.waitTicks(50);
-			ctx.takeScreenshot("setup_" + e + "_step_00");
-			for (int i = 1; i <= 14; i++) {
-				if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof dev.mordo.kairo.gui.welcome.WelcomeScreen)) {
-					break;
-				}
-				ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.Type.KEYBOARD.getOrCreate(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT));
-				ctx.waitTicks(30);
-				ctx.takeScreenshot(String.format("setup_%s_step_%02d", e, i));
-			}
+		if (ShowcaseTour.flag("tour-050-first")) {
+			new FirstStartTour().run(ctx, e);
 			return;
 		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

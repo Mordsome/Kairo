@@ -17,8 +17,16 @@ import net.minecraft.world.phys.Vec3;
 public final class DropScene implements PreviewScene {
 	private static final float LOOP = 3.2f;
 	private static final float FALL = 0.55f;
-	private static final ItemStack[] ITEMS = {new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.TOTEM_OF_UNDYING),
+	private static ItemStack[] items;
+
+	/** Made on first use: Minecraft can't make items before the first world. */
+	private static ItemStack[] items() {
+		if (items == null) {
+			items = new ItemStack[]{new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.TOTEM_OF_UNDYING),
 		new ItemStack(Items.GOLDEN_APPLE)};
+		}
+		return items;
+	}
 
 	private final PreviewShow show;
 	private final Floor floor = new Floor();
@@ -43,7 +51,7 @@ public final class DropScene implements PreviewScene {
 		float k = time % LOOP;
 		Minecraft mc = Minecraft.getInstance();
 		show.during(() -> {
-			for (int i = 0; i < ITEMS.length; i++) {
+			for (int i = 0; i < items().length; i++) {
 				float start = i * 0.35f;
 				float t = k - start;
 				if (t < 0) {
@@ -60,8 +68,8 @@ public final class DropScene implements PreviewScene {
 				state.bobOffset = i * 1.7f;
 				state.count = 1;
 				state.seed = i;
-				mc.getItemModelResolver().updateForTopItem(state.item, ITEMS[i], ItemDisplayContext.GROUND, mc.level, null, i);
-				int rarity = switch (ITEMS[i].getRarity()) {
+				mc.getItemModelResolver().updateForTopItem(state.item, items()[i], ItemDisplayContext.GROUND, mc.level, null, i);
+				int rarity = switch (items()[i].getRarity()) {
 					case UNCOMMON -> 0xFFFFFF55;
 					case RARE -> 0xFF55FFFF;
 					case EPIC -> 0xFFFF55FF;

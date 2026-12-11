@@ -240,7 +240,7 @@ final class ShowcaseTour {
 		shot("05_main_menu_settings");
 		screen(mc -> new dev.mordo.kairo.gui.main.WorldsScreen(new dev.mordo.kairo.gui.main.MainMenuScreen()), 40);
 		shot("06_singleplayer");
-		screen(mc -> new dev.mordo.kairo.gui.welcome.WelcomeScreen(null), 90);
+		screen(mc -> dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null), 90);
 		shot("07_welcome_1");
 		int steps = isVoid ? 4 : 3;
 		for (int i = 1; i < steps; i++) {

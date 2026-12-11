@@ -1557,7 +1557,7 @@ public class VisualTour implements FabricClientGameTest {
 
 	/** The first-run setup, step by step. */
 	private void welcomeTour(ClientGameTestContext ctx, TestInput input) {
-		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null)));
 		input.setCursorPos(width / 2.0, height * 0.95);
 		ctx.waitTicks(10);
 		ctx.takeScreenshot("w_00_welcome_intro");
@@ -1666,7 +1666,7 @@ public class VisualTour implements FabricClientGameTest {
 			menu.homeLayout.reset();
 		});
 
-		ctx.runOnClient(mc -> mc.gui.setScreen(new dev.mordo.kairo.gui.welcome.WelcomeScreen(null)));
+		ctx.runOnClient(mc -> mc.gui.setScreen(dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null)));
 		ctx.waitTicks(10);
 		for (int i = 0; i < 3; i++) {
 			input.pressKey(key(InputConstants.KEY_RIGHT));

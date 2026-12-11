@@ -32,7 +32,7 @@ public final class HudText {
 		} else {
 			g.pose().pushMatrix();
 			g.pose().translate(x, y);
-			g.text(Minecraft.getInstance().font, text, 0, 0, color, shadow);
+			g.text(Minecraft.getInstance().font, text, 0, 0, dev.mordo.kairo.render.GlobalFade.apply(color), shadow);
 			g.pose().popMatrix();
 		}
 		return x + width(text);

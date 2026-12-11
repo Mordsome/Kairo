@@ -83,6 +83,10 @@ public final class ArmorStatusHud extends HudElement {
 	private ItemStack[] sample;
 
 	private ItemStack[] sample() {
+		if (sample == null && !Items.NETHERITE_SWORD.builtInRegistryHolder().areComponentsBound()) {
+			// Before the first world, Minecraft can't make items yet: show nothing rather than fail.
+			return new ItemStack[0];
+		}
 		if (sample == null) {
 			sample = new ItemStack[]{new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_HELMET),
 				new ItemStack(Items.NETHERITE_CHESTPLATE), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS)};

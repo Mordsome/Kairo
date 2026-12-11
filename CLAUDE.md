@@ -10,7 +10,12 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
 - Run: `./gradlew runClient` (Kairo), `./gradlew runVoidClient` (Kairo Void); `-Pparts=animations,combat-effects` and
   `-Pmusic` add part addons to plain Kairo.
 - Test: `./gradlew runClientGameTest` and `runClientGameTest -Pvoid`. Flags are empty files in `build/` (for example
-  `build/tour-050`); screenshots land in `build/run/clientGameTest/screenshots`. Look at them.
+  `build/tour-050`); screenshots land in `build/run/clientGameTest/screenshots`. Look at them. `build/tour-050` plus
+  `build/tour-050-first` runs the first start (warning, intro moment by moment, setup, finish, and the swap for
+  Minecraft's own first screen) and logs `CHECK first start`.
+- The first start (`gui/welcome`): `FirstStart` runs "Before we start", the intro (`Intro`: `KairoIntro`, Void's
+  `VoidIntro` via `EditionStyle.intro()`) and `SetupScreen`. Intros use Minecraft's own sounds only. Nothing may make
+  an `ItemStack` before the first world (check `PreviewRenderer.itemsReady()`).
 - Pictures: every choice (presets, atmospheres, skies, filters, styles, menus, HUD presets) shows a real in-game
   picture, shot by the picture test in one fixed scene: `./gradlew runClientGameTest -Ppictures
   -Pparts=animations,combat-effects`, then `./gradlew runClientGameTest -Ppictures -Pvoid`. Run both before every

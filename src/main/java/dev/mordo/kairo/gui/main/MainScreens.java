@@ -24,9 +24,15 @@ public final class MainScreens {
 		if (screen == null || (GAME_TEST && !testOverride)) {
 			return screen;
 		}
-		// First launch: the welcome setup comes before any title screen.
-		if (screen.getClass() == TitleScreen.class && !ClientSettings.INSTANCE.onboarded.isOn()) {
-			return new dev.mordo.kairo.gui.welcome.WelcomeScreen(null);
+		// First launch: Kairo's first start comes before any title screen, and instead of Minecraft's own first screen
+		// (it keeps that screen's language, accessibility and narrator choices).
+		if (!ClientSettings.INSTANCE.onboarded.isOn()) {
+			if (screen instanceof net.minecraft.client.gui.screens.AccessibilityOnboardingScreen vanilla) {
+				return dev.mordo.kairo.gui.welcome.FirstStart.begin(((dev.mordo.kairo.mixin.AccessibilityOnboardingAccessor) vanilla).kairo$onClose(), null);
+			}
+			if (screen.getClass() == TitleScreen.class) {
+				return dev.mordo.kairo.gui.welcome.FirstStart.begin(null, null);
+			}
 		}
 		if (!ClientSettings.INSTANCE.customMainMenu.isOn()) {
 			return screen;

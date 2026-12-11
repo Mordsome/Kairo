@@ -81,7 +81,15 @@ public final class PlayerScene implements PreviewScene {
 	/** The player fills most of the frame's height; a little floor round the feet. */
 	@Override
 	public float span() {
-		return 3.9f;
+		return span;
+	}
+
+	private float span = 3.9f;
+
+	/** A closer frame (the first start's finish: your player, big). */
+	public PlayerScene span(float span) {
+		this.span = span;
+		return this;
 	}
 
 	@Override
@@ -110,10 +118,14 @@ public final class PlayerScene implements PreviewScene {
 		boolean ground = feet.y < 1e-3;
 		Minecraft mc = Minecraft.getInstance();
 
-		// The floor: the blocks round the runner, so it seems to scroll past.
-		mc.getItemModelResolver().updateForTopItem(floorItem, new ItemStack(floor), ItemDisplayContext.NONE, mc.level, null, 0);
+		// The floor: the blocks round the runner, so it seems to scroll past. None for air (or before Minecraft can make
+		// items, outside a world on a first start).
+		boolean floored = floor != net.minecraft.world.level.block.Blocks.AIR && floor.asItem().builtInRegistryHolder().areComponentsBound();
+		if (floored) {
+			mc.getItemModelResolver().updateForTopItem(floorItem, new ItemStack(floor), ItemDisplayContext.NONE, mc.level, null, 0);
+		}
 		int fx = (int) Math.floor(feet.x);
-		for (int x = fx - 3; x <= fx + 3; x++) {
+		for (int x = fx - 3; floored && x <= fx + 3; x++) {
 			for (int z = -1; z <= 1; z++) {
 				pose.pushPose();
 				pose.translate((float) (x + 0.5 - cam.x), (float) (-0.5 - cam.y), (float) (z - cam.z));
