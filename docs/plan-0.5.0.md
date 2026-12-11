@@ -129,3 +129,56 @@ both editions.
 `./gradlew build`, `runClient`, `runVoidClient`, client game tests in both editions, `Update050Tour` screenshots of
 every changed page, looked at before a part is done. No setting id changes; 0.4.x configs, layouts, favourites and
 share codes load unchanged.
+
+# 0.5.0 part 2: the polish (all three repos)
+
+The prompt is `Kairo-0.5.0-polish-prompt.md` (the owner's Downloads). Plan approved 2026-12-11. This session works all
+three repos. Release order: Kairo v0.5.0, then KairoAddons `addons-2`, then Kairo Launcher v0.3.0, all published, only
+after the owner's OK on both client jars, the three addon jars, the launcher's installer and AppImage, and the test
+matrix below.
+
+| Repo | Folder | Branch | Notes |
+|---|---|---|---|
+| Mordsome/Kairo | Desktop\Kairo-repo | `update-0.5.0` | not pushed yet |
+| Mordsome/KairoLauncher | Desktop\KairoLauncher | `update-0.3.0` | from `main` (0.2.0), nothing local was missing from GitHub |
+| Mordsome/KairoAddons | Desktop\KairoAddons | `update-addons-2` | the folder was not a git repo: committed as it was on `addons-wip`, merged into `update-addons-2`; Liquid Glass and Overload stay on `addons-wip` (later release) |
+
+Local addons builds need `libs/kairo-0.5.0.jar` and `libs/parts/` (the three part jars + `SHA256SUMS.txt`) from
+Kairo's build or release.
+
+## Checklist
+
+- [ ] P1 Same names, colours (ice #7FD8FF, violet #B07BFF, orange #FF9A52), logo, fonts, addon names/summaries and full
+      versions in the client, launcher, catalogue and both websites
+- [ ] P1 CLAUDE.md in each repo (what it is, how it links to the other two, build/test, release order)
+- [ ] P3 Picture test: one fixed scene; a JPEG (~480x270) for every preset, atmosphere, sky, filter, menu style, HUD
+      preset and setup card; Void-only pictures only in the Void jar; build fails on a missing picture; lazy loading;
+      drawn art deleted
+- [ ] P3 One preview frame everywhere (16:9 in Void's detail, same strip height elsewhere, "Drag to turn" chip)
+- [ ] P3 World-wide effects: real picture + Hold to peek (Sky, Sky wonders, Atmosphere, Ambient lights, Colour filter,
+      Lens, Motion, presets, Fullbright, Time and Weather Changer)
+- [ ] P3 One switch per Void row; parts become pickers with None/Vanilla mapped to the old switches
+- [ ] P3 Fixes: Armor Status, Now Playing, Totem Pops/Changer (player popping a totem, ▶), Movement & world framing,
+      Animations hand scene, no "drag to turn" on floors, Void list hearts on every row, distinct row icons, no mode
+      card in Void's Visuals sidebar
+- [ ] P2 "Before we start" (replaces Minecraft's accessibility onboarding; language, accessibility, narrator kept)
+- [ ] P2 Kairo intro (spark, ring, burst, title) and Kairo Void intro (rift, atmosphere cuts, slam); vanilla sounds;
+      skippable; follows Fewer flashes / Reduce motion on replay
+- [ ] P2 Setup: three steps + finish per edition; Settings → About → Play the first start again; finished players never
+      see it again
+- [ ] P4 HUD style: shared or per mod, the HUD style card and page, migration that changes nobody's HUD
+- [ ] P5 Launcher: two addon switches, addon previews, edition patch notes, rail labels, no Kairo Lite, Void warning
+      look, addons update with Kairo, 0.3.0 + changelog
+- [ ] P6 Addons: catalogue (parts from Kairo's release, real texts, icons, previews), SPEC (preview field, preview
+      socket rules), other addons still work
+- [ ] P7 Docs (Kairo, launcher, KairoVoid README, both websites), hand-over, release, update test on real releases
+
+## Test matrix (results)
+
+| # | Case | Result |
+|---|---|---|
+| 1 | Fresh start: launcher installs both editions, first start, each addon on each edition, play | |
+| 2 | Updating from Kairo 0.4.x, launcher 0.2.0, addons-1 | |
+| 3 | Manual install, in-game updater updates Kairo and its addons | |
+| 4 | Mismatched addon: game starts, addon off, toast | |
+| 5 | Old launcher 0.2.0 reads the new catalogue | |
