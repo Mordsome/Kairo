@@ -92,10 +92,14 @@ public final class VisualRow extends Widget {
 		boolean overHeart = Math.abs(mx - heartX()) <= 11 && Math.abs(my - cy) <= 11;
 		heartHover.animateTo(overHeart ? 1 : 0, 140);
 		float hh = heartHover.value();
-		if (starred || hv > 0.01f || p > 0.01f) {
-			float heartA = starred ? 1 : 0.35f * Math.max(hv, p) + 0.4f * hh;
-			int heart = starred ? Colors.lerp(accent, 0xFFFFFFFF, 0.3f) : Theme.text(1);
-			IconRenderer.draw(g, Icon.HEART, heartX(), cy + 0.5f, 12 + hh * 1.5f, Colors.multiplyAlpha(heart, a * heartA), starred ? 2.6f : 1.8f);
+		// A heart on every row: outlined, filled when it's a favourite.
+		float size = 12 + hh * 1.5f;
+		if (starred) {
+			int heart = Colors.lerp(accent, 0xFFFFFFFF, 0.3f);
+			IconRenderer.draw(g, Icon.HEART, heartX(), cy + 0.5f, size, Colors.multiplyAlpha(heart, a), 7f);
+		} else {
+			float heartA = 0.3f + 0.2f * Math.max(hv, p) + 0.4f * hh;
+			IconRenderer.draw(g, Icon.HEART, heartX(), cy + 0.5f, size, Colors.multiplyAlpha(Theme.text(1), a * heartA), 1.8f);
 		}
 	}
 

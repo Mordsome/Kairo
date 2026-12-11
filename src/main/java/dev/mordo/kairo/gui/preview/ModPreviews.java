@@ -26,8 +26,9 @@ public final class ModPreviews {
 		register("block_outline", () -> new BlockScene(new OutlinePreview()));
 		register("ore_outline", OreScene::new);
 		register("item_scale", () -> new HandScene(() -> new ItemStack(Items.DIAMOND_SWORD), HandPreview.Mode.ATTACK, null));
-		register("totem_pops", TotemScene::new);
-		register("totem_changer", TotemScene::new);
+		// Your player popping a totem, as others see it (▶ plays the pop on Totem Changer).
+		register("totem_pops", () -> new PlayerScene(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, new TotemPopEffects(), false));
+		register("totem_changer", () -> new PlayerScene(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, new TotemPopEffects(), false));
 		// The hotbar with health, armour, hunger and XP; the hunger bar close up.
 		registerFlat("hotbar", new HudSlice(0.5f, 1, -122, -60, 244, 62, 2.0f));
 		registerFlat("saturation", new HudSlice(0.5f, 1, 0, -50, 96, 26, 2.8f));
@@ -48,6 +49,8 @@ public final class ModPreviews {
 				.sound("Hurt", () -> hits.play("hurt"));
 		});
 		registerTools("totem_changer", m -> new PreviewTools().sound("Pop sound", ((dev.mordo.kairo.mods.TotemChanger) m)::playPop));
+		registerTools("totem_pops", m -> new PreviewTools().sound("Pop sound",
+			dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.TotemChanger.class)::playPop));
 	}
 
 	/** Gives the mod {@code id} a row of preview tools (Peek, ▶ sounds). */

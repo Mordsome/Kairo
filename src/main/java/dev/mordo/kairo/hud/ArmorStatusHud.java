@@ -86,6 +86,11 @@ public final class ArmorStatusHud extends HudElement {
 		if (sample == null) {
 			sample = new ItemStack[]{new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_HELMET),
 				new ItemStack(Items.NETHERITE_CHESTPLATE), new ItemStack(Items.NETHERITE_LEGGINGS), new ItemStack(Items.NETHERITE_BOOTS)};
+			// Worn a little, so the durability shows as in game.
+			float[] worn = {0.12f, 0.35f, 0.62f, 0.2f, 0.85f};
+			for (int i = 0; i < sample.length; i++) {
+				sample[i].setDamageValue(Math.round(sample[i].getMaxDamage() * worn[i]));
+			}
 		}
 		return sample;
 	}
@@ -95,11 +100,22 @@ public final class ArmorStatusHud extends HudElement {
 		enabled.pvpDefault(true); // always visible in PvP mode
 	}
 
+	private static boolean wearsNothing(LocalPlayer player) {
+		for (EquipmentSlot slot : ARMOR) {
+			if (!player.getItemBySlot(slot).isEmpty()) {
+				return false;
+			}
+		}
+		return true;
+	}
+
 	@Override
 	protected void layout(boolean preview) {
 		rows = 0;
 		LocalPlayer player = Minecraft.getInstance().player;
-		if (player == null) {
+		boolean editing = preview || HudManager.inSettingsPreview() || Minecraft.getInstance().gui.screen() instanceof dev.mordo.kairo.gui.layout.LayoutScreen;
+		if (player == null || (editing && wearsNothing(player))) {
+			// Nothing on you yet: the settings preview and the layout editor show sample armour.
 			for (ItemStack stack : sample()) {
 				addEquipment(stack);
 			}

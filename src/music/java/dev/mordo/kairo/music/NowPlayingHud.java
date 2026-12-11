@@ -146,7 +146,7 @@ public final class NowPlayingHud extends HudElement {
 	protected void layout(boolean preview) {
 		MediaHelper.Track now = MediaHelper.track();
 		// With nothing playing, the settings preview and the layout editor show a sample so there's something to place.
-		boolean editing = preview || Minecraft.getInstance().gui.screen() instanceof LayoutScreen;
+		boolean editing = preview || dev.mordo.kairo.hud.HudManager.inSettingsPreview() || Minecraft.getInstance().gui.screen() instanceof LayoutScreen;
 		sample = !now.known() && editing;
 		track = sample ? SAMPLE : now;
 		visible = track.known() && (track.playing() || whenPaused.get() != Paused.HIDE || editing);

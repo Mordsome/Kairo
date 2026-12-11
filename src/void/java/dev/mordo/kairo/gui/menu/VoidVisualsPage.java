@@ -319,7 +319,7 @@ public final class VoidVisualsPage extends PanelPage {
 		visuals.getLast().scene = dummy(new PreviewShow().mine(v.damageNumbers));
 		formerly("Damage numbers", "Damage markers");
 		merged("Kills", "What happens when your target falls: an effect where it dies, the world turning into a drawing, and a crown "
-				+ "that grows with every kill in a row", Icon.TOTEM, Group.COMBAT, List.of(),
+				+ "that grows with every kill in a row", Icon.SKULL, Group.COMBAT, List.of(),
 			part("Kill effects", "Lightning, fireworks, a vortex and more where your target falls",
 				choice(v.killEffect, GameVisuals.KillEffect.NONE, GameVisuals.KillEffect.VORTEX), grid("EFFECT", VisualsArt.killTiles()), opt(v.killSound)),
 			part("Cinematic kill", "When you get a kill, the world becomes a drawing for a moment, then fades back", bool(vs.noirKill), null,
@@ -352,7 +352,8 @@ public final class VoidVisualsPage extends PanelPage {
 		add("Totem blast", "Golden rays and a slow ripple when a totem saves you", Icon.TOTEM, Group.COMBAT, bool(vs.totemBlast), List.of(), null);
 		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(List.of(vs.totemBlast),
 			dev.mordo.kairo.render.VoidFx::peekTotemBlast);
-		visuals.getLast().scene = new dev.mordo.kairo.gui.preview.TotemScene();
+		visuals.getLast().scene = new dev.mordo.kairo.gui.preview.PlayerScene(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE,
+			new dev.mordo.kairo.gui.preview.TotemPopEffects(), false);
 		add("Light particles", "Effects become sparks, shards and rings of light instead of Minecraft's pixel particles", Icon.SPARKLE,
 			Group.COMBAT, bool(vs.lightParticles), List.of(), null);
 
@@ -367,7 +368,7 @@ public final class VoidVisualsPage extends PanelPage {
 			List.of(v.inspectKey), grid("STYLE", VisualsArt.inspectTiles()));
 		visuals.getLast().scene = hand(HandPreview.Mode.INSPECT, new PreviewShow());
 		merged("Weapon light", "Light on your weapon: a streak behind the blade, a blade of light when you swing and rings that fill as "
-				+ "your attack charges", Icon.SWORD, Group.HAND, List.of(),
+				+ "your attack charges", Icon.SPARKLE, Group.HAND, List.of(),
 			part("Swing trail", "A glowing streak follows the blade", bool(v.swingTrail), null, opt(v.swingTrailRainbow)),
 			part("Energy blades", "Your weapon leaves a blade of light when you swing, brighter on critical hits", bool(vs.slashes), null,
 				opt(vs.slashSize), opt(vs.slashGlow)),
@@ -408,7 +409,7 @@ public final class VoidVisualsPage extends PanelPage {
 			choice(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT), List.of(v.trailOnlyMine, v.pearlRipple),
 			grid("TRAIL", VisualsArt.projectileTiles()));
 		visuals.getLast().scene = new ArrowScene(new PreviewShow().mine(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT));
-		add("Item physics", "Dropped items lie flat and tumble as they fall", Icon.BOX, Group.WORLD, bool(v.itemPhysics), List.of(v.rareItemGlow), null);
+		add("Item physics", "Dropped items lie flat and tumble as they fall", Icon.DROP, Group.WORLD, bool(v.itemPhysics), List.of(v.rareItemGlow), null);
 		visuals.getLast().scene = new DropScene(new PreviewShow().mine(v.itemPhysics).mine(v.rareItemGlow));
 		add("Explosions", "Bigger blasts, camera shake and a flash", Icon.FLAME, Group.WORLD,
 			choice(v.explosionStyle, GameVisuals.ExplosionStyle.VANILLA, GameVisuals.ExplosionStyle.SHOCKWAVE), List.of(v.explosionShake, v.explosionFlash),
@@ -420,7 +421,7 @@ public final class VoidVisualsPage extends PanelPage {
 		// Sky
 		sky();
 		merged("Sky wonders", "Things far up in the sky: ribbons of aurora, falling comets, huge crystals, wire shapes and a tear of light",
-				Icon.GLOBE, Group.SKY, List.of(opt(vs.ribbonColor)),
+				Icon.SPARKLE, Group.SKY, List.of(opt(vs.ribbonColor)),
 			part("Aurora", "Living ribbons of light winding across the night sky, or curtains in the north", bool(vs.aurora),
 				grid("STYLE", tiles(vs.auroraStyle, null, Icon.SPARKLE)), opt(vs.auroraColor), opt(vs.auroraStrength)),
 			part("Starfall", "Comets of light streak down all around you and land in rings of light on the ground", bool(vs.starfall), null,
@@ -439,16 +440,16 @@ public final class VoidVisualsPage extends PanelPage {
 			part("Line glyphs", "Animated angular lines turning around you: ticks, brackets and runes", bool(vs.glyphs), null,
 				opt(vs.glyphColor, "Colour", "")));
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.aura, VoidSettings.AuraStyle.NONE, VoidSettings.AuraStyle.CUBES).mine(vs.glyphs));
-		add("Player trail", "A fading trail of light behind you as you move", Icon.ARROW_RIGHT, Group.YOU,
+		add("Player trail", "A fading trail of light behind you as you move", Icon.TRAIL, Group.YOU,
 			choice(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON), List.of(vs.trailColor, vs.trailLength, vs.fxCustomColor),
-			grid("STYLE", tiles(vs.playerTrail, VoidSettings.TrailStyle.NONE, Icon.ARROW_RIGHT)));
+			grid("STYLE", tiles(vs.playerTrail, VoidSettings.TrailStyle.NONE, Icon.TRAIL)));
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON));
 		add("Your look", "An outline, a glow or a hologram look on your own player (never on others)", Icon.USER, Group.YOU,
 			choice(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM), List.of(opt(vs.auraColor, "Colour", "")),
 			grid("LOOK", tiles(vs.selfLook, VoidSettings.SelfLook.NONE, Icon.USER)), List.of());
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM));
 		merged("Movement effects", "Light as you move: a puff or ring when you jump and land, ripples where you step and streaks when you "
-				+ "rush", Icon.ARROW_RIGHT, Group.YOU, List.of(),
+				+ "rush", Icon.JUMP, Group.YOU, List.of(),
 			part("Jump effects", "A puff, ring or sparkles when you jump and land", choice(v.jumpEffect, GameVisuals.JumpEffect.NONE,
 				GameVisuals.JumpEffect.RING), grid("STYLE", VisualsArt.jumpTiles()), opt(v.landingEffect)),
 			part("Footstep ripples", "Every step sends a ring of light over the ground; landing makes a big one", bool(vs.footsteps), null,
@@ -556,8 +557,7 @@ public final class VoidVisualsPage extends PanelPage {
 	/** A preview box {@code h} tall at the top of a section. */
 	private SettingsList.Section previewSection(dev.mordo.kairo.gui.Previewable preview, float h) {
 		return (g, x, y, w, mx, my, fade, put) -> {
-			Shapes.rect(g, x, y, w, h, 14, Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
-				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+			dev.mordo.kairo.gui.preview.PreviewBox.frame(g, x, y, w, h, fade);
 			if (fade > 0.6f) {
 				g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
 				preview.drawPreview(g, x + w / 2, y + h / 2, w - 16, h - 16, menu.unit());
@@ -637,8 +637,13 @@ public final class VoidVisualsPage extends PanelPage {
 		visuals.add(new Visual(name, description, icon, group, all(ons), shared, List.of(parts), null, null, row(name, icon, all(ons))));
 	}
 
+	/**
+	 * One switch per row: a part with a style picker has no switch of its own; its picker's "None" or "Vanilla" turns it
+	 * off (the same saved value as the old switch). Parts that are only on or off keep theirs.
+	 */
 	private static Part part(String name, String description, Binding<Boolean> on, SettingsList.@Nullable Section header, SettingsList.Entry... options) {
-		return new Part(name, description, on, true, () -> true, header, List.of(options));
+		boolean picker = header != null && CHOICES.containsKey(on);
+		return new Part(name, description, on, !picker, () -> true, header, List.of(options));
 	}
 
 	/** A part with no block of its own: it only counts for the row's switch (Lens: each slider is the part). */
@@ -812,14 +817,12 @@ public final class VoidVisualsPage extends PanelPage {
 		};
 	}
 
-	/** A tile for every choice of a setting (leaving out {@code skip}, its "off"); click one to pick it. */
-	private static <E extends Enum<E> & EnumSetting.Labeled> List<PickTile> tiles(EnumSetting<E> setting, @Nullable E skip, Icon icon) {
+	/** A tile for every choice of a setting, its "off" ({@code off}: None or Vanilla) first; click one to pick it. */
+	private static <E extends Enum<E> & EnumSetting.Labeled> List<PickTile> tiles(EnumSetting<E> setting, @Nullable E off, Icon icon) {
 		List<PickTile> list = new ArrayList<>();
 		for (E value : setting.values()) {
-			if (value == skip) {
-				continue;
-			}
-			list.add(PickTile.icon(value.label(), icon, 0xFFE6EEF6, () -> setting.getNormal() == value, () -> setting.set(value)));
+			list.add(PickTile.icon(value.label(), value == off ? Icon.CLOSE : icon, 0xFFE6EEF6, () -> setting.getNormal() == value,
+				() -> setting.set(value)));
 		}
 		return list;
 	}
@@ -1505,19 +1508,21 @@ public final class VoidVisualsPage extends PanelPage {
 
 	private void renderDetail(GuiGraphicsExtractor g, Visual v, float x, float top, float w, float h, float mx, float my, float fade, boolean live) {
 		// The preview: about 16:9, but never more than a third of the page.
+		// 16:9, the same frame as every other preview (but never more than a third of the page).
 		float ph2 = Math.min(Math.round(w * 9 / 16f), Math.round(h * 0.34f));
-		Shapes.surface(g, x, top, w, ph2, VisualCard.ART_RADIUS + 2, 0x0AFFFFFF, Theme.BORDER, 1, fade);
+		float pw2 = Math.min(w, Math.round(ph2 * 16 / 9f));
+		float px2 = x + (w - pw2) / 2;
+		dev.mordo.kairo.gui.preview.PreviewBox.frame(g, px2, top, pw2, ph2, fade);
+		float in = dev.mordo.kairo.gui.preview.PreviewBox.INSET;
 		if (v.scene != null) {
-			Shapes.rect(g, x + 4, top + 4, w - 8, ph2 - 8, VisualCard.ART_RADIUS,
-				Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade));
-			stage.render(g, v.scene, x + 4, top + 4, w - 8, ph2 - 8, menu.unit(), fade);
+			stage.render(g, v.scene, px2 + in, top + in, pw2 - in * 2, ph2 - in * 2, menu.unit(), fade);
 		} else {
-			drawPreview(g, v, x + 4, top + 4, w - 8, ph2 - 8, fade);
+			drawPreview(g, v, px2 + in, top + in, pw2 - in * 2, ph2 - in * 2, fade);
 		}
 
 		if (v.tools != null) {
 			// Over the bottom-left of the preview.
-			v.tools.render(g, x + 14, top + ph2 - 14 - dev.mordo.kairo.gui.preview.PreviewTools.HEIGHT, w - 28,
+			v.tools.render(g, px2 + 14, top + ph2 - 14 - dev.mordo.kairo.gui.preview.PreviewTools.HEIGHT, pw2 - 28,
 				wd -> put(wd, g, mx, my, fade, live));
 		}
 		float y = top + ph2 + 16;
@@ -1701,5 +1706,10 @@ public final class VoidVisualsPage extends PanelPage {
 			action.run();
 			return true;
 		}
+	}
+
+	@Override
+	protected boolean showsModeCard() {
+		return false;
 	}
 }

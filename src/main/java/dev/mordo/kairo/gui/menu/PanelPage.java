@@ -126,7 +126,7 @@ public abstract class PanelPage extends Page {
 		put(back, g, mx, my, fade, live);
 		Fonts.draw(g, Typeface.MONO_BOLD, navLabel(), x + 4, py + 82, 8.5f, Theme.text(0.42f, fade), Fonts.Align.LEFT, 2f, false);
 		float y = py + 98;
-		float cardTop = py + ph - 18 - 60;
+		float cardTop = showsModeCard() ? py + ph - 18 - 60 : py + ph - 12;
 		// Long lists (Visuals) get slightly shorter rows so they always end above the mode card.
 		List<NavItem> items = navItems();
 		float natural = 0;
@@ -147,8 +147,15 @@ public abstract class PanelPage extends Page {
 		} finally {
 			g.disableScissor();
 		}
-		modeCard.bounds(x, cardTop, w, 60);
-		put(modeCard, g, mx, my, fade, live);
+		if (showsModeCard()) {
+			modeCard.bounds(x, cardTop, w, 60);
+			put(modeCard, g, mx, my, fade, live);
+		}
+	}
+
+	/** The mode card ("Normal mode · 25 of 31 mods on") under the sidebar; Visuals has none (it's about mods). */
+	protected boolean showsModeCard() {
+		return true;
 	}
 
 	/** Big title with a dimmer subtitle next to it, at the top of the content area. */

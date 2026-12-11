@@ -38,12 +38,12 @@ public final class CrystalScene implements PreviewScene {
 
 	@Override
 	public Vec3 target() {
-		return new Vec3(0.5, 1.75, 0.5);
+		return new Vec3(0.5, 2.2, 0.5);
 	}
 
 	@Override
 	public float span() {
-		return 6.4f;
+		return 7.2f;
 	}
 
 	@Override

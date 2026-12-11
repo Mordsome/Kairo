@@ -60,18 +60,28 @@ public final class PlayerScene implements PreviewScene {
 	}
 
 	public PlayerScene(Block floor, @Nullable Effects effects) {
+		this(floor, effects, true);
+	}
+
+	/** {@code runs} false: you stand still on a small floor (a totem popping). */
+	public PlayerScene(Block floor, @Nullable Effects effects, boolean runs) {
 		this.floor = floor;
 		this.effects = effects;
+		this.runs = runs;
 	}
+
+	private final boolean runs;
 
 	@Override
+	/** The camera follows the player, up into jumps too, so they stay in the frame. */
 	public Vec3 target() {
-		return new Vec3(feet.x, 0.95, 0);
+		return new Vec3(feet.x, 0.95 + feet.y, 0);
 	}
 
+	/** The player fills most of the frame's height; a little floor round the feet. */
 	@Override
 	public float span() {
-		return 5.2f;
+		return 3.9f;
 	}
 
 	@Override
@@ -96,15 +106,15 @@ public final class PlayerScene implements PreviewScene {
 	public void submit(PoseStack pose, SubmitNodeCollector collector, Vec3 cam, float time) {
 		float dt = lastTime < 0 ? 0 : Math.clamp(time - lastTime, 0, 0.1f);
 		lastTime = time;
-		feet = feetAt(time);
+		feet = runs ? feetAt(time) : Vec3.ZERO;
 		boolean ground = feet.y < 1e-3;
 		Minecraft mc = Minecraft.getInstance();
 
 		// The floor: the blocks round the runner, so it seems to scroll past.
 		mc.getItemModelResolver().updateForTopItem(floorItem, new ItemStack(floor), ItemDisplayContext.NONE, mc.level, null, 0);
 		int fx = (int) Math.floor(feet.x);
-		for (int x = fx - 5; x <= fx + 5; x++) {
-			for (int z = -2; z <= 2; z++) {
+		for (int x = fx - 3; x <= fx + 3; x++) {
+			for (int z = -1; z <= 1; z++) {
 				pose.pushPose();
 				pose.translate((float) (x + 0.5 - cam.x), (float) (-0.5 - cam.y), (float) (z - cam.z));
 				floorItem.submit(pose, collector, 0xF000F0, OverlayTexture.NO_OVERLAY, 0);
@@ -130,7 +140,7 @@ public final class PlayerScene implements PreviewScene {
 		}
 		if (effects != null) {
 			// Facing +x is a yaw of -90 in Minecraft's terms.
-			effects.submit(pose, collector, cam, new Runner(feet, -90, ground, true, dt, time));
+			effects.submit(pose, collector, cam, new Runner(feet, -90, ground, runs, dt, time));
 		}
 	}
 
@@ -149,8 +159,8 @@ public final class PlayerScene implements PreviewScene {
 		state.bodyRot = -90;
 		state.yRot = 0;
 		state.xRot = 0;
-		state.walkAnimationPos = time * SPEED * 1.5f;
-		state.walkAnimationSpeed = feet.y < 1e-3 ? 1 : 0.4f;
+		state.walkAnimationPos = runs ? time * SPEED * 1.5f : 0;
+		state.walkAnimationSpeed = !runs ? 0 : feet.y < 1e-3 ? 1 : 0.4f;
 		state.lightCoords = 0xF000F0;
 		state.shadowPieces.clear();
 		Cosmetics cosmetics = Cosmetics.get();

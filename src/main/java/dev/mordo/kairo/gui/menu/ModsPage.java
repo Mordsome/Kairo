@@ -340,7 +340,7 @@ public final class ModsPage extends PanelPage {
 		dev.mordo.kairo.gui.preview.PreviewScene scene = dev.mordo.kairo.gui.preview.ModPreviews.scene(module);
 		if (scene != null) {
 			// A live 3D preview, drawn by the mod's own code.
-			float previewH = Math.min(220, Math.round(contentW * 9 / 21f));
+			float previewH = dev.mordo.kairo.gui.preview.PreviewBox.stripHeight(contentW);
 			previewBox.render(g, scene, contentX, listTop - 6, contentW, previewH, menu.unit(), fade);
 			listTop += previewH + 8;
 		} else if (dev.mordo.kairo.gui.preview.ModPreviews.flat(module) != null || module instanceof HudElement) {
@@ -348,8 +348,7 @@ public final class ModsPage extends PanelPage {
 			boolean hud = module instanceof HudElement;
 			Previewable flatPreview = dev.mordo.kairo.gui.preview.ModPreviews.flat(module);
 			float previewH = hud ? 176 : flatPreview != null ? flatPreview.previewHeight() : 150;
-			Shapes.rect(g, contentX, listTop - 6, contentW, previewH, 16, Colors.multiplyAlpha(0x26000000, fade),
-				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+			dev.mordo.kairo.gui.preview.PreviewBox.frame(g, contentX, listTop - 6, contentW, previewH, fade);
 			Previewable flat = dev.mordo.kairo.gui.preview.ModPreviews.flat(module);
 			String label = (hud || flat == null ? "PREVIEW" : flat.previewLabel()) + (previewPvp ? " · PVP MODE" : "");
 			Fonts.draw(g, Typeface.MONO_BOLD, label, contentX + 14, listTop + 8, 8,

@@ -5,13 +5,29 @@ import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
-/** A framed 3D preview for a settings page: the box, its backdrop and the stage, with drag to turn. */
+/**
+ * The one preview frame, used everywhere (mod settings, Kairo's Visuals sections, Kairo Void's Visuals detail): the
+ * same rounded frame and dark backdrop, the same strip height, the stage inside with drag to turn.
+ */
 public final class PreviewBox {
+	public static final float RADIUS = 12;
+	/** The stage's inset inside the frame. */
+	public static final float INSET = 3;
 	private final PreviewStage stage = new PreviewStage();
 
+	/** How tall a preview strip is at this width (Kairo Void's detail is 16:9 instead). */
+	public static float stripHeight(float w) {
+		return Math.min(210, Math.round(w * 9 / 21f));
+	}
+
+	/** The frame and backdrop, for 3D and 2D previews alike. */
+	public static void frame(GuiGraphicsExtractor g, float x, float y, float w, float h, float fade) {
+		Shapes.rect(g, x, y, w, h, RADIUS, Colors.multiplyAlpha(PreviewRenderer.BACKDROP, fade), Colors.multiplyAlpha(Theme.BORDER, fade), 1);
+	}
+
 	public void render(GuiGraphicsExtractor g, PreviewScene scene, float x, float y, float w, float h, float unit, float fade) {
-		Shapes.rect(g, x, y, w, h, 14, Colors.multiplyAlpha(PreviewRenderer.BACKDROP, fade), Colors.multiplyAlpha(Theme.BORDER, fade), 1);
-		stage.render(g, scene, x + 3, y + 3, w - 6, h - 6, unit, fade);
+		frame(g, x, y, w, h, fade);
+		stage.render(g, scene, x + INSET, y + INSET, w - INSET * 2, h - INSET * 2, unit, fade);
 	}
 
 	public boolean mouseClicked(float mx, float my) {

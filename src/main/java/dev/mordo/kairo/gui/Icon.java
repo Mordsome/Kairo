@@ -61,5 +61,13 @@ public enum Icon {
 	VIEW_LARGE,
 	VIEW_TINY,
 	VIEW_COMPACT,
-	HANGER
+	HANGER,
+	/** A curving trail with fading dots behind it. */
+	TRAIL,
+	/** A jump: an arc up and over, from the ground. */
+	JUMP,
+	/** A skull: kills. */
+	SKULL,
+	/** A block tumbling down: dropped items. */
+	DROP
 }

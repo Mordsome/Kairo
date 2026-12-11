@@ -94,7 +94,14 @@ public final class PreviewStage {
 		}, x, y, w, h, time);
 		g.disableScissor();
 		if (fade > 0.8f && scene.turns()) {
-			Fonts.drawCentered(g, Typeface.MONO_BOLD, "DRAG TO TURN", x + w / 2, y + h - 12, 7, Theme.text(0.3f, fade));
+			// A small chip in the corner, never written on the scene.
+			String chip = "Drag to turn";
+			float cw = Fonts.width(Typeface.OUTFIT_MEDIUM, chip, 9.5f) + 16;
+			float chx = x + w - cw - 8;
+			float chy = y + h - 26;
+			dev.mordo.kairo.render.Shapes.rect(g, chx, chy, cw, 18, 9, dev.mordo.kairo.render.Colors.multiplyAlpha(0x99000000, fade),
+				dev.mordo.kairo.render.Colors.multiplyAlpha(0x22FFFFFF, fade), 1);
+			Fonts.drawCentered(g, Typeface.OUTFIT_MEDIUM, chip, chx + cw / 2, chy + 9, 9.5f, Theme.text(0.7f, fade));
 		}
 	}
 

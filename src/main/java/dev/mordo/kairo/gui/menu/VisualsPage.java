@@ -47,7 +47,7 @@ public final class VisualsPage extends PanelPage {
 	/** A live 3D preview on top of a section's header. */
 	private SettingsList.Section withScene(dev.mordo.kairo.gui.preview.PreviewScene scene, SettingsList.Section rest) {
 		return (g, x, y, w, mx, my, fade, put) -> {
-			float h = Math.min(200, Math.round(w * 9 / 21f));
+			float h = dev.mordo.kairo.gui.preview.PreviewBox.stripHeight(w);
 			stageBox.render(g, scene, x, y, w, h, menu.unit(), fade);
 			return h + 14 + rest.render(g, x, y + h + 14, w, mx, my, fade, put);
 		};
@@ -56,8 +56,7 @@ public final class VisualsPage extends PanelPage {
 	/** A 2D preview box {@code h} tall as a section's header. */
 	private SettingsList.Section flatPreview(dev.mordo.kairo.gui.Previewable preview, float h) {
 		return (g, x, y, w, mx, my, fade, put) -> {
-			dev.mordo.kairo.render.Shapes.rect(g, x, y, w, h, 14, dev.mordo.kairo.render.Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
-				dev.mordo.kairo.render.Colors.multiplyAlpha(dev.mordo.kairo.gui.Theme.BORDER, fade), 1);
+			dev.mordo.kairo.gui.preview.PreviewBox.frame(g, x, y, w, h, fade);
 			if (fade > 0.6f) {
 				g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
 				preview.drawPreview(g, x + w / 2, y + h / 2, w - 16, h - 16, menu.unit());
@@ -343,4 +342,9 @@ public final class VisualsPage extends PanelPage {
 		return sections.get(selected).list().mouseScrolled(mx, my, amount);
 	}
 
+
+	@Override
+	protected boolean showsModeCard() {
+		return false;
+	}
 }

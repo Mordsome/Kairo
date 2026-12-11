@@ -195,7 +195,26 @@ public final class HudManager {
 	 * Draws an element centred on (cx, cy) inside a screen using reference units ({@code unit} GUI pixels each),
 	 * at its real on-screen size, shrunk only if it wouldn't fit in maxW x maxH.
 	 */
+	private static boolean inSettingsPreview;
+
+	/**
+	 * Whether a mod's settings preview is drawing: it shows your real values, but an element with nothing to show
+	 * (no armour on, no song playing) shows a sample instead of an empty box.
+	 */
+	public static boolean inSettingsPreview() {
+		return inSettingsPreview;
+	}
+
 	public static void renderPreview(GuiGraphicsExtractor g, HudElement element, float cx, float cy, float maxW, float maxH, float unit) {
+		inSettingsPreview = true;
+		try {
+			renderPreviewNow(g, element, cx, cy, maxW, maxH, unit);
+		} finally {
+			inSettingsPreview = false;
+		}
+	}
+
+	private static void renderPreviewNow(GuiGraphicsExtractor g, HudElement element, float cx, float cy, float maxW, float maxH, float unit) {
 		prepare(element, false);
 		float scale = scale(element);
 		float w = element.width() * scale / unit;
