@@ -26,6 +26,7 @@ final class Update050Tour {
 			world.getConnection().waitForChunksRender();
 			ctx.waitTicks(20);
 			ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK parts: {}", dev.mordo.kairo.part.Parts.loaded()));
+			hudNeverOverlaps(ctx);
 			if (Edition.isVoid()) {
 				ctx.runOnClient(mc -> {
 					MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
@@ -82,6 +83,56 @@ final class Update050Tour {
 			ctx.waitTicks(40);
 			ctx.takeScreenshot("050_" + e + "_mods");
 			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		}
+	}
+
+	/** Every HUD element at its default place, at HUD sizes 50% to 200% and two window sizes: no two overlap. */
+	private static void hudNeverOverlaps(ClientGameTestContext ctx) {
+		double before = ClientSettings.INSTANCE.hudScale.getNormal();
+		java.util.List<String> problems = new java.util.ArrayList<>();
+		for (int[] size : new int[][] {{1600, 900}, {1024, 640}}) {
+			ctx.getInput().resizeWindow(size[0], size[1]);
+			for (int pct = 50; pct <= 200; pct += 10) {
+				double hud = pct / 100.0;
+				ctx.runOnClient(mc -> {
+					ClientSettings.INSTANCE.hudScale.set(hud);
+					for (var el : dev.mordo.kairo.hud.HudManager.elements()) {
+						el.resetPosition();
+					}
+				});
+				ctx.waitTicks(3);
+				String where = size[0] + "x" + size[1] + " at " + pct + "%";
+				ctx.runOnClient(mc -> {
+					float gw = mc.getWindow().getGuiScaledWidth();
+					float gh = mc.getWindow().getGuiScaledHeight();
+					java.util.List<dev.mordo.kairo.hud.HudElement> shown = new java.util.ArrayList<>();
+					java.util.List<float[]> rects = new java.util.ArrayList<>();
+					for (var el : dev.mordo.kairo.hud.HudManager.elements()) {
+						if (!dev.mordo.kairo.hud.HudManager.isShown(el)) {
+							continue;
+						}
+						float[] p = dev.mordo.kairo.hud.HudManager.place(el, gw, gh).clone();
+						shown.add(el);
+						rects.add(new float[] {p[0], p[1], el.width() * p[2], el.height() * p[2]});
+					}
+					for (int i = 0; i < rects.size(); i++) {
+						for (int j = i + 1; j < rects.size(); j++) {
+							float[] a2 = rects.get(i);
+							float[] b2 = rects.get(j);
+							if (a2[0] < b2[0] + b2[2] - 0.5f && a2[0] + a2[2] > b2[0] + 0.5f && a2[1] < b2[1] + b2[3] - 0.5f && a2[1] + a2[3] > b2[1] + 0.5f) {
+								problems.add(shown.get(i).id() + " and " + shown.get(j).id() + " overlap, " + where);
+							}
+						}
+					}
+				});
+			}
+		}
+		ctx.getInput().resizeWindow(1600, 900);
+		ctx.runOnClient(mc -> ClientSettings.INSTANCE.hudScale.set(before));
+		ctx.waitTicks(3);
+		Kairo.LOGGER.info("CHECK hud overlaps: {}", problems.isEmpty() ? "none" : problems);
+		if (!problems.isEmpty()) {
+			throw new AssertionError("HUD defaults overlap: " + problems);
 		}
 	}
 

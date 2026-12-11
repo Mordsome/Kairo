@@ -230,9 +230,94 @@ public final class HudManager {
 
 	public static float y(HudElement element, float guiHeight) {
 		if (isAttached(element)) {
-			return keystrokes.screenY(guiHeight) + (keystrokes.height() + keystrokes.gap.floatValue()) * scale(keystrokes);
+			return baseY(keystrokes, guiHeight) + (keystrokes.height() + keystrokes.gap.floatValue()) * scale(keystrokes);
 		}
-		return element.screenY(guiHeight);
+		return baseY(element, guiHeight);
+	}
+
+	/** Where an element sits up or down: its own place, or (still at its default place) stacked clear of the others. */
+	private static float baseY(HudElement element, float guiHeight) {
+		Float stacked = stackedY(element, guiHeight);
+		return stacked != null ? stacked : element.screenY(guiHeight);
+	}
+
+	// ---- default places never overlap ----
+
+	private static final java.util.Map<HudElement, Float> STACKED = new java.util.IdentityHashMap<>();
+	private static long stackFrame = -1;
+	private static float stackW = -1;
+	private static float stackH = -1;
+	private static boolean stacking;
+
+	/** Still where it came: its anchor and offsets are the defaults (in the mode the player is in). */
+	static boolean atDefault(HudElement e) {
+		return e.anchor.get() == e.anchor.getDefault() && e.offsetX.get().equals(e.offsetX.getDefault())
+			&& e.offsetY.get().equals(e.offsetY.getDefault());
+	}
+
+	/**
+	 * Default places are shares of the screen while boxes grow with the HUD size, so at some sizes neighbours would
+	 * overlap (Ping and FPS at 130%). Elements still at their default place are stacked, the one nearest its edge
+	 * first, each moved just clear of those before it. Moved elements stay exactly where the player put them.
+	 */
+	private static @org.jspecify.annotations.Nullable Float stackedY(HudElement element, float guiHeight) {
+		if (stacking || !atDefault(element)) {
+			return null;
+		}
+		Minecraft mc = Minecraft.getInstance();
+		float guiWidth = mc.getWindow().getGuiScaledWidth();
+		long frame = mc.getFrameTimeNs();
+		if (frame != stackFrame || guiWidth != stackW || guiHeight != stackH) {
+			stackFrame = frame;
+			stackW = guiWidth;
+			stackH = guiHeight;
+			stacking = true;
+			try {
+				restack(guiWidth, guiHeight);
+			} finally {
+				stacking = false;
+			}
+		}
+		return STACKED.get(element);
+	}
+
+	private static void restack(float guiWidth, float guiHeight) {
+		STACKED.clear();
+		List<HudElement> list = new java.util.ArrayList<>();
+		for (HudElement e : ELEMENTS) {
+			if (isShown(e) && !isAttached(e) && atDefault(e)) {
+				list.add(e);
+			}
+		}
+		list.sort(java.util.Comparator.comparingDouble(e -> Math.abs(e.offsetY.floatValue()) + (e.anchor.get().fy == 0.5f ? 10 : 0)));
+		List<float[]> placed = new java.util.ArrayList<>();
+		for (HudElement e : list) {
+			float s = e.scaleValue();
+			float w = e.width() * s;
+			float h = e.height() * s;
+			float x = Math.clamp(e.screenX(guiWidth), 0, Math.max(0, guiWidth - w));
+			float y = e.screenY(guiHeight);
+			boolean up = e.anchor.get().fy == 1;
+			for (int pass = 0; pass <= placed.size(); pass++) {
+				boolean moved = false;
+				for (float[] r : placed) {
+					if (x < r[0] + r[2] && x + w > r[0] && y < r[1] + r[3] && y + h > r[1]) {
+						y = up ? r[1] - h - 2 : r[1] + r[3] + 2;
+						moved = true;
+					}
+				}
+				if (!moved) {
+					break;
+				}
+			}
+			STACKED.put(e, y);
+			placed.add(new float[] {x, y, w, h});
+			if (e == keystrokes && isCpsAttached() && isShown(cps)) {
+				// CPS hangs under Keystrokes: it takes room too.
+				float cy = y + (keystrokes.height() + keystrokes.gap.floatValue()) * s;
+				placed.add(new float[] {x, cy, keystrokes.width() * s, cps.height() * s});
+			}
+		}
 	}
 
 	public static float scale(HudElement element) {
