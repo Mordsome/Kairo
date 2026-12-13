@@ -652,6 +652,7 @@ public final class VoidSettings extends SettingHolder {
 	 * never had. A moon, trail or companion you picked yourself stays when the level would turn that visual on.
 	 */
 	public void chooseQuality(Quality q) {
+		choosing = true;
 		quality.set(q);
 		boolean medium = q.ordinal() >= Quality.MEDIUM.ordinal();
 		boolean high = q.ordinal() >= Quality.HIGH.ordinal();
@@ -679,6 +680,7 @@ public final class VoidSettings extends SettingHolder {
 		} else if (!insane && playerTrail.get() == TrailStyle.AFTERIMAGE) {
 			playerTrail.set(TrailStyle.NONE);
 		}
+		choosing = false;
 	}
 
 	private static <E extends Enum<E> & EnumSetting.Labeled> void style(EnumSetting<E> setting, E off, E on, boolean wanted) {
@@ -709,7 +711,27 @@ public final class VoidSettings extends SettingHolder {
 				}
 			});
 		}
+		for (Setting<?> s : chosenByLevel()) {
+			Object[] last = {s.getNormal()};
+			s.onChange(value -> {
+				boolean changed = !s.getNormal().equals(last[0]);
+				last[0] = s.getNormal();
+				if (changed && !choosing && !applying && quality.get() != Quality.CUSTOM && !dev.mordo.kairo.core.config.ConfigManager.isNotifyingLoad()) {
+					applying = true;
+					quality.set(Quality.CUSTOM);
+					applying = false;
+				}
+			});
+		}
 	}
+
+	/** What {@link #chooseQuality} sets: changing one of these yourself makes the level Custom too. */
+	private List<Setting<?>> chosenByLevel() {
+		return List.of(shieldFlare, bowCharge, xpStyle, xpLevelRing, maceSlam, netherGlow, endGlow, moonStyle, cloudStyle, constellations,
+			skyKillRipple, skyTotemGlow, elytraTrail, teleportWarp, deathShatter, deathScreen, respawnBeam, companion);
+	}
+
+	private boolean choosing;
 
 	private void applyPreset(Quality q) {
 		if (applying || q == Quality.CUSTOM) {

@@ -56,8 +56,14 @@ public final class VoidSky {
 		}
 		VoidSettings s = VoidSettings.INSTANCE;
 		boolean overworld = sky.skybox == DimensionType.Skybox.OVERWORLD;
-		boolean skyFx = overworld && (s.cosmicSky.isOn() || s.aurora.isOn() || s.sunsets.isOn() || (s.customSky.isOn() && SkyImage.ready()));
+		boolean skyFx = overworld && (s.cosmicSky.isOn() || s.aurora.isOn() || s.sunsets.isOn() || (s.customSky.isOn() && SkyImage.ready())
+			|| s.moonStyle.get() != VoidSettings.MoonStyle.VANILLA || s.constellations.isOn() || SkyReact.active());
 		return skyFx || s.depthFog.floatValue() > 0.001f || Atmospheres.current() != VoidSettings.Atmosphere.NONE;
+	}
+
+	/** Minecraft's own moon stays away: a moon style is drawn in its place. */
+	public static boolean ownMoon() {
+		return !failed && Visuals.on() && VoidSettings.INSTANCE.moonStyle.get() != VoidSettings.MoonStyle.VANILLA;
 	}
 
 	/** Called after the world is drawn and before the hand. */
@@ -168,6 +174,14 @@ public final class VoidSky {
 		b.putVec4(picture, s.skyBrightness.floatValue(), time * 0.01f * s.skySpin.floatValue(), s.skyStars.isOn() ? 1 : 0);
 		// Aurora: style (0 curtains, 1 ribbons), colour (0 classic, 1 yours, 2 rainbow, 3 sunset), brightness.
 		b.putVec4(s.auroraStyle.get().ordinal(), s.auroraColor.get().ordinal(), s.auroraStrength.floatValue(), 0);
+		Vector3f moon = new Vector3f(0, 1, 0).rotateX(sky.moonAngle).rotateY((float) Math.toRadians(-90));
+		b.putVec4(moon.x, moon.y, moon.z, overworld ? s.moonStyle.get().ordinal() : 0);
+		boolean stars = overworld && s.constellations.isOn();
+		// The lines draw themselves while night falls.
+		float drawn = !stars ? 0 : VoidComfort.still() ? 2 : Math.clamp((night - 0.45f) / 0.5f, 0.001f, 1);
+		b.putVec4(s.moonSize.floatValue(), s.moonHalo.floatValue(), s.constellationGlow.floatValue(), drawn);
+		Constellations.sky(sky.starAngle, stars && picture < 0.5f ? night * sky.rainBrightness : 0);
+		SkyReact.write(b);
 	}
 
 	private static void ensureTargets(int w, int h) {
@@ -185,7 +199,7 @@ public final class VoidSky {
 			GpuFormat.RGBA8_UNORM, w, h, 1, 1);
 		copyView = device.createTextureView(copyTexture);
 		if (config == null) {
-			config = new MappableRingBuffer(() -> "Kairo void sky", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 64 + 16 * 18);
+			config = new MappableRingBuffer(() -> "Kairo void sky", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 64 + 16 * 25);
 		}
 	}
 }

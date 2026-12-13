@@ -12,6 +12,8 @@ import dev.mordo.kairo.render.DeathFx;
 import dev.mordo.kairo.render.PortalGlow;
 import dev.mordo.kairo.render.HitTint;
 import dev.mordo.kairo.render.KineticNumbers;
+import dev.mordo.kairo.render.Constellations;
+import dev.mordo.kairo.render.SkyReact;
 import dev.mordo.kairo.render.VoidActionFx;
 import dev.mordo.kairo.render.VoidFx;
 import dev.mordo.kairo.render.VoidNoir;
@@ -67,11 +69,13 @@ public final class VoidPart implements KairoPart {
 					VoidFx.onKill(mid);
 					VoidNoir.onKill(mid);
 					VoidActionFx.onKill();
+					SkyReact.kill(mid);
 				}
 			}
 		});
 		// Auras, glyphs, trails, hit impacts and the block overlay, drawn into the world.
 		LevelRenderEvents.COLLECT_SUBMITS.register(VoidWorldFx::submit);
 		HudElementRegistry.addLast(ClientInfo.id("kinetic_numbers"), (g, delta) -> KineticNumbers.draw(g));
+		HudElementRegistry.addLast(ClientInfo.id("constellation_names"), (g, delta) -> Constellations.draw(g));
 	}
 }

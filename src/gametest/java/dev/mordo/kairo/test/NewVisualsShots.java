@@ -55,6 +55,7 @@ final class NewVisualsShots {
 			tour.scene();
 			section("config", this::config);
 			section("clouds", this::clouds);
+			section("sky", this::sky);
 			section("portals", this::portals);
 			section("death", this::death);
 		}
@@ -91,12 +92,12 @@ final class NewVisualsShots {
 	private void config() {
 		for (VoidSettings.Quality q : new VoidSettings.Quality[] {VoidSettings.Quality.HIGH, VoidSettings.Quality.INSANE}) {
 			String result = ctx.computeOnClient(mc -> {
-				vs.quality.set(q);
 				java.util.List<dev.mordo.kairo.core.settings.Setting<?>> all = vs.settings();
 				int from = all.indexOf(vs.shieldFlare);
 				int to = all.indexOf(vs.companionFirstPerson);
 				all.subList(from, to + 1).forEach(dev.mordo.kairo.core.settings.Setting::reset);
 				vs.playerTrail.set(VoidSettings.TrailStyle.NONE);
+				vs.quality.set(q);
 				dev.mordo.kairo.core.config.ConfigManager.save();
 				dev.mordo.kairo.core.config.ConfigManager.loadProfile(dev.mordo.kairo.core.config.ConfigManager.activeProfile());
 				StringBuilder changed = new StringBuilder();
@@ -109,10 +110,16 @@ final class NewVisualsShots {
 				String loaded = "quality " + vs.quality.get() + ", switched on by loading: [" + changed.toString().trim() + (trail ? " afterimage" : "") + "]";
 				vs.chooseQuality(q);
 				long on = all.subList(from, to + 1).stream().filter(s -> !s.getNormal().equals(s.getDefault())).count();
-				return loaded + ", after clicking the level: " + on + " on, quality " + vs.quality.get();
+				return loaded + ", after clicking the level: " + on + " on, quality " + vs.quality.get()
+					+ ", after changing one: " + changeOne();
 			});
 			dev.mordo.kairo.Kairo.LOGGER.info("CHECK old config {}: {}", q, result);
 		}
+	}
+
+	private String changeOne() {
+		vs.maceSlam.toggle();
+		return "quality " + vs.quality.get();
 	}
 
 	private void clouds() {
@@ -148,6 +155,93 @@ final class NewVisualsShots {
 		tour.command("tp @p ~ 193 ~ 180 5");
 		ctx.waitTicks(40);
 		shoot("clouds_glow_inside");
+	}
+
+	private void sky() {
+		tour.time(18000);
+		for (VoidSettings.MoonStyle m : VoidSettings.MoonStyle.values()) {
+			tour.scene(90, -78);
+			ctx.runOnClient(mc -> vs.moonStyle.set(m));
+			ctx.waitTicks(20);
+			shoot("moon_" + m.name().toLowerCase(Locale.ROOT));
+		}
+		ctx.runOnClient(mc -> {
+			vs.moonStyle.set(VoidSettings.MoonStyle.RINGED);
+			vs.cosmicSky.set(true);
+			vs.moonSize.set(2.0);
+		});
+		ctx.waitTicks(10);
+		shoot("moon_ringed_cosmic_big");
+		ctx.runOnClient(mc -> {
+			vs.moonSize.reset();
+			vs.moonStyle.set(VoidSettings.MoonStyle.CRESCENT);
+		});
+		tour.time(13200);
+		tour.scene(-90, -12);
+		tour.command("tp @p ~ ~45 ~");
+		ctx.runOnClient(mc -> mc.player.getAbilities().flying = true);
+		ctx.waitTicks(40);
+		shoot("moon_rising_dusk");
+		tour.time(18000);
+		ctx.runOnClient(mc -> {
+			vs.cosmicSky.set(false);
+			vs.constellations.set(true);
+			vs.constellationNames.set(true);
+		});
+		tour.hud(true);
+		// Minecraft's yaw is 0 south, clockwise: a compass direction is yaw + 180.
+		float[][] at = {{0, 44}, {52, 52}, {98, 34}, {156, 48}, {214, 36}, {285, 42}};
+		for (float[] a : at) {
+			tour.scene(a[0] - 180, -a[1]);
+			ctx.waitTicks(40);
+			shoot("constellation_" + (int) a[0]);
+		}
+		ctx.runOnClient(mc -> vs.cosmicSky.set(true));
+		tour.scene(180, -40);
+		ctx.waitTicks(30);
+		shoot("constellations_cosmic");
+		tour.time(21500);
+		ctx.waitTicks(30);
+		var ring = ctx.computeOnClient(mc -> dev.mordo.kairo.render.Constellations.where(0));
+		tour.scene((float) Math.toDegrees(Math.atan2(-ring.x, ring.z)), (float) -Math.toDegrees(Math.asin(ring.y)));
+		ctx.waitTicks(40);
+		shoot("constellations_later");
+		ctx.runOnClient(mc -> {
+			vs.cosmicSky.set(false);
+			vs.constellations.set(false);
+			vs.skyKillRipple.set(true);
+		});
+		tour.hud(false);
+		for (int t : new int[] {18000, 2000}) {
+			tour.time(t);
+			tour.scene(180, -25);
+			for (float age : new float[] {0.25f, 0.8f, 1.5f}) {
+				ctx.runOnClient(mc -> {
+					dev.mordo.kairo.render.SkyReact.testAge = age;
+					dev.mordo.kairo.render.SkyReact.sample();
+				});
+				ctx.waitTicks(4);
+				shoot("sky_ripple_" + t + "_" + Math.round(age * 100));
+			}
+			ctx.runOnClient(mc -> {
+				vs.skyKillRipple.set(false);
+				vs.skyTotemGlow.set(true);
+				dev.mordo.kairo.render.SkyReact.testAge = 5;
+			});
+			ctx.waitTicks(3);
+			ctx.runOnClient(mc -> {
+				dev.mordo.kairo.render.SkyReact.testAge = 0.5f;
+				dev.mordo.kairo.render.SkyReact.totem();
+			});
+			ctx.waitTicks(4);
+			shoot("sky_totem_" + t);
+			ctx.runOnClient(mc -> {
+				vs.skyKillRipple.set(true);
+				vs.skyTotemGlow.set(false);
+				dev.mordo.kairo.render.SkyReact.testAge = -1;
+			});
+		}
+		ctx.waitTicks(60);
 	}
 
 	/** A Nether portal {@code w} x {@code h} inside its frame, {@code ahead} blocks in front. */

@@ -17,6 +17,7 @@ abstract class VoidTotemMixin {
 	private void kairo$blast(ItemStack stack, RandomSource random, CallbackInfo ci) {
 		if (stack.has(DataComponents.DEATH_PROTECTION)) {
 			VoidFx.onTotemPop();
+			dev.mordo.kairo.render.SkyReact.totem();
 		}
 	}
 }

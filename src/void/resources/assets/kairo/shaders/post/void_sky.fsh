@@ -27,6 +27,11 @@ layout(std140) uniform SkyConfig {
     vec4 AtmoMisc;    // x strength, yz camera x/z (wrapped)
     vec4 SkyImg;      // custom sky picture: x how much shows, y brightness, z turn (radians), w keep sun/moon/stars
     vec4 AuroraCfg;   // x style (0 curtains, 1 ribbons), y colour (0 classic, 1 accent, 2 rainbow, 3 sunset), z brightness
+    vec4 Moon;        // xyz direction, w style (0 Minecraft's, 1 crescent, 2 ringed, 3 eclipse, 4 blood moon)
+    vec4 MoonCfg;     // x size, y halo strength, z constellations 0..1, w how far they're drawn (0..1), 2: no moving light
+    vec4 Ripples[3];  // reactive sky: where it started, w age 0..1 (above 1: none)
+    vec4 ReactCol;    // rgb ripple colour, w strength
+    vec4 Totem;       // x age of the gold glow 0..1 (below 0: none), y 1: a glow in place of the ripple
 };
 
 layout(location = 0) in vec2 texCoord;
@@ -388,6 +393,196 @@ vec3 synthSun(vec3 dir, out float cover) {
     return disc * cover + glow * (1.0 - inside);
 }
 
+// ---- moon styles ----
+
+// Your moon: rgb light, a how much it covers what's behind.
+vec4 moonStyle(vec3 dir, float night, float time) {
+    int style = int(Moon.w + 0.5);
+    vec3 m = normalize(Moon.xyz);
+    float facing = dot(dir, m);
+    if (style == 0 || facing < 0.35) {
+        return vec4(0.0);
+    }
+    vec3 t = vec3(0.0, 0.0, 1.0);
+    vec3 b = normalize(cross(t, m));
+    float size = 0.078 * MoonCfg.x;
+    vec2 p = vec2(dot(dir, t), dot(dir, b)) / facing / size;
+    float r = length(p);
+    float aa = max(fwidth(r), 0.001);
+    float halo = MoonCfg.y;
+    float disc = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
+    float shine = mix(0.35, 1.0, night);
+    float z = sqrt(max(0.0, 1.0 - r * r));
+    // Craters, in the moon's own place so they turn with it.
+    float seas = fbm(vec3(p * 1.9, 7.0), 4);
+    float pits = noise3(vec3(p * 6.5, 2.0));
+    vec3 rock = mix(vec3(0.93, 0.94, 0.98), vec3(0.60, 0.63, 0.72), smoothstep(0.42, 0.66, seas));
+    rock *= 0.86 + 0.2 * pits;
+    vec3 light = vec3(0.0);
+    float cover = 0.0;
+    if (style == 1) {
+        // A crescent, its dark side just showing, with light running off the lit edge.
+        vec2 q = vec2(0.766 * p.x + 0.643 * p.y, -0.643 * p.x + 0.766 * p.y);
+        float shade = length(q - vec2(0.46, 0.0)) / 0.93;
+        float lit = smoothstep(1.0 - aa * 1.5, 1.0 + aa * 1.5 + 0.05, shade);
+        light = (rock * (0.75 + 0.35 * smoothstep(1.0, 1.5, shade)) * lit + vec3(0.05, 0.06, 0.10) * (1.0 - lit)) * disc;
+        cover = disc * mix(0.75, 1.0, lit);
+        float side = 0.55 + 0.45 * clamp(-q.x / max(r, 0.001), -1.0, 1.0);
+        float out1 = max(r - 1.0, 0.0);
+        light += vec3(0.72, 0.82, 1.0) * (exp(-out1 * 2.4) * 0.55 * side + exp(-out1 * 0.75) * 0.20) * (1.0 - disc) * halo * shine;
+    } else if (style == 2) {
+        // A pale moon with a tilted ring: behind it at the top, in front at the bottom.
+        vec2 q = vec2(0.927 * p.x + 0.375 * p.y, -0.375 * p.x + 0.927 * p.y);
+        float ringR = length(vec2(q.x, q.y / 0.26));
+        float ring = smoothstep(1.42, 1.50, ringR) * (1.0 - smoothstep(2.28, 2.42, ringR));
+        ring *= 0.62 + 0.38 * sin(ringR * 27.0) * smoothstep(0.35, 0.05, fwidth(ringR) * 4.0);
+        ring *= 1.0 - 0.85 * smoothstep(0.05, 0.0, abs(ringR - 1.93));
+        light = rock * (0.5 + 0.5 * z) * disc;
+        cover = disc;
+        float front = q.y < 0.0 ? 1.0 : 1.0 - disc;
+        vec3 ringCol = mix(vec3(0.95, 0.86, 0.72), vec3(0.75, 0.80, 1.0), smoothstep(1.5, 2.3, ringR));
+        light = mix(light, ringCol * 0.95, ring * front * 0.85);
+        cover = max(cover, ring * front * 0.85);
+        light += vec3(0.80, 0.82, 1.0) * exp(-max(r - 1.0, 0.0) * 1.3) * 0.24 * (1.0 - cover) * halo * shine;
+    } else if (style == 3) {
+        // An eclipse: a black disc, a thin fiery rim and a corona streaming off it.
+        float a = atan(p.y, p.x);
+        float out1 = max(r - 1.0, 0.0);
+        vec2 round1 = p / max(r, 0.001);
+        float stream = fbm(vec3(round1 * 2.6, time * 0.03), 4);
+        float fine = noise3(vec3(round1 * 11.0, time * 0.05 + 4.0));
+        float corona = exp(-out1 * mix(3.6, 1.0, smoothstep(0.35, 0.75, stream))) * (0.55 + 0.45 * fine);
+        float rim = exp(-pow((r - 1.02) / 0.045, 2.0));
+        float bead = exp(-pow(length(p - vec2(0.72, 0.72)) / 0.12, 2.0));
+        cover = disc;
+        light = (mix(vec3(1.0, 0.93, 0.82), vec3(0.62, 0.72, 1.0), smoothstep(0.0, 1.6, out1)) * corona * 0.85 * halo
+            + vec3(1.0, 0.72, 0.45) * rim * 0.9 + vec3(1.0, 0.95, 0.85) * bead * 1.1 * min(halo, 1.2)) * (1.0 - disc * 0.97) * mix(0.6, 1.0, night);
+    } else {
+        // A blood moon: deep red, darker seas, a red breath of light round it.
+        vec3 red = mix(vec3(0.98, 0.30, 0.18), vec3(0.42, 0.05, 0.05), smoothstep(0.38, 0.66, seas));
+        light = red * (0.45 + 0.55 * z) * (0.86 + 0.2 * pits) * disc;
+        cover = disc;
+        float out1 = max(r - 1.0, 0.0);
+        light += vec3(0.95, 0.13, 0.08) * (exp(-out1 * 2.0) * 0.42 + exp(-out1 * 0.6) * 0.20) * (1.0 - disc) * halo * shine;
+    }
+    // By day it's as faint as Minecraft's own.
+    float there = smoothstep(-0.12, 0.02, dir.y);
+    return vec4(light, cover * mix(0.45, 1.0, night)) * there;
+}
+
+// ---- constellations: Kairo's own figures, between stars that brighten for them ----
+
+const int FIGURE_AT[7] = int[](0, 10, 16, 25, 32, 41, 53);
+const vec4 FIGURES[53] = vec4[](
+    vec4(0.67, 0.06, 0.28, 0.45), vec4(0.28, 0.45, -0.28, 0.45), vec4(-0.28, 0.45, -0.67, 0.06), vec4(-0.67, 0.06, -0.67, -0.50),
+    vec4(-0.67, -0.50, -0.28, -0.89), vec4(-0.28, -0.89, 0.28, -0.89), vec4(0.28, -0.89, 0.67, -0.50), vec4(0.67, -0.50, 0.67, 0.06),
+    vec4(0.28, 0.45, 0.00, 0.95), vec4(0.00, 0.95, -0.28, 0.45), vec4(0.50, 0.87, 0.24, 0.67), vec4(0.24, 0.67, -0.34, -0.34),
+    vec4(0.50, 0.87, 0.47, 0.54), vec4(0.47, 0.54, -0.11, -0.47), vec4(-0.62, -0.14, 0.16, -0.59), vec4(-0.23, -0.37, -0.50, -0.84),
+    vec4(0.00, 1.00, 0.45, 0.36), vec4(0.45, 0.36, 0.45, -0.36), vec4(0.45, -0.36, 0.00, -1.00), vec4(0.00, -1.00, -0.45, -0.36),
+    vec4(-0.45, -0.36, -0.45, 0.36), vec4(-0.45, 0.36, 0.00, 1.00), vec4(-0.45, 0.36, 0.00, 0.10), vec4(0.00, 0.10, 0.45, 0.36),
+    vec4(0.00, 0.10, 0.00, -1.00), vec4(-0.68, -0.50, -0.88, 0.40), vec4(-0.88, 0.40, -0.40, -0.05), vec4(-0.40, -0.05, 0.00, 0.75),
+    vec4(0.00, 0.75, 0.40, -0.05), vec4(0.40, -0.05, 0.88, 0.40), vec4(0.88, 0.40, 0.68, -0.50), vec4(0.68, -0.50, -0.68, -0.50),
+    vec4(0.78, 0.17, 0.36, 0.72), vec4(0.36, 0.72, -0.34, 0.73), vec4(-0.34, 0.73, -0.78, 0.19), vec4(-0.78, 0.19, -0.63, -0.49),
+    vec4(-0.63, -0.49, -0.01, -0.80), vec4(-0.01, -0.80, 0.62, -0.51), vec4(0.62, -0.51, 0.78, 0.17), vec4(-0.40, 0.14, -0.20, 0.42),
+    vec4(-0.20, 0.42, 0.12, 0.46), vec4(-0.34, 0.90, 0.34, 0.90), vec4(0.34, 0.90, 0.36, 0.40), vec4(0.36, 0.40, -0.36, 0.40),
+    vec4(-0.36, 0.40, -0.34, 0.90), vec4(-0.36, 0.40, -0.90, 0.62), vec4(-0.90, 0.62, -0.26, -0.05), vec4(0.36, 0.40, 0.90, 0.62),
+    vec4(0.90, 0.62, 0.26, -0.05), vec4(-0.26, -0.05, -0.16, -0.62), vec4(-0.16, -0.62, 0.00, -0.95), vec4(0.00, -0.95, 0.16, -0.62),
+    vec4(0.16, -0.62, 0.26, -0.05)
+);
+const vec3 FIGURE_DIR[6] = vec3[](
+    vec3(-0.7193, -0.6947, 0.0000),
+    vec3(-0.3790, -0.7880, 0.4851),
+    vec3(0.1154, -0.5592, 0.8210),
+    vec3(0.6113, -0.7431, 0.2722),
+    vec3(0.6707, -0.5878, -0.4524),
+    vec3(-0.1923, -0.6691, -0.7178)
+);
+
+vec3 constellations(vec3 starDir, float strength, float time) {
+    vec3 total = vec3(0.0);
+    const float SIZE = 0.155;
+    bool still = MoonCfg.w > 1.5;
+    float drawn = still ? 1.0 : MoonCfg.w;
+    float pixel = length(fwidth(starDir));
+    for (int f = 0; f < 6; f++) {
+        vec3 c = FIGURE_DIR[f];
+        float facing = dot(starDir, c);
+        if (facing < 0.965) {
+            continue;
+        }
+        // Its "up" is the world's up at midnight.
+        vec3 up = normalize(vec3(0.0, -1.0, 0.0) - c * dot(vec3(0.0, -1.0, 0.0), c));
+        vec3 right = cross(c, up);
+        vec2 p = vec2(dot(starDir, right), dot(starDir, up)) / facing / SIZE;
+        float px = max(pixel / SIZE, 0.0005);
+        float line = 0.0;
+        float glow = 0.0;
+        float star = 0.0;
+        float halo = 0.0;
+        int from = FIGURE_AT[f];
+        int count = FIGURE_AT[f + 1] - from;
+        for (int i = 0; i < count; i++) {
+            vec4 s = FIGURES[from + i];
+            // Night falls and the lines draw themselves, one after another.
+            float done = clamp(drawn * (float(count) + 1.5) - float(i), 0.0, 1.0);
+            vec2 along = s.zw - s.xy;
+            float len = length(along);
+            float h = clamp(dot(p - s.xy, along) / (len * len), 0.0, 1.0);
+            float d = length(p - s.xy - along * h);
+            if (h <= done && done > 0.0) {
+                // A little gap at each star, and a light that runs along the figure now and then.
+                float gap = smoothstep(0.05, 0.10, min(h, 1.0 - h) * len);
+                float run = still ? 0.0 : exp(-pow((fract(time * 0.05 + float(f) * 0.37) * float(count) * 2.5 - float(i) - h) * 1.6, 2.0));
+                line = max(line, (1.0 - smoothstep(px * 0.35, px * 1.35, d)) * gap * (0.55 + run));
+                glow = max(glow, exp(-d / 0.022) * gap * (0.16 + 0.5 * run));
+            }
+            float e = min(length(p - s.xy), length(p - s.zw));
+            float big = 0.75 + 0.5 * hash1(float(from + i) * 3.7);
+            float breathe = still ? 1.0 : 0.85 + 0.15 * sin(time * 1.3 + float(from + i) * 2.4);
+            star = max(star, exp(-pow(e / max(0.017 * big, px * 0.9), 2.0)) * breathe);
+            halo = max(halo, exp(-e / 0.035) * 0.35);
+        }
+        total += vec3(0.70, 0.82, 1.0) * (line * 0.9 + glow) * MoonCfg.z + vec3(0.92, 0.96, 1.0) * (star * 1.2 + halo * 0.8);
+    }
+    return total * strength;
+}
+
+// ---- reactive sky ----
+
+vec3 reactive(vec3 dir, vec3 color, float night) {
+    float strength = ReactCol.w * mix(0.75, 1.0, night);
+    for (int i = 0; i < 3; i++) {
+        float age = Ripples[i].w;
+        if (age > 1.0) {
+            continue;
+        }
+        float fade = (1.0 - age) * (1.0 - age);
+        float light;
+        if (Totem.y > 0.5) {
+            light = smoothstep(0.0, 0.25, age) * (1.0 - smoothstep(0.3, 1.0, age)) * 0.35;
+        } else {
+            // A front of light with a fainter one behind it, quick at first, widening as it goes.
+            float angle = acos(clamp(dot(dir, normalize(Ripples[i].xyz)), -1.0, 1.0));
+            float reach = (1.0 - pow(1.0 - age, 1.7)) * 2.7;
+            float width = 0.05 + 0.16 * age;
+            float k = (angle - reach) / width;
+            float k2 = (angle - reach * 0.72) / (width * 0.7);
+            float tail = k < 0.0 ? exp(k * 0.55) * 0.30 * smoothstep(0.0, -1.6, k) : 0.0;
+            light = (exp(-k * k) + 0.45 * exp(-k2 * k2) + tail) * fade * 0.85;
+            light += exp(-angle * 5.0) * pow(1.0 - age, 4.0) * 0.8;
+        }
+        light = clamp(light * strength, 0.0, 1.0);
+        color = mix(color, ReactCol.rgb, light * 0.55) + ReactCol.rgb * light * 0.35;
+    }
+    if (Totem.x >= 0.0) {
+        float up = smoothstep(0.0, 0.12, Totem.x) * (1.0 - smoothstep(0.25, 1.0, Totem.x));
+        float light = clamp(up * strength * (0.75 - 0.35 * clamp(dir.y, 0.0, 1.0)), 0.0, 1.0);
+        vec3 gold = mix(vec3(1.0, 0.62, 0.16), vec3(1.0, 0.86, 0.45), clamp(dir.y * 1.5, 0.0, 1.0));
+        color = mix(color, gold, light * 0.6) + gold * light * 0.15;
+    }
+    return color;
+}
+
 void main() {
     vec2 uv = texCoord;
     vec3 color = texture(InSampler, uv).rgb;
@@ -485,6 +680,14 @@ void main() {
             }
         }
         int feature = int(AtmoFx.z + 0.5);
+        if (MoonCfg.w > 0.0 && night > 0.001 && SkyImg.x < 0.5 && AtmoLow.w < 0.5) {
+            color += constellations(rotX(rotY(dir, PI * 0.5), -Flags2.w), night * clear, time);
+        }
+        if (Moon.w > 0.5 && layers && feature != 1) {
+            vec4 moon = moonStyle(dir, night, time) * clear * (1.0 - AtmoLow.w);
+            color = color * (1.0 - moon.a) + moon.rgb;
+        }
+        color = reactive(dir, color, night);
         if (feature == 1) {
             float cover;
             vec3 moon = bloodMoon(dir, cover);

@@ -226,12 +226,21 @@ public final class ConfigManager {
 
 	/** Loading bypassed listeners, so tell everything about its (possibly new) values once. */
 	private static void afterLoad() {
+		notifying = true;
 		for (SettingHolder holder : ModuleManager.allHolders()) {
 			for (Setting<?> setting : holder.settings()) {
 				setting.notifyEffectiveChanged();
 			}
 		}
+		notifying = false;
 		ModuleManager.syncAll();
+	}
+
+	private static boolean notifying;
+
+	/** True while settings are told their values because a profile loaded, not because the player changed them. */
+	public static boolean isNotifyingLoad() {
+		return notifying;
 	}
 
 	/** Returns null (after backing the file up) if the file isn't valid JSON. */
