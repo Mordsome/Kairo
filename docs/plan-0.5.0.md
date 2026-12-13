@@ -5,7 +5,7 @@ plan and the running checklist, so a new session can carry on.
 
 ## Part 0: nothing lost
 
-- [ ] Commit the unreleased local work on the branch first: "Kairo 0.4.1" (text per surface, liquid glass, Pointer) and
+- [x] Commit the unreleased local work on the branch first: "Kairo 0.4.1" (text per surface, liquid glass, Pointer) and
       "Kairo 0.4.2" (click on release), from the local copies, keeping what GitHub changed at the 0.4.0 release
       (`build.yml`, `CHANGELOG.md`, the 0.4.0 notes). Includes the Kairo Addons session's test tours.
 
@@ -148,9 +148,9 @@ Kairo's build or release.
 
 ## Checklist
 
-- [ ] P1 Same names, colours (ice #7FD8FF, violet #B07BFF, orange #FF9A52), logo, fonts, addon names/summaries and full
+- [x] P1 Same names, colours (ice #7FD8FF, violet #B07BFF, orange #FF9A52), logo, fonts, addon names/summaries and full
       versions in the client, launcher, catalogue and both websites
-- [ ] P1 CLAUDE.md in each repo (what it is, how it links to the other two, build/test, release order)
+- [x] P1 CLAUDE.md in each repo (what it is, how it links to the other two, build/test, release order)
 - [x] P3 Picture test: one fixed scene; a JPEG (~480x270) for every preset, atmosphere, sky, filter, menu style, HUD
       preset and setup card; Void-only pictures only in the Void jar; build fails on a missing picture; lazy loading;
       drawn art deleted
@@ -211,9 +211,18 @@ All Void only, off by default. A quality level changes them only when the player
 (`VoidSettings.chooseQuality`), never when a saved level loads.
 
 - [x] The intro: rift 0-2.5 s, five cuts to 4.05 s, slam 4.4 s, button 5 s, carries on at 8 s
-- [ ] Groundwork: the level rule, `Try it`, the picture test
-- [ ] Clouds, Moon, Constellations, Reactive sky
-- [ ] Shield flare, Mace slam, Bow charge, Death and respawn
-- [ ] XP glow, Portal glow
-- [ ] Elytra trails, Teleport warp, Afterimage, Companion
-- [ ] Checks: each one in game, Sodium, master switch, levels, old configs, frame rate; docs
+- [x] Groundwork: the level rule, `Try it`, the picture test
+- [x] Clouds, Moon, Constellations, Reactive sky
+- [x] Shield flare, Mace slam, Bow charge, Death and respawn
+- [x] XP glow, Portal glow
+- [x] Elytra trails, Teleport warp, Afterimage, Companion
+- [x] Checks: each one in game, Sodium, master switch, levels, old configs, frame rate; docs
+
+Rows: 31 became 38 (Shield flare, Mace slam, Death and respawn, XP glow, Portal glow, Reactive sky, Companion). Checked in
+game with `NewVisualsShots` (build/tour-050 and build/tour-050-new, sections `config clouds sky portals menu modes fps
+world you combat death`): each visual, its row and preview, Fewer flashes, Reduce motion, PvP mode, Improved Transparency,
+Visuals off, with and without Sodium 0.9.2, and an older config. Frame rate in the same spot: Low 850, Medium 745,
+High 570, Insane 530 (595 without the new ones). New pictures only: `build/pictures-new` with the picture test.
+
+Still open from the earlier parts: Nametags and Sound pack have an icon instead of a picture, the kill-streak crown has no
+preview, and Part 5 / P7 (versions are set; the KairoVoid README, websites, test matrix, hand-over and release are left).

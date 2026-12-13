@@ -112,11 +112,11 @@ final class FeatureShots {
 	/** build/tour-050-tabs, Void only: every effect in every group, every Interface section, and the other new pages. */
 	private void everyVoidTab() {
 		String[][] groups = {
-			{"combat", "Hit effects", "Hit feel", "Damage numbers", "Kills", "Crystals", "Sound pack", "Totem blast", "Light particles"},
+			{"combat", "Hit effects", "Hit feel", "Damage numbers", "Kills", "Crystals", "Shield flare", "Mace slam", "Death and respawn", "Sound pack", "Totem blast", "Light particles"},
 			{"hand", "Attack animation", "Mining animation", "Inspect", "Weapon light", "Held item"},
-			{"world", "Ambient lights", "Block effects", "Block overlay", "Projectile trails", "Item physics", "Explosions", "Nametags"},
-			{"sky", "Sky", "Sky wonders", "Atmosphere"},
-			{"you", "Aura", "Player trail", "Your look", "Movement effects"},
+			{"world", "Ambient lights", "Block effects", "Block overlay", "XP glow", "Portal glow", "Projectile trails", "Item physics", "Explosions", "Nametags"},
+			{"sky", "Sky", "Sky wonders", "Reactive sky", "Atmosphere"},
+			{"you", "Aura", "Player trail", "Your look", "Movement effects", "Companion"},
 			{"screen", "Colour filter", "Lens", "Motion", "Low health"}};
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);

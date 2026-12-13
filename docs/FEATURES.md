@@ -21,7 +21,7 @@ What it adds is in the game itself, every part of it switchable in Visuals:
   pick: its picture, what it does in full, and its options. Groups: Favourites, Presets (a gallery of pictures, with
   Copy my look and Paste a look), Combat, Hand, World, Sky, You and Screen, then Client → Interface as one page with
   sections (Colours or Theme, Ring, HUD, Menus, Size, Motion, and a section for each addon tab). Related visuals share
-  one row (31 rows): Hit effects, Hit feel, Kills, Crystals, Weapon light, Held item, Ambient lights, Block effects,
+  one row (38 rows): Hit effects, Hit feel, Kills, Crystals, Weapon light, Held item, Ambient lights, Block effects,
   Sky, Sky wonders, Aura, Movement effects, Lens and Motion each have one switch for the whole row (on while any part
   is on; off and on again brings back the same parts) and a switch or style picker per part in the detail. Atmosphere
   and Crystal style are picked from pictures. At the top: the switch for every visual (J), the "N on" pill (click it
@@ -39,6 +39,30 @@ What it adds is in the game itself, every part of it switchable in Visuals:
   menus have drifting light behind them, and the Right Shift ring is just the ring, breathing, with lights orbiting it.
 - **Sky:** at night a nebula band, a turning spiral galaxy, a ringed planet, twinkling stars and shooting stars, aurora
   curtains in the north; deeper sunrises and sunsets; distant land fading into a sky-coloured haze.
+- **New in 0.5.0**, all off until you turn them on or click a quality level, all only on your screen:
+  - **Shield flare** (Combat): a honeycomb of light on your shield while it's raised (or only when you block), lit
+    outwards from the side the hit came from.
+  - **Mace slam** (Combat): a smash cracks the ground with light, shards fly up and a wave rolls out, bigger the further you
+    fell. A slider for the shards.
+  - **Bow charge** (Hand, Weapon light): light gathers at the arrow's tip as you draw a bow or load a crossbow, rings close when
+    it's full, and it bursts when you let go.
+  - **Death and respawn** (Combat): three switches. Shatter breaks the last thing you saw into shards; the restyled death screen
+    has the same message, score and buttons as Minecraft's; the respawn beam brings you back in light.
+  - **XP glow** (World): orbs as Motes or Stars that trail behind as they fly to you, and a ring when you level up.
+  - **Portal glow** (World): a slow vortex in Nether portals; a deeper starfield with light rising on End portals and gateways.
+  - **Moon** (Sky): Glowing crescent, Ringed moon, Eclipse or Blood moon, with size and halo. It keeps the moon's phase.
+  - **Clouds** (Sky): Soft glow or Neon edges on Minecraft's own clouds, Fancy and Fast.
+  - **Constellations** (Sky wonders): star pictures in thin lines at night, their names on if you like.
+  - **Reactive sky** (Sky): a ripple of light on a kill, a slow golden glow when a totem saves you.
+  - **Elytra trails** (You, Movement effects): Ribbons, Contrails or Sparks from the wingtips, yours only or everyone's, with a
+    burst on each rocket.
+  - **Teleport warp** (You, Movement effects): the spot you left falls in on itself and light bursts where your ender pearl
+    lands. The screen warp and the Landing ring (it was in Projectile trails) have their own switches.
+  - **Afterimage** (You, Player trail): fading copies of you as you run.
+  - **Companion** (You): an Orb, Crystal or Wisp by your shoulder. It pulses when you hit and turns gold when a totem saves
+    you. Hidden in first person unless you turn that on.
+  - **Comfort:** Fewer flashes turns bursts and the shatter into fades; Reduce motion takes away the screen warp and rolling
+    waves; PvP mode hides the companion and afterimages and keeps the rest small.
 - **Presets:** a whole look in one click (accent, atmosphere, HUD style, how round corners are, crystal style):
   Void, Frostbite, Hellfire, Nebula, Sakura, Retrowave, Abyssal, Venom, Bloodline, Thunder and Clean.
 - **Crystals:** end crystals as Prism (glowing glass with orbiting rings), Void core, Plasma or Hologram, and a pop of
@@ -172,7 +196,8 @@ section; in Kairo Void, beside the list). Only one runs at a time, only while yo
   glyphs, your look, footsteps, rush streaks, jump effects), your first-person hand (attack, mining and inspect
   animations, swing trail, energy blades, weapon aura, held item glow, Item Scale), a practice zombie that takes hits
   and dies (hit particles, impacts, crit sparks, hit colour, hit echo, white flash, hit-stop, damage numbers, kill
-  effects), a totem pop (Totem Pops, Totem Changer), an end crystal, an arrow in flight and items falling. Drag to
+  effects), a raised shield taking hits, a mace smash, a bow being drawn, you gliding, teleporting, respawning and
+  gathering XP, a totem pop (Totem Pops, Totem Changer), an end crystal, an arrow in flight and items falling. Drag to
   turn the scenes that turn.
 - **2D previews**: Hotbar and Saturation show your real HUD, zoomed in. Chat shows a few sample lines in a chat box
   of its own, with your timestamps, stacking and background (your real chat is never touched). Inventory shows your
@@ -415,7 +440,7 @@ Since 0.4.0, plain Kairo's **animations** (attack, mining and inspect animations
 **combat effects** (hit particles, kill effects, damage numbers, edge flash, sound packs) come with the **Animations**
 and **Combat Effects** addons. Without them those parts are simply not there (no Visuals sections, no keys); your
 choices are kept and come back as they were with the addon. Kairo Void has all of it built in. Since 0.5.0 these
-addons carry the code themselves (so plain Kairo is 10% smaller), and **Music** (Now Playing, the Music Visualiser and
+addons carry the code themselves (so plain Kairo has less of it), and **Music** (Now Playing, the Music Visualiser and
 the music emotes) is an addon in both editions. Each is made for one Kairo version (0.5.0's are 2.5.0); one for
 another version is skipped with a note to update it in the Kairo Launcher, and the in-game updater updates them
 together with Kairo.

@@ -4,14 +4,17 @@
 
 Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
 
-- **Each jar carries only what it uses:** plain Kairo is 10% smaller than 0.4.2 (1.85 MB, with the new previews). Animations, Combat Effects and Music
-  are part addons with their own code (`kairo-addon-*-2.5.0.jar`, made for exactly Kairo 0.5.0). Kairo Void has
+- **Each jar carries only what it uses:** plain Kairo has less code than 0.4.2 (its jar is 3.2 MB because of the real
+  pictures; Kairo Void's is 9.3 MB). Animations, Combat Effects and Music are part addons with their own code (`kairo-addon-*-2.5.0.jar`, made for exactly Kairo 0.5.0). Kairo Void has
   Animations and Combat Effects built in; Music is an addon in both editions. A part for another Kairo version is
   skipped with a toast; settings stay where they were, so choices come back with the part. Kairo Void reaches the main
   menu faster and runs at more FPS in the test world (751 to 1079).
-- **Kairo Void Visuals page:** a list beside its detail, 31 rows instead of 99 cards (related visuals share a row,
+- **Kairo Void Visuals page:** a list beside its detail, 38 rows instead of 99 cards (related visuals share a row,
   each part keeps its own switch or style), fewer groups, Presets as a gallery, search that knows old names, an
   "N on" filter. Favourites, presets, share codes and configs carry over.
+- **14 new Kairo Void visuals**, all off by default: Shield flare, Mace slam, Bow charge, Death and respawn, XP glow,
+  Portal glow, Moon, Clouds, Constellations, Reactive sky, Elytra trails, Teleport warp, Afterimage and Companion.
+  Clicking a quality level sets them; loading an older config never does. A shorter Void intro (8 seconds).
 - **Live previews:** a 3D stage (picture in picture) with block, player, hand, practice zombie, end crystal, arrow and
   dropped-item scenes, drawn by the effects' own code in a scope of their own (light particles, impacts, trails and
   ripples never mix with the world's). 2D previews draw the real HUD (`HudSlice`), a chat box of their own and the
@@ -20,6 +23,8 @@ Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
   Reduce motion and Fewer flashes respected.
 - **Sockets (still version 1):** `AddonRegistrar.preview(id, Previewable)` and `scene(modId, Supplier)` give an
   addon's mod or Visuals tab a preview. Both are default methods, so older addons are untouched.
+- **Improved Transparency:** see-through Kairo render types have their own pipelines for it (Your look: Hologram stopped the
+  game there), and the Void sky keeps the depth of solid things, so it isn't painted over the ground near faint lights.
 - **Fixes:** no HUD behind Kairo Void's menus; default HUD places stack clear of each other at any size (a game test
   checks 50% to 200%); Crosshair preview fits and is clipped; the full version everywhere; mod cards open settings
   without a gear; the PvP section is folded ("In PvP mode · n changed"); keybinds grouped with duplicate keys marked;

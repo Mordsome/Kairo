@@ -277,7 +277,9 @@ public class VisualTour implements FabricClientGameTest {
 		input.pressKey(key(InputConstants.KEY_ESCAPE)); // drop search focus
 		ctx.waitTicks(12);
 
-		click(input, 658, 244); // gear on the first card (Keystrokes)
+		// Each HUD mod with its own style, so Keystrokes shows its own colours.
+		ctx.runOnClient(mc -> dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.hud.SharedHudStyle.class).toggle());
+		click(input, 953, 244); // the second card (Keystrokes; HUD style is first)
 		ctx.waitTicks(14);
 		ctx.takeScreenshot("34_mod_settings");
 
