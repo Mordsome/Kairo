@@ -18,6 +18,8 @@ import java.util.Locale;
  * lists what to shoot, separated by spaces ("clouds portals death"); an empty one shoots everything.
  */
 final class NewVisualsShots {
+	private static final int LEFT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+	private static final int RIGHT = com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 	private ClientGameTestContext ctx;
 	private PictureTour tour;
 	private TestSingleplayerContext world;
@@ -47,6 +49,7 @@ final class NewVisualsShots {
 				tour.command("gamerule " + rule + " false");
 			}
 			tour.command("weather clear");
+			tour.command("difficulty easy");
 			tour.time(2000);
 			world.getConnection().waitForChunksRender();
 			ctx.waitTicks(40);
@@ -57,6 +60,7 @@ final class NewVisualsShots {
 			section("clouds", this::clouds);
 			section("sky", this::sky);
 			section("portals", this::portals);
+			section("combat", this::combat);
 			section("death", this::death);
 		}
 	}
@@ -122,6 +126,12 @@ final class NewVisualsShots {
 		return "quality " + vs.quality.get();
 	}
 
+	/** Straight up from the scene's place. */
+	private void up(int blocks, float yaw, float pitch) {
+		int y = tour.ground(PictureTour.SCENE_X, PictureTour.SCENE_Z) + blocks;
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f %.1f %.1f", PictureTour.SCENE_X + 0.5, y, PictureTour.SCENE_Z + 0.5, yaw, pitch));
+	}
+
 	private void clouds() {
 		for (CloudStatus status : new CloudStatus[] {CloudStatus.FANCY, CloudStatus.FAST}) {
 			ctx.runOnClient(mc -> mc.options.cloudStatus().set(status));
@@ -145,14 +155,14 @@ final class NewVisualsShots {
 		ctx.runOnClient(mc -> vs.cloudColor.reset());
 		// From above, and inside one.
 		tour.time(2000);
-		tour.command("tp @p ~ 215 ~ 180 25");
+		up(134, 180, 25);
 		ctx.runOnClient(mc -> mc.player.getAbilities().flying = true);
 		ctx.waitTicks(40);
 		shoot("clouds_neon_above");
 		ctx.runOnClient(mc -> vs.cloudStyle.set(VoidSettings.CloudStyle.GLOW));
 		ctx.waitTicks(10);
 		shoot("clouds_glow_above");
-		tour.command("tp @p ~ 193 ~ 180 5");
+		up(112, 180, 5);
 		ctx.waitTicks(40);
 		shoot("clouds_glow_inside");
 	}
@@ -178,7 +188,7 @@ final class NewVisualsShots {
 		});
 		tour.time(13200);
 		tour.scene(-90, -12);
-		tour.command("tp @p ~ ~45 ~");
+		up(45, -90, -12);
 		ctx.runOnClient(mc -> mc.player.getAbilities().flying = true);
 		ctx.waitTicks(40);
 		shoot("moon_rising_dusk");
@@ -279,6 +289,110 @@ final class NewVisualsShots {
 		}
 	}
 
+	private void combat() {
+		ctx.runOnClient(mc -> {
+			vs.shieldFlare.set(true);
+			vs.bowCharge.set(true);
+			vs.maceSlam.set(true);
+		});
+		tour.hud(true);
+		tour.command("gamemode survival");
+		tour.command("item replace entity @p weapon.offhand with shield");
+		ctx.waitTicks(10);
+		ctx.getInput().holdMouse(RIGHT);
+		ctx.waitTicks(15);
+		shoot("shield_raised");
+		// A zombie to the left really hits it.
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+		for (double side : new double[] {-2, 0.4}) {
+			var at = tour.ahead(side < -1 ? 0.6 : 1.6, side);
+			int id = world.getServer().computeOnServer(server -> {
+				var z = net.minecraft.world.entity.EntityTypes.ZOMBIE.create(server.overworld(), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+				z.snapTo(at.x, at.y, at.z, 0, 0);
+				z.setNoAi(true);
+				z.setSilent(true);
+				server.overworld().addFreshEntity(z);
+				return z.getId();
+			});
+			ctx.waitTicks(5);
+			world.getServer().runOnServer(server -> {
+				var z = (net.minecraft.world.entity.LivingEntity) server.overworld().getEntity(id);
+				var p = server.getPlayerList().getPlayers().getFirst();
+				p.getAbilities().invulnerable = false;
+				boolean hurt = p.hurtServer(server.overworld(), server.overworld().damageSources().mobAttack(z), 4);
+				dev.mordo.kairo.Kairo.LOGGER.info("CHECK shield: blocking {}, hurt {}, health {}, invulnerable {}, shield damage {}", p.isBlocking(), hurt,
+					p.getHealth(), p.getAbilities().invulnerable, p.getOffhandItem().getDamageValue());
+			});
+			ctx.waitTicks(2);
+			shoot("shield_hit_" + (side < -1 ? "left" : "front"));
+			ctx.waitTicks(4);
+			shoot("shield_hit_" + (side < -1 ? "left" : "front") + "_later");
+			tour.clearMobs();
+			tour.scene();
+			tour.command("gamemode survival");
+			ctx.waitTicks(5);
+		}
+		ctx.getInput().releaseMouse(RIGHT);
+		tour.command("item replace entity @p weapon.offhand with air");
+		tour.command("give @p arrow 64");
+		tour.hold("bow");
+		ctx.waitTicks(15);
+		ctx.getInput().holdMouse(RIGHT);
+		ctx.waitTicks(10);
+		shoot("bow_half");
+		ctx.waitTicks(12);
+		shoot("bow_full");
+		ctx.waitTicks(10);
+		shoot("bow_held");
+		ctx.getInput().releaseMouse(RIGHT);
+		ctx.waitTicks(3);
+		shoot("bow_shot");
+		tour.hold("crossbow");
+		ctx.waitTicks(15);
+		ctx.getInput().holdMouse(RIGHT);
+		ctx.waitTicks(18);
+		shoot("crossbow_loading");
+		ctx.waitTicks(10);
+		shoot("crossbow_full");
+		ctx.getInput().releaseMouse(RIGHT);
+		ctx.waitTicks(10);
+		shoot("crossbow_loaded");
+		ctx.getInput().pressMouse(RIGHT);
+		ctx.waitTicks(2);
+		shoot("crossbow_shot");
+		// A real smash: up in the air with a mace, down onto a zombie.
+		for (int height : new int[] {4, 14}) {
+			tour.scene(PictureTour.YAW, 35);
+			tour.command("gamemode survival");
+			tour.command("effect give @p resistance 30 4 true");
+			tour.hold("mace");
+			int id = tour.dummy(1.6, 20);
+			up(height, 180, 60);
+			for (int i = 0; i < 80; i++) {
+				boolean near = ctx.computeOnClient(mc -> mc.player.fallDistance > 2 && mc.level.getEntity(id) != null && mc.player.distanceTo(mc.level.getEntity(id)) < 2.9);
+				if (near) {
+					ctx.runOnClient(mc -> mc.gameMode.attack(mc.player, mc.level.getEntity(id)));
+					break;
+				}
+				ctx.waitTick();
+			}
+			ctx.waitTicks(3);
+			shoot("mace_" + height + "_first");
+			ctx.waitTicks(5);
+			shoot("mace_" + height + "_after");
+			ctx.waitTicks(25);
+			dev.mordo.kairo.Kairo.LOGGER.info("CHECK mace {}: target {}", height, ctx.computeOnClient(mc -> String.valueOf(mc.level.getEntity(id))));
+			tour.clearMobs();
+			tour.scene(PictureTour.YAW, 25);
+			ctx.runOnClient(mc -> dev.mordo.kairo.render.MaceSlam.sample());
+			ctx.waitTicks(height == 4 ? 3 : 9);
+			shoot("mace_sample_" + height);
+			ctx.waitTicks(30);
+		}
+		tour.command("clear @p");
+		tour.hud(false);
+	}
+
 	private void death() {
 		for (float age : new float[] {0.1f, 0.23f, 0.45f, 0.65f, 0.9f}) {
 			tour.scene();
@@ -301,6 +415,42 @@ final class NewVisualsShots {
 			});
 			ctx.waitTicks(30);
 		}
+		// The restyled screen: waiting, ready, and the pointer on Respawn; then the beam.
+		ctx.runOnClient(mc -> {
+			vs.deathShatter.set(false);
+			vs.deathScreen.set(true);
+			vs.respawnBeam.set(true);
+		});
+		tour.scene();
+		tour.command("gamemode survival");
+		ctx.waitTicks(5);
+		tour.command("kill @p");
+		ctx.waitFor(mc -> mc.gui.screen() instanceof DeathScreen);
+		ctx.waitTicks(8);
+		shoot("death_screen_waiting");
+		ctx.waitTicks(25);
+		shoot("death_screen_ready");
+		ctx.getInput().setCursorPos(800, 900 / 4.0 + 82 * ctx.computeOnClient(mc -> mc.getWindow().getGuiScale()));
+		ctx.waitTicks(5);
+		shoot("death_screen_hover");
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+		ctx.getInput().pressMouse(LEFT);
+		ctx.waitFor(mc -> mc.player != null && !mc.player.isDeadOrDying());
+		ctx.getInput().setCursorPos(4, 4);
+		ctx.waitTicks(9);
+		shoot("respawn_beam_1");
+		ctx.waitTicks(8);
+		shoot("respawn_beam_2");
+		ctx.waitTicks(10);
+		shoot("respawn_beam_3");
+		ctx.waitTicks(40);
+		ctx.runOnClient(mc -> {
+			mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON);
+			DeathFx.sample();
+		});
+		ctx.waitTicks(10);
+		shoot("respawn_beam_first_person");
+		ctx.waitTicks(40);
 		tour.hud(false);
 	}
 }

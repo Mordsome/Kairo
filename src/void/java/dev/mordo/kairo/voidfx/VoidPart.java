@@ -13,6 +13,7 @@ import dev.mordo.kairo.render.PortalGlow;
 import dev.mordo.kairo.render.HitTint;
 import dev.mordo.kairo.render.KineticNumbers;
 import dev.mordo.kairo.render.Constellations;
+import dev.mordo.kairo.render.MaceSlam;
 import dev.mordo.kairo.render.SkyReact;
 import dev.mordo.kairo.render.VoidActionFx;
 import dev.mordo.kairo.render.VoidFx;
@@ -37,6 +38,7 @@ public final class VoidPart implements KairoPart {
 		PartHooks.TICK.add(Atmospheres::tick);
 		PartHooks.TICK.add(HitTint::tick);
 		PartHooks.TICK.add(PortalGlow::tick);
+		PartHooks.TICK.add(DeathFx::tick);
 		PartHooks.SCREEN_PASS.add(VoidFx::render);
 		PartHooks.SCREEN_PASS.add(DeathFx::afterWorld);
 		PartHooks.AFTER_GUI.add(DeathFx::afterGui);
@@ -52,12 +54,14 @@ public final class VoidPart implements KairoPart {
 			@Override
 			public void attack(LocalPlayer player, Entity target) {
 				VoidFx.onEntityAttack(player, target);
+				MaceSlam.attack(player, target);
 			}
 
 			@Override
 			public void hit(ClientLevel level, LivingEntity target, Vec3 feet, Vec3 centre, Vec3 towards, float height) {
 				// An impact of light on the side facing you, and the target's body pushed back a little.
 				VoidWorldFx.onHit(centre.add(towards.scale(target.getBbWidth() * 0.6 + 0.1)), height, VoidFx.lastWasCrit());
+				MaceSlam.landed(feet);
 				Vec3 push = new Vec3(-towards.x, 0, -towards.z);
 				VoidActionFx.onHit(feet, target.getBbWidth(), height, push.lengthSqr() < 1e-6 ? Vec3.ZERO : push.normalize());
 			}
@@ -65,6 +69,7 @@ public final class VoidPart implements KairoPart {
 			@Override
 			public void gone(ClientLevel level, Vec3 feet, float height, boolean killed) {
 				if (killed) {
+					MaceSlam.landed(feet);
 					Vec3 mid = feet.add(0, height * 0.5, 0);
 					VoidFx.onKill(mid);
 					VoidNoir.onKill(mid);

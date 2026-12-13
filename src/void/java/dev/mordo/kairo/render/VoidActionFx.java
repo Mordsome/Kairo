@@ -108,6 +108,8 @@ public final class VoidActionFx {
 	public static final class Scope {
 		final List<Ripple> ripples = new ArrayList<>();
 		final Blocks blocks = new Blocks(null);
+		/** Mace slams, respawn beams, level-ups and ender pearls. */
+		public final EventLights events = new EventLights();
 		final List<Echo> echoes = new ArrayList<>();
 		final List<Dash> dashes = new ArrayList<>();
 		Vec3 lastFeet;
@@ -305,6 +307,7 @@ public final class VoidActionFx {
 		if (s.rushStreaks.isOn() && showYou) {
 			streaks(pose, b, at, t, s);
 		}
+		scope.events.draw(pose, b, cam, t);
 		// Block frames: flying apart (broken) or lighting up and pulsing outwards (placed).
 		scope.blocks.draw(pose, b, cam, t, s);
 		// Hit echoes.
@@ -421,6 +424,7 @@ public final class VoidActionFx {
 	public static void clear(Scope at) {
 		at.ripples.clear();
 		at.blocks.clear();
+		at.events.clear();
 		at.echoes.clear();
 		at.dashes.clear();
 		at.lastFeet = null;

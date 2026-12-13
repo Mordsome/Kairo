@@ -58,10 +58,37 @@ public final class DeathFx {
 		}
 	}
 
-	/** Try it: the shatter over the world as it is now. */
+	/** Try it: the parts that are on (all of them if none is) over the world as it is now. */
 	public static void sample() {
-		capture = !failed;
-		sample = true;
+		VoidSettings s = VoidSettings.INSTANCE;
+		boolean all = !s.deathShatter.isOn() && !s.respawnBeam.isOn();
+		if (all || s.deathShatter.isOn()) {
+			capture = !failed;
+			sample = true;
+		}
+		var player = Minecraft.getInstance().player;
+		if (player != null && (all || s.respawnBeam.isOn())) {
+			VoidActionFx.WORLD.events.beam(player.position(), s.deathShatter.isOn() || all ? 1.1f : 0);
+		}
+	}
+
+	private static boolean dead;
+	private static int aliveFor;
+
+	/** Every tick: notices when you come back after a death, once the world is there again. */
+	public static void tick(Minecraft mc) {
+		if (mc.player == null || mc.level == null) {
+			return;
+		}
+		if (mc.player.isDeadOrDying()) {
+			dead = true;
+			aliveFor = 0;
+		} else if (dead && !(mc.gui.screen() instanceof DeathScreen) && ++aliveFor > 3 && mc.gui.screen() == null) {
+			dead = false;
+			if (Visuals.on() && VoidSettings.INSTANCE.respawnBeam.isOn()) {
+				VoidActionFx.WORLD.events.beam(mc.player.position(), 0.1f);
+			}
+		}
 	}
 
 	private static boolean playing() {

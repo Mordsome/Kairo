@@ -19,6 +19,7 @@
 		"VoidAvatarMixin",
 		"VoidHeldMixin",
 		"VoidParticleMixin",
+		"VoidSoundMixin",
 		"VoidTotemMixin"
 	],
 	"injectors": {
