@@ -283,7 +283,7 @@ public class VisualTour implements FabricClientGameTest {
 		ctx.waitTicks(14);
 		ctx.takeScreenshot("34_mod_settings");
 
-		click(input, 1202, 498); // background color button (below the preview)
+		click(input, 1200, 512); // background color button (below the preview)
 		ctx.waitTicks(8);
 		ctx.takeScreenshot("35_color_picker");
 		input.pressKey(key(InputConstants.KEY_ESCAPE));

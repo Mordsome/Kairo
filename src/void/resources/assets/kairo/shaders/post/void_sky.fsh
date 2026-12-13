@@ -584,16 +584,22 @@ vec3 reactive(vec3 dir, vec3 color, float night) {
     return color;
 }
 
+// Which way a pixel looks: from a point close by to one far away. View bobbing also moves the eye a little, so a single
+// near point would swing the whole sky about.
+vec3 lookingAt(vec2 ndc) {
+    vec4 close = InvViewProj * vec4(ndc, 0.5, 1.0);
+    vec4 away = InvViewProj * vec4(ndc, 0.0001, 1.0);
+    return normalize(away.xyz / away.w - close.xyz / close.w);
+}
+
 void main() {
     vec2 uv = texCoord;
     vec3 color = texture(InSampler, uv).rgb;
     // Improved Transparency clears the depth where something is nearly invisible, so the solid things count too.
     float depth = max(texture(DepthSampler, uv).r, texture(SolidDepthSampler, uv).r);
     vec2 ndc = uv * 2.0 - 1.0;
-    vec4 far4 = InvViewProj * vec4(ndc, 0.5, 1.0);
-    vec3 dir = normalize(far4.xyz / far4.w);
-    vec4 fwd4 = InvViewProj * vec4(0.0, 0.0, 0.5, 1.0);
-    vec3 forward = normalize(fwd4.xyz / fwd4.w);
+    vec3 dir = lookingAt(ndc);
+    vec3 forward = lookingAt(vec2(0.0));
     float time = Sun.w;
     vec3 accent = Accent.rgb;
     float clear = Accent.w;

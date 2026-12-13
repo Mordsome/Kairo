@@ -62,6 +62,7 @@ final class NewVisualsShots {
 			section("portals", this::portals);
 			section("menu", this::menu);
 			section("modes", this::modes);
+			section("walk", this::walk);
 			section("fps", this::fps);
 			section("world", this::worldLights);
 			section("you", this::you);
@@ -327,6 +328,33 @@ final class NewVisualsShots {
 		}
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		tour.hud(false);
+	}
+
+	/** Sprinting with view bobbing on: the sky has to stay with the horizon from one step to the next. */
+	private void walk() {
+		ctx.runOnClient(mc -> {
+			mc.options.bobView().set(true);
+			vs.cosmicSky.set(true);
+		});
+		tour.time(18000);
+		tour.command("gamemode survival");
+		int y = 200;
+		int x = PictureTour.SCENE_X;
+		int z = PictureTour.SCENE_Z;
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d stone", x - 2, y, z - 2, x + 60, y, z + 2));
+		tour.command(String.format(Locale.ROOT, "tp @p %d %d %d -90 -8", x, y + 1, z));
+		ctx.waitTicks(30);
+		shoot("walk_00_still");
+		ctx.getInput().holdKey(o -> o.keyUp);
+		ctx.getInput().holdKey(o -> o.keySprint);
+		ctx.waitTicks(20);
+		for (int i = 1; i <= 11; i++) {
+			shoot(String.format(Locale.ROOT, "walk_%02d", i));
+			ctx.waitTicks(1);
+		}
+		ctx.getInput().releaseKey(o -> o.keyUp);
+		ctx.getInput().releaseKey(o -> o.keySprint);
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", x - 2, y, z - 2, x + 60, y, z + 2));
 	}
 
 	/** The same moments normally, with each comfort setting, in PvP mode, with Improved Transparency and with Visuals off (J). */
