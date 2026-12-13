@@ -144,20 +144,22 @@ and hit flashes, lightning (storms and the lightning kill effect), the totem bla
 the low-health beat. You can change it any time (Visuals → Motion, or Visuals → Interface → Motion in Kairo Void), together
 with **Reduce motion**.
 
-## First-run setup
+## The first start
 
-The first time the game starts, a black welcome screen walks you through nine quick steps before the main menu.
+The first time the game starts, Kairo opens with a short warning page, an intro and three setup steps.
 
-- **Kairo:** welcome, the photosensitivity warning (Full effects or Fewer flashes, plus Reduce motion), your accent
-  colour (12 swatches, applied live, plus your wallpaper's colours when a custom background is set), your main menu
-  style (Kairo, Dock, Orbit, Custom or Minecraft), a few comfort switches, a HUD preset (Clean, PvP, Everything or
-  Nothing), a cape and wings, whether to check for updates (off unless you choose it), and the keys worth remembering.
-- **Kairo Void:** a welcome that sets Void next to plain Kairo (menus, combat, sky, world, crystals, looks) over a
-  changing atmosphere, the same warning, a whole look (eight presets with pictures), how much effect you want (Low,
-  Medium, High or Insane, each with a picture of what it adds), the menu style (Stage, Simple or Minecraft), a HUD
-  preset, a cape and wings, whether to check for updates, and the keys (including J for all visuals off and on).
+- **Before we start** (in place of Minecraft's own first screen): the photosensitivity warning, play or skip the intro,
+  the language, accessibility and narrator.
+- **The intro**, with Minecraft's own sounds. Esc, Space or Skip leaves it at any point, and it moves on to setup by
+  itself. It follows **Fewer flashes** and **Reduce motion**.
+  - **Kairo:** a spark draws the glass ring, it bursts, and the HUD mods appear in their real places.
+  - **Kairo Void** (about 8 seconds): a rift tears open (0 to 2.5 s); five hard cuts through Blizzard, Inferno, Sakura
+    dream, Synthwave and Blood moon, each shorter than the last, on a quickening heartbeat (2.5 to 4 s); a blade slashes
+    the last one and KAIRO VOID slams in over the galaxy (4 to 8 s).
+- **Setup:** three steps and a finish. Kairo: your colour, the main menu and HUD, comfort. Kairo Void: a look, how much
+  effect (Low, Medium, High or Insane), comfort.
 
-Arrow keys / Enter move through it, Esc or "Skip setup" leaves it. Run it again from Settings → About.
+Play it again from Settings → About.
 
 ## Live previews
 

@@ -17,7 +17,7 @@ public final class VoidPictures {
 	 * also come at 1920 x 1080, under full/, so they stay sharp.
 	 */
 	public static final List<String> FULL = List.of("atmosphere/blizzard", "atmosphere/inferno", "atmosphere/sakura",
-		"atmosphere/synthwave", "atmosphere/blood_moon", "atmosphere/abyss", "atmosphere/storm", "sky/vanilla", "sky/cosmic",
+		"atmosphere/synthwave", "atmosphere/blood_moon", "sky/vanilla", "sky/cosmic",
 		"row/sky_wonders", "row/ambient_lights");
 
 	private VoidPictures() {

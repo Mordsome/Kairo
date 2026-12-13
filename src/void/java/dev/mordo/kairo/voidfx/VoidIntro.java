@@ -21,18 +21,24 @@ import static dev.mordo.kairo.gui.welcome.Intro.ramp;
 import static dev.mordo.kairo.gui.welcome.Intro.smooth;
 
 /**
- * Kairo Void's intro. The rift (0-2.5 s) tears open, drawn as the Rift sky effect is; through it, hard cuts through the
- * atmospheres on a heartbeat (2.5-7 s), real pictures of each; then everything is pulled into the middle, one flash,
- * and KAIRO VOID slams in over the turning galaxy (7-11 s).
+ * Kairo Void's intro. The rift (0-2.5 s) tears open, drawn as the Rift sky effect is; through it, five hard cuts through
+ * the atmospheres on a quickening heartbeat (2.5-4 s), real pictures of each; a blade slashes the last one, everything
+ * is pulled into the middle, one flash, and KAIRO VOID slams in over the turning galaxy (4-8 s).
  */
 final class VoidIntro implements Intro {
 	private static final VoidSettings.Atmosphere[] CUTS = {VoidSettings.Atmosphere.BLIZZARD, VoidSettings.Atmosphere.INFERNO,
-		VoidSettings.Atmosphere.SAKURA, VoidSettings.Atmosphere.SYNTHWAVE, VoidSettings.Atmosphere.BLOOD_MOON,
-		VoidSettings.Atmosphere.ABYSS, VoidSettings.Atmosphere.STORM};
+		VoidSettings.Atmosphere.SAKURA, VoidSettings.Atmosphere.SYNTHWAVE, VoidSettings.Atmosphere.BLOOD_MOON};
+	/** How long each cut holds: every one is shorter than the last. */
+	private static final float[] CUT_LENGTHS = {0.45f, 0.35f, 0.3f, 0.25f, 0.2f};
+	private static final int LAST = CUTS.length - 1;
 	private static final float CUTS_FROM = 2.5f;
-	private static final float CUTS_TO = 7f;
-	private static final float CUT = (CUTS_TO - CUTS_FROM) / CUTS.length;
-	private static final float SLAM = 7.7f;
+	private static final float CUTS_TO = cutAt(CUTS.length);
+	private static final float SLAM = CUTS_TO + 0.35f;
+	/** The blade crosses the last cut and runs on into the slam. */
+	private static final float BLADE = cutAt(LAST) + 0.03f;
+	private static final float BLADE_TIME = 0.3f;
+	/** The first cut opens out of the rift over this long. */
+	private static final float OPENING = 0.12f;
 	private static final int STARS = 140;
 	private static final int RIFT_POINTS = 15;
 
@@ -44,12 +50,9 @@ final class VoidIntro implements Intro {
 	VoidIntro() {
 		cues.add(new Cue(0.3f, SoundEvents.END_PORTAL_SPAWN, 1f, 0.5f));
 		for (int i = 0; i < CUTS.length; i++) {
-			float at = CUTS_FROM + i * CUT;
-			cues.add(new Cue(at, SoundEvents.WARDEN_HEARTBEAT, 1f, 1f));
-			if (i % 2 == 1) {
-				cues.add(new Cue(at + 0.08f, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.8f));
-			}
+			cues.add(new Cue(cutAt(i), SoundEvents.WARDEN_HEARTBEAT, 1f, 1f));
 		}
+		cues.add(new Cue(BLADE, SoundEvents.PLAYER_ATTACK_SWEEP, 1.1f, 0.8f));
 		cues.add(new Cue(SLAM, SoundEvents.TOTEM_USE, 1f, 0.8f));
 		cues.add(new Cue(SLAM, SoundEvents.LIGHTNING_BOLT_THUNDER, 0.6f, 0.25f));
 		Random random = new Random(0x5EED);
@@ -62,9 +65,18 @@ final class VoidIntro implements Intro {
 		}
 	}
 
+	/** When cut {@code i} starts ({@code CUTS.length}: when the last one ends). */
+	private static float cutAt(int i) {
+		float at = CUTS_FROM;
+		for (int k = 0; k < i; k++) {
+			at += CUT_LENGTHS[k];
+		}
+		return at;
+	}
+
 	@Override
 	public float ctaAt() {
-		return 8f;
+		return 5f;
 	}
 
 	@Override
@@ -108,7 +120,7 @@ final class VoidIntro implements Intro {
 			g.pose().translate((float) Math.sin(t * 97) * 9 * k, (float) Math.cos(t * 71) * 6 * k);
 		}
 		try {
-			if (t < CUTS_FROM + 0.3f) {
+			if (t < CUTS_FROM + OPENING) {
 				if (!f.lite()) {
 					stars(g, t, w, h);
 				}
@@ -119,6 +131,9 @@ final class VoidIntro implements Intro {
 			}
 			if (t >= CUTS_TO && t < SLAM) {
 				implode(g, t, cx, cy, w, h, f);
+			}
+			if (t >= BLADE && t < BLADE + BLADE_TIME) {
+				blade(g, t - BLADE, w, h, f);
 			}
 			if (t >= SLAM - 0.1f) {
 				slam(g, t, cx, cy, w, h, f);
@@ -141,7 +156,7 @@ final class VoidIntro implements Intro {
 	/** The Rift sky effect, flat: a jagged crack with a dark gap, bright edges in three glows, rings leaning in, shards. */
 	private void rift(GuiGraphicsExtractor g, float t, float cx, float cy, float h, Flags f) {
 		float open = smooth(0.3f, 1.6f, t);
-		float through = smooth(CUTS_FROM - 0.15f, CUTS_FROM + 0.25f, t);
+		float through = smooth(CUTS_FROM - 0.15f, CUTS_FROM + OPENING, t);
 		float a = smooth(0.25f, 0.6f, t) * (1 - through);
 		if (a <= 0.01f) {
 			return;
@@ -215,17 +230,20 @@ final class VoidIntro implements Intro {
 	// ---- the cuts ----
 
 	private void cuts(GuiGraphicsExtractor g, float t, float w, float h, Flags f) {
-		int i = Math.clamp((int) Math.floor((t - CUTS_FROM) / CUT), 0, CUTS.length - 1);
-		float since = t - (CUTS_FROM + i * CUT);
+		int i = 0;
+		while (i < LAST && t >= cutAt(i + 1)) {
+			i++;
+		}
+		float since = t - cutAt(i);
 		String key = dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", CUTS[i]));
-		float punch = f.still() ? 1 : 1 + 0.05f * (1 - outCubic(ramp(0, 0.35f, since)));
+		float punch = f.still() ? 1 : 1 + 0.05f * (1 - outCubic(ramp(0, CUT_LENGTHS[i], since)));
 		g.pose().pushMatrix();
 		g.pose().translate(w / 2, h / 2);
 		g.pose().scale(punch, punch);
 		g.pose().translate(-w / 2, -h / 2);
-		if (i == 0 && t < CUTS_FROM + 0.25f) {
+		if (i == 0 && t < CUTS_FROM + OPENING) {
 			// Through the rift: the first one opens out from the middle.
-			float half = smooth(CUTS_FROM - 0.15f, CUTS_FROM + 0.25f, t) * w / 2;
+			float half = smooth(CUTS_FROM - 0.15f, CUTS_FROM + OPENING, t) * w / 2;
 			g.enableScissor(Math.round(w / 2 - half), 0, Math.round(w / 2 + half), Math.round(h));
 			Pictures.draw(g, key, 0, 0, w, h, 0, 1);
 			g.disableScissor();
@@ -237,28 +255,24 @@ final class VoidIntro implements Intro {
 		Shapes.gradientRect(g, 0, 0, w, h * 0.3f, 0, Colors.argb(0.45f, 0x050308), Colors.argb(0, 0x050308));
 		Shapes.gradientRect(g, 0, h * 0.7f, w, h * 0.3f, 0, Colors.argb(0, 0x050308), Colors.argb(0.5f, 0x050308));
 		if (!f.calm() && i > 0) {
-			float lift = 1 - ramp(0, 0.12f, since);
+			float lift = 1 - ramp(0, 0.1f, since);
 			if (lift > 0) {
 				g.fill(0, 0, Math.round(w) + 1, Math.round(h) + 1, Colors.argb(0.14f * lift, 0xFFFFFF));
 			}
 		}
-		if (i % 2 == 1) {
-			blade(g, since - 0.08f, w, h, i, f);
-		}
 	}
 
 	/** An energy blade slashing across the screen. */
-	private static void blade(GuiGraphicsExtractor g, float s, float w, float h, int i, Flags f) {
-		float k = ramp(0, 0.22f, s);
+	private static void blade(GuiGraphicsExtractor g, float s, float w, float h, Flags f) {
+		float k = ramp(0, BLADE_TIME, s);
 		if (s < 0 || k >= 1) {
 			return;
 		}
 		int col = Theme.accent() | 0xFF000000;
-		boolean down = i % 4 == 1;
 		float x0 = -w * 0.1f;
-		float y0 = down ? h * 0.15f : h * 0.85f;
+		float y0 = h * 0.15f;
 		float x1 = w * 1.1f;
-		float y1 = down ? h * 0.85f : h * 0.15f;
+		float y1 = h * 0.85f;
 		float head = outCubic(k);
 		float tail = Math.max(0, head - 0.45f);
 		float hx = x0 + (x1 - x0) * head;
@@ -282,7 +296,7 @@ final class VoidIntro implements Intro {
 		g.pose().translate(cx, cy);
 		g.pose().scale(s, s);
 		g.pose().translate(-cx, -cy);
-		Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", CUTS[CUTS.length - 1])), 0, 0, w, h, 0,
+		Pictures.draw(g, dev.mordo.kairo.gui.pictures.VoidPictures.full(Pictures.key("atmosphere", CUTS[LAST])), 0, 0, w, h, 0,
 			1 - 0.4f * k);
 		g.pose().popMatrix();
 		if (f.lite()) {

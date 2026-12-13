@@ -203,3 +203,17 @@ does.
 Notes on P6: the addons' launcher pictures come from the picture test (`-PaddonPreviews`), one run per look addon,
 because Kairo 98 doesn't go together with Plastic Menus, Themes or Command Bar. Addons give their own mods and tabs a
 picture with `AddonRegistrar.picture(id)`; Kairo 98 (now 1.1.0) uses it for its Visuals tab.
+
+# 0.5.0 part 3: a shorter Void intro and 14 new Void visuals
+
+The prompt is `Kairo-Void-new-visuals-prompt.md` (the owner's Downloads); plan approved 2026-12-13. Before P7.
+All Void only, off by default. A quality level changes them only when the player clicks a level
+(`VoidSettings.chooseQuality`), never when a saved level loads.
+
+- [x] The intro: rift 0-2.5 s, five cuts to 4.05 s, slam 4.4 s, button 5 s, carries on at 8 s
+- [ ] Groundwork: the level rule, `Try it`, the picture test
+- [ ] Clouds, Moon, Constellations, Reactive sky
+- [ ] Shield flare, Mace slam, Bow charge, Death and respawn
+- [ ] XP glow, Portal glow
+- [ ] Elytra trails, Teleport warp, Afterimage, Companion
+- [ ] Checks: each one in game, Sodium, master switch, levels, old configs, frame rate; docs

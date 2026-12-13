@@ -8,6 +8,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 
 /** The first start: the warning, the intro moment by moment, every setup step and the finish, then the skipped path. */
 final class FirstStartTour {
+	/** Void: the rift, one moment in each of the five cuts, the pull into the middle, the slam and the button. */
+	private static final float[] VOID_MOMENTS = {0.5f, 1.4f, 2.2f, 2.56f, 2.75f, 3.1f, 3.45f, 3.72f, 3.95f, 4.2f, 4.45f, 4.6f, 5.0f, 5.8f};
 	private static final float[] MOMENTS = {0.5f, 1.4f, 2.2f, 2.7f, 3.6f, 4.8f, 5.6f, 6.3f, 6.75f, 7.0f, 7.4f, 7.8f, 8.2f, 9.5f};
 
 	void run(ClientGameTestContext ctx, String e) {
@@ -18,8 +20,9 @@ final class FirstStartTour {
 		ctx.takeScreenshot("first_" + e + "_00_before");
 		input.pressKey(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_RETURN));
 		ctx.waitTicks(10);
-		for (int i = 0; i < MOMENTS.length; i++) {
-			float at = MOMENTS[i];
+		float[] moments = e.equals("void") ? VOID_MOMENTS : MOMENTS;
+		for (int i = 0; i < moments.length; i++) {
+			float at = moments[i];
 			ctx.runOnClient(mc -> IntroScreen.testTime = at);
 			ctx.waitTicks(i == 0 ? 20 : 4);
 			ctx.takeScreenshot(String.format("first_%s_10_intro_%02d_%s", e, i, Float.toString(at).replace('.', '_')));
