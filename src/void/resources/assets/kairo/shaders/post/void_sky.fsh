@@ -7,6 +7,7 @@
 
 uniform sampler2D InSampler;
 uniform sampler2D DepthSampler;
+uniform sampler2D SolidDepthSampler;
 uniform sampler2D SkyImage;
 
 layout(std140) uniform SkyConfig {
@@ -586,7 +587,8 @@ vec3 reactive(vec3 dir, vec3 color, float night) {
 void main() {
     vec2 uv = texCoord;
     vec3 color = texture(InSampler, uv).rgb;
-    float depth = texture(DepthSampler, uv).r;
+    // Improved Transparency clears the depth where something is nearly invisible, so the solid things count too.
+    float depth = max(texture(DepthSampler, uv).r, texture(SolidDepthSampler, uv).r);
     vec2 ndc = uv * 2.0 - 1.0;
     vec4 far4 = InvViewProj * vec4(ndc, 0.5, 1.0);
     vec3 dir = normalize(far4.xyz / far4.w);

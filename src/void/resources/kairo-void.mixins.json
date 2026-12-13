@@ -11,6 +11,7 @@
 		"EndCrystalRendererMixin",
 		"EndGatewayMixin",
 		"EndPortalMixin",
+		"LevelOitMixin",
 		"LivingEntityFlashMixin",
 		"LivingEntityLookMixin",
 		"LivingEntityRenderStateMixin",

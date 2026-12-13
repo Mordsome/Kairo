@@ -39,6 +39,11 @@ import java.util.Optional;
 public final class VoidSky {
 	private static @Nullable GpuTexture copyTexture;
 	private static @Nullable GpuTextureView copyView;
+	/** Solid things' depth this frame, from before the see-through ones (Improved Transparency only). */
+	private static @Nullable GpuTexture solidTexture;
+	private static @Nullable GpuTextureView solidView;
+	private static boolean solidReady;
+	private static boolean drewLast;
 	private static int width = -1;
 	private static int height = -1;
 	private static @Nullable MappableRingBuffer config;
@@ -66,9 +71,44 @@ public final class VoidSky {
 		return !failed && Visuals.on() && VoidSettings.INSTANCE.moonStyle.get() != VoidSettings.MoonStyle.VANILLA;
 	}
 
+	/**
+	 * Improved Transparency: before the see-through things are drawn. Minecraft then writes "nothing here" into the depth
+	 * wherever one of them is nearly invisible, and the sky would be painted over the ground there.
+	 */
+	public static void beforeOit() {
+		if (!drewLast || failed) {
+			return;
+		}
+		try {
+			RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+			GpuTexture depth = main.getDepthTexture();
+			if (depth == null) {
+				return;
+			}
+			GpuDevice device = RenderSystem.getDevice();
+			if (solidTexture == null || solidTexture.getWidth(0) != main.width || solidTexture.getHeight(0) != main.height) {
+				if (solidView != null) {
+					solidView.close();
+					solidTexture.close();
+				}
+				solidTexture = device.createTexture("Kairo solid depth", GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
+					depth.getFormat(), main.width, main.height, 1, 1);
+				solidView = device.createTextureView(solidTexture);
+			}
+			device.createCommandEncoder().copyTextureToTexture(depth, solidTexture, 0, 0, 0, 0, 0, main.width, main.height);
+			solidReady = true;
+		} catch (RuntimeException e) {
+			failed = true;
+			Kairo.LOGGER.error("Void sky failed and is turned off for this session", e);
+		}
+	}
+
 	/** Called after the world is drawn and before the hand. */
 	public static void render(CameraRenderState camera, SkyRenderState sky) {
-		if (!wanted(sky, camera)) {
+		drewLast = wanted(sky, camera);
+		boolean solid = solidReady;
+		solidReady = false;
+		if (!drewLast) {
 			return;
 		}
 		try {
@@ -96,6 +136,7 @@ public final class VoidSky {
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("InSampler", copyView, linear);
 				pass.setUniform("DepthSampler", depthView, nearest);
+				pass.setUniform("SolidDepthSampler", solid ? solidView : depthView, nearest);
 				pass.setUniform("SkyImage", skyView, skySampler);
 				pass.setUniform("SkyConfig", buffer);
 				pass.draw(3, 1, 0, 0);

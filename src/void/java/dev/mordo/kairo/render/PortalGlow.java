@@ -128,7 +128,8 @@ public final class PortalGlow {
 
 	private static RenderType type() {
 		if (type == null) {
-			type = RenderType.create("kairo_nether_portal", RenderSetup.builder(VoidPipelines.NETHER_PORTAL).createRenderSetup());
+			type = RenderType.create("kairo_nether_portal", RenderSetup.builder(VoidPipelines.NETHER_PORTAL)
+				.setOitPipelines(VoidPipelines.OIT_NETHER_PORTAL).createRenderSetup());
 		}
 		return type;
 	}

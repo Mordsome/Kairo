@@ -61,6 +61,8 @@ final class NewVisualsShots {
 			section("sky", this::sky);
 			section("portals", this::portals);
 			section("menu", this::menu);
+			section("modes", this::modes);
+			section("fps", this::fps);
 			section("world", this::worldLights);
 			section("you", this::you);
 			section("combat", this::combat);
@@ -325,6 +327,135 @@ final class NewVisualsShots {
 		}
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		tour.hud(false);
+	}
+
+	/** The same moments normally, with each comfort setting, in PvP mode, with Improved Transparency and with Visuals off (J). */
+	private void modes() {
+		var cs = ClientSettings.INSTANCE;
+		int sx = PictureTour.SCENE_X;
+		int sz = PictureTour.SCENE_Z;
+		int gy = tour.ground(sx - 3, sz - 7);
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d obsidian", sx - 5, gy, sz - 7, sx - 2, gy + 4, sz - 7));
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d nether_portal[axis=x]", sx - 4, gy + 1, sz - 7, sx - 3, gy + 3, sz - 7));
+		for (String mode : new String[] {"normal", "calm", "still", "pvp", "oit", "off"}) {
+			ctx.runOnClient(mc -> {
+				vs.chooseQuality(VoidSettings.Quality.INSANE);
+				vs.atmosphere.set(VoidSettings.Atmosphere.NONE);
+				vs.cosmicSky.set(false);
+				vs.playerTrail.set(VoidSettings.TrailStyle.AFTERIMAGE);
+				mc.options.cloudStatus().set(CloudStatus.FANCY);
+				cs.reduceFlashing.set(mode.equals("calm"));
+				cs.reduceMotion.set(mode.equals("still"));
+				dev.mordo.kairo.core.PvpMode.set(mode.equals("pvp"));
+				mc.options.improvedTransparency().set(mode.equals("oit"));
+				if (mode.equals("off")) {
+					dev.mordo.kairo.render.Visuals.toggle();
+				}
+			});
+			tour.time(13200);
+			tour.scene();
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+			ctx.waitTicks(50);
+			tour.command("xp add @p 5 levels");
+			ctx.waitTicks(7);
+			shoot("mode_" + mode + "_1_level");
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+			if (!mode.equals("off")) {
+				// "Try it" plays them whatever is on, so with Visuals off only the real things are looked at.
+				ctx.runOnClient(mc -> dev.mordo.kairo.render.MaceSlam.sample());
+				ctx.waitTicks(5);
+				shoot("mode_" + mode + "_2_mace");
+				ctx.waitTicks(50);
+				ctx.runOnClient(mc -> dev.mordo.kairo.render.TeleportFx.sample());
+				ctx.waitTicks(3);
+				shoot("mode_" + mode + "_3_teleport");
+				ctx.waitTicks(30);
+			}
+			tour.scene(PictureTour.YAW, -24);
+			if (!mode.equals("off")) {
+				ctx.runOnClient(mc -> dev.mordo.kairo.render.SkyReact.sample());
+			}
+			ctx.waitTicks(16);
+			shoot("mode_" + mode + "_4_sky");
+			tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 4", sx - 3.0, gy + 1, sz - 2.6));
+			ctx.waitTicks(50);
+			if (!mode.equals("off")) {
+				ctx.runOnClient(mc -> DeathFx.sample());
+				ctx.waitTicks(9);
+			}
+			shoot("mode_" + mode + "_5_portal_shatter");
+			ctx.waitTicks(50);
+			if (mode.equals("oit")) {
+				// Everything else of Kairo's that is see-through: the hologram look, afterimages and the held outline.
+				tour.command("item replace entity @p weapon.mainhand with diamond_sword");
+				ctx.runOnClient(mc -> {
+					vs.selfLook.set(VoidSettings.SelfLook.HOLOGRAM);
+					dev.mordo.kairo.core.GameVisuals.INSTANCE.heldShine.set(dev.mordo.kairo.core.GameVisuals.HeldShine.BOTH);
+					mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+				});
+				tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 60 10", sx - 1.0, gy + 1, sz - 1.0));
+				ctx.waitTicks(10);
+				ctx.getInput().holdKey(o -> o.keyUp);
+				ctx.getInput().holdKey(o -> o.keySprint);
+				ctx.waitTicks(8);
+				shoot("mode_oit_6_hologram");
+				ctx.runOnClient(mc -> vs.selfLook.reset());
+				tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 10", sx - 3.5, gy + 1, sz + 1.5));
+				ctx.waitTicks(14);
+				ctx.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 55));
+				ctx.waitTicks(2);
+				shoot("mode_oit_7_afterimage");
+				ctx.getInput().releaseKey(o -> o.keyUp);
+				ctx.getInput().releaseKey(o -> o.keySprint);
+				ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+				tour.hud(true);
+				ctx.waitTicks(10);
+				shoot("mode_oit_8_hand");
+				tour.hud(false);
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.GameVisuals.INSTANCE.heldShine.reset());
+				tour.command("clear @p");
+			}
+			if (mode.equals("off")) {
+				ctx.runOnClient(mc -> dev.mordo.kairo.render.Visuals.toggle());
+			}
+		}
+		ctx.runOnClient(mc -> {
+			cs.reduceFlashing.reset();
+			cs.reduceMotion.reset();
+			dev.mordo.kairo.core.PvpMode.set(false);
+			mc.options.improvedTransparency().set(false);
+		});
+	}
+
+	/** Frame rate at each level, and at Insane without the visuals added in 0.5.0, to see what they cost. */
+	private void fps() {
+		ctx.runOnClient(mc -> {
+			mc.options.framerateLimit().set(260);
+			mc.options.inactivityFpsLimit().set(net.minecraft.client.InactivityFpsLimit.MINIMIZED);
+			mc.options.enableVsync().set(false);
+			mc.options.cloudStatus().set(CloudStatus.FANCY);
+		});
+		tour.time(13200);
+		for (int round = 0; round < 2; round++) {
+			for (String what : new String[] {"LOW", "MEDIUM", "HIGH", "INSANE", "INSANE without the new ones"}) {
+				ctx.runOnClient(mc -> {
+					vs.chooseQuality(VoidSettings.Quality.valueOf(what.split(" ")[0]));
+					if (what.contains(" ")) {
+						java.util.List<dev.mordo.kairo.core.settings.Setting<?>> all = vs.settings();
+						all.subList(all.indexOf(vs.shieldFlare), all.indexOf(vs.companionFirstPerson) + 1).forEach(dev.mordo.kairo.core.settings.Setting::reset);
+					}
+				});
+				tour.scene(PictureTour.YAW, -8);
+				ctx.waitTicks(60);
+				int[] samples = new int[8];
+				for (int i = 0; i < samples.length; i++) {
+					ctx.waitTicks(20);
+					samples[i] = ctx.computeOnClient(mc -> mc.getFps());
+				}
+				java.util.Arrays.sort(samples);
+				dev.mordo.kairo.Kairo.LOGGER.info("CHECK fps {}: median {} min {} max {}", what, samples[4], samples[0], samples[7]);
+			}
+		}
 	}
 
 	private void worldLights() {

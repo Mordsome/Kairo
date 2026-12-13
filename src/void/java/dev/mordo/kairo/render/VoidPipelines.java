@@ -9,6 +9,7 @@ import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.mordo.kairo.core.ClientInfo;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.oit.OitPipelineSet;
 
 /** Kairo Void's render pipelines. Compiled the first time an effect draws, so a switched-off effect never compiles one. */
 public final class VoidPipelines {
@@ -29,6 +30,7 @@ public final class VoidPipelines {
 
 	static final BindGroupLayout SKY_INPUTS = BindGroupLayout.builder()
 		.withUniform("DepthSampler", UniformType.COMBINED_IMAGE_SAMPLER)
+		.withUniform("SolidDepthSampler", UniformType.COMBINED_IMAGE_SAMPLER)
 		.withUniform("SkyImage", UniformType.COMBINED_IMAGE_SAMPLER)
 		.withUniform("SkyConfig", UniformType.UNIFORM_BUFFER)
 		.build();
@@ -76,6 +78,28 @@ public final class VoidPipelines {
 		.withShaderDefine("AFTERIMAGE")
 		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.build();
+
+	/** The same three with Improved Transparency: Minecraft stops with an error for a see-through type without these. */
+	public static final OitPipelineSet OIT_HOLOGRAM = OitPipelineSet.builder("kairo_hologram", hologram()).build();
+	public static final OitPipelineSet OIT_AFTERIMAGE = OitPipelineSet.builder("kairo_afterimage", hologram().withShaderDefine("AFTERIMAGE")).build();
+	public static final OitPipelineSet OIT_NETHER_PORTAL = OitPipelineSet.builder("kairo_nether_portal",
+		RenderPipeline.builder()
+			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+			.withBindGroupLayout(BindGroupLayouts.FOG)
+			.withVertexShader(ClientInfo.id("core/void_portal"))
+			.withFragmentShader(ClientInfo.id("core/void_nether_portal"))
+			.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
+			.withPrimitiveTopology(PrimitiveTopology.QUADS)
+			.withCull(false))
+		.withAccumulateModifier(b -> b.withBindGroupLayout(BindGroupLayouts.GLOBALS)) // the other stages have it already
+		.build();
+
+	private static RenderPipeline.Builder hologram() {
+		return RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET)
+			.withFragmentShader(ClientInfo.id("core/hologram"))
+			.withShaderDefine("EMISSIVE")
+			.withShaderDefine("NO_OVERLAY");
+	}
 
 	/** Kairo Void's cosmic sky, aurora, sunsets and depth fog, over a copy of the world (before the hand). */
 	public static final RenderPipeline VOID_SKY = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)

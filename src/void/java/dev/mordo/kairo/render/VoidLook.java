@@ -55,10 +55,12 @@ public final class VoidLook {
 	public static RenderType hologramType(Identifier skin) {
 		if (Afterimages.drawing() != 0) {
 			return AFTERIMAGE_TYPES.computeIfAbsent(skin, id -> RenderType.create("kairo_afterimage",
-				RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.AFTERIMAGE).withTexture("Sampler0", id).createRenderSetup()));
+				RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.AFTERIMAGE)
+					.setOitPipelines(VoidPipelines.OIT_AFTERIMAGE).withTexture("Sampler0", id).createRenderSetup()));
 		}
 		return HOLOGRAM_TYPES.computeIfAbsent(skin, id -> RenderType.create("kairo_hologram",
-			RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.HOLOGRAM).withTexture("Sampler0", id).createRenderSetup()));
+			RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.HOLOGRAM)
+				.setOitPipelines(VoidPipelines.OIT_HOLOGRAM).withTexture("Sampler0", id).createRenderSetup()));
 	}
 
 	/** The hologram's colour, carried by the model tint. */

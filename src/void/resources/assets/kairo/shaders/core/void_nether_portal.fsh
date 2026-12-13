@@ -5,13 +5,16 @@
 
 #include <minecraft:fog.glsl>
 #include <minecraft:globals.glsl>
+#include <minecraft:oit.glsl>
 
 layout(location = 0) in vec2 place;        // blocks from the portal's middle
 layout(location = 1) in vec4 vertexColor;  // rg half size / 16, b speed, a strength
 layout(location = 2) in float sphericalVertexDistance;
 layout(location = 3) in float cylindricalVertexDistance;
 
+#ifndef OIT_ALPHA_ONLY
 layout(location = 0) out vec4 fragColor;
+#endif
 
 float hash(vec2 p) {
     p = fract(p * vec2(123.34, 456.21));
@@ -59,5 +62,11 @@ void main() {
     float alpha = min(1.0, (0.9 + 0.1 * max(swirl, heart)) * vertexColor.a * 1.15);
     float fog = 1.0 - total_fog_value(sphericalVertexDistance, cylindricalVertexDistance, FogEnvironmentalStart, FogEnvironmentalEnd,
         FogRenderDistanceStart, FogRenderDistanceEnd);
+#if defined(OIT_ALPHA_ONLY)
+    executeAlphaOnlyPhase(gl_FragCoord.z, alpha * fog); // Improved Transparency draws in stages
+#elif defined(OIT_ACCUMULATE)
+    fragColor = sampleColorForAccumulation(vec4(min(color, 1.0), alpha * fog));
+#else
     fragColor = vec4(color * alpha, alpha) * fog;
+#endif
 }
