@@ -2,7 +2,6 @@ package dev.mordo.kairo.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mordo.kairo.core.VoidSettings;
-import dev.mordo.kairo.cosmetics.Geo;
 import dev.mordo.kairo.mixin.ItemStackRenderStateAccessor;
 import dev.mordo.kairo.mixin.LayerRenderStateAccessor;
 import net.minecraft.client.Minecraft;
@@ -150,7 +149,7 @@ public final class ShieldFlare {
 		poseStack.pushPose();
 		layer.kairo$itemTransform().apply(access.kairo$displayContext().leftHand(), poseStack.last());
 		poseStack.last().mulPose(layer.kairo$localTransform());
-		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> {
+		collector.submitCustomGeometry(poseStack, VoidGlow.type(), (pose, b) -> {
 			// Which way the plate's own axes run on your screen, so the light starts on the side the hit came from.
 			float sx = pose.pose().m00() >= 0 ? 1 : -1;
 			float sy = pose.pose().m11() >= 0 ? 1 : -1;

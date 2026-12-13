@@ -57,6 +57,26 @@ public final class VoidPipelines {
 		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
 		.build();
 
+	/** Plain light on both sides, over what's behind it (see VoidGlow). */
+	public static final RenderPipeline GLOW = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/void_glow"))
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+		.withShaderDefine("NO_CARDINAL_LIGHTING")
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.withDepthStencilState(new com.mojang.renderpearl.api.pipeline.DepthStencilState(
+			com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT.depthTest(), false))
+		.withCull(false)
+		.build();
+
+	/** Player trail "Afterimage": the same light, more solid and without scan lines. */
+	public static final RenderPipeline AFTERIMAGE = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/afterimage"))
+		.withFragmentShader(ClientInfo.id("core/hologram"))
+		.withShaderDefine("NO_OVERLAY")
+		.withShaderDefine("AFTERIMAGE")
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.build();
+
 	/** Kairo Void's cosmic sky, aurora, sunsets and depth fog, over a copy of the world (before the hand). */
 	public static final RenderPipeline VOID_SKY = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 		.withLocation(ClientInfo.id("pipeline/void_sky"))
@@ -113,6 +133,18 @@ public final class VoidPipelines {
 		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
 		.withDepthStencilState(new com.mojang.renderpearl.api.pipeline.DepthStencilState(
 			com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT.depthTest(), false))
+		.withCull(false)
+		.build();
+
+	/** Portal glow on End portals and gateways: layers of stars behind the face (its place in the world, axis and strength). */
+	public static final RenderPipeline END_PORTAL = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/void_end_portal"))
+		.withVertexShader(ClientInfo.id("core/void_end_portal"))
+		.withFragmentShader(ClientInfo.id("core/void_end_portal"))
+		.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
+		.withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withColorTargetState(ColorTargetState.DEFAULT)
+		.withDepthStencilState(com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT)
 		.withCull(false)
 		.build();
 

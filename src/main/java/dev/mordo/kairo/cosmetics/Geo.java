@@ -50,6 +50,12 @@ public final class Geo {
 		return RenderTypes.entityTranslucentCull(WHITE);
 	}
 
+	/** Geo's plain white texture, registered, for render types of a part's own. */
+	public static Identifier white() {
+		renderType();
+		return WHITE;
+	}
+
 	/** Like {@link #renderType()} but without culling and unlit (glows, trails). */
 	public static RenderType glowType() {
 		renderType();

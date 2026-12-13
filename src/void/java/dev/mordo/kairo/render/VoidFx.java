@@ -193,6 +193,16 @@ public final class VoidFx {
 		}
 	}
 
+	private static long warpStart;
+	private static final float WARP_LIFE = 0.24f;
+
+	/** An ender pearl took you along: the picture bends for a moment. */
+	static void warp() {
+		if (on()) {
+			warpStart = now();
+		}
+	}
+
 	private static long peekWaveAt;
 
 	/** Peek on Totem blast: the blast again whenever the last one has finished. */
@@ -239,6 +249,9 @@ public final class VoidFx {
 			if (w != null && (now - w.start()) / 1e9f < WAVE_LIFE) {
 				return true;
 			}
+		}
+		if (warpStart != 0 && (now - warpStart) / 1e9f < WARP_LIFE) {
+			return true;
 		}
 		return totemStart != 0 && (now - totemStart) / 1e9f < TOTEM_LIFE;
 	}
@@ -292,7 +305,8 @@ public final class VoidFx {
 		b.putVec4(((accent >> 16) & 0xFF) / 255f, ((accent >> 8) & 0xFF) / 255f, (accent & 0xFF) / 255f, 1);
 		b.putVec4(1f / width, 1f / height, width, height);
 		float totem = totemStart == 0 ? -1 : (now - totemStart) / 1e9f / TOTEM_LIFE;
-		b.putVec4(totem, 0, 0, 0);
+		float warp = warpStart == 0 ? -1 : (now - warpStart) / 1e9f / WARP_LIFE;
+		b.putVec4(totem, warp <= 1 ? warp : -1, 0, 0);
 		for (Wave w : WAVES) {
 			float age = w == null ? 2 : (now - w.start()) / 1e9f / WAVE_LIFE;
 			if (w == null || age > 1) {

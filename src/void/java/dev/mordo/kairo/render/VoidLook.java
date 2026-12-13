@@ -23,6 +23,7 @@ import java.util.Map;
  */
 public final class VoidLook {
 	private static final Map<Identifier, RenderType> HOLOGRAM_TYPES = new HashMap<>();
+	private static final Map<Identifier, RenderType> AFTERIMAGE_TYPES = new HashMap<>();
 
 	private VoidLook() {
 	}
@@ -47,17 +48,24 @@ public final class VoidLook {
 	}
 
 	public static boolean hologram(AvatarRenderState state) {
-		return look(state) == SelfLook.HOLOGRAM;
+		return Afterimages.drawing() != 0 || look(state) == SelfLook.HOLOGRAM;
 	}
 
 	/** The hologram render type for this skin. */
 	public static RenderType hologramType(Identifier skin) {
+		if (Afterimages.drawing() != 0) {
+			return AFTERIMAGE_TYPES.computeIfAbsent(skin, id -> RenderType.create("kairo_afterimage",
+				RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.AFTERIMAGE).withTexture("Sampler0", id).createRenderSetup()));
+		}
 		return HOLOGRAM_TYPES.computeIfAbsent(skin, id -> RenderType.create("kairo_hologram",
 			RenderSetup.builder(dev.mordo.kairo.render.VoidPipelines.HOLOGRAM).withTexture("Sampler0", id).createRenderSetup()));
 	}
 
 	/** The hologram's colour, carried by the model tint. */
 	public static int hologramTint() {
+		if (Afterimages.drawing() != 0) {
+			return Afterimages.drawing();
+		}
 		return 0xFF000000 | color();
 	}
 

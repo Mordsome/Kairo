@@ -18,6 +18,7 @@ abstract class VoidTotemMixin {
 		if (stack.has(DataComponents.DEATH_PROTECTION)) {
 			VoidFx.onTotemPop();
 			dev.mordo.kairo.render.SkyReact.totem();
+			dev.mordo.kairo.render.VoidActionFx.WORLD.companion.gold();
 		}
 	}
 }

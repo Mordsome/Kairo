@@ -3,7 +3,6 @@ package dev.mordo.kairo.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.mordo.kairo.core.VoidSettings;
-import dev.mordo.kairo.cosmetics.Geo;
 import dev.mordo.kairo.mixin.ItemStackRenderStateAccessor;
 import dev.mordo.kairo.mixin.LayerRenderStateAccessor;
 import net.minecraft.client.Minecraft;
@@ -107,7 +106,7 @@ public final class BowCharge {
 		poseStack.pushPose();
 		layer.kairo$itemTransform().apply(access.kairo$displayContext().leftHand(), poseStack.last());
 		poseStack.last().mulPose(layer.kairo$localTransform());
-		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> {
+		collector.submitCustomGeometry(poseStack, VoidGlow.type(), (pose, b) -> {
 			// In the item's picture the arrow points to the top left; the bow draws it back a little.
 			float d = 0.70710677f;
 			float back = crossbow ? 0.19f : 0.055f + 0.1f * charge;

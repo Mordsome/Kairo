@@ -110,6 +110,8 @@ public final class VoidActionFx {
 		final Blocks blocks = new Blocks(null);
 		/** Mace slams, respawn beams, level-ups and ender pearls. */
 		public final EventLights events = new EventLights();
+		public final ElytraTrails elytra = new ElytraTrails();
+		public final Companion companion = new Companion();
 		final List<Echo> echoes = new ArrayList<>();
 		final List<Dash> dashes = new ArrayList<>();
 		Vec3 lastFeet;
@@ -159,6 +161,7 @@ public final class VoidActionFx {
 
 	/** A hit of yours landed on something standing at {@code feet}; {@code push} is the way it gets knocked. */
 	public static void onHit(Vec3 feet, float width, float height, Vec3 push) {
+		scope.companion.pulse();
 		if (Visuals.on() && VoidSettings.INSTANCE.hitEcho.isOn() && scope.echoes.size() < 12) {
 			scope.echoes.add(new Echo(feet, System.nanoTime(), width, height, push));
 		}
@@ -255,6 +258,15 @@ public final class VoidActionFx {
 		return new Vector3f((float) (p.x - cam.x), (float) (p.y - cam.y), (float) (p.z - cam.z));
 	}
 
+	/** The visuals of 0.5.0, with {@link VoidGlow}: events, elytra trails and ({@code companion}) your companion. */
+	public static void lights(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, float t, boolean companion) {
+		scope.events.draw(pose, b, cam, t);
+		scope.elytra.draw(pose, b, cam, t);
+		if (companion) {
+			scope.companion.draw(pose, b, cam, t);
+		}
+	}
+
 	public static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, Vector3f at, float t, VoidSettings s, boolean thirdPerson, boolean showYou) {
 		Vector3f flatX = new Vector3f(1, 0, 0);
 		Vector3f flatZ = new Vector3f(0, 0, 1);
@@ -307,7 +319,6 @@ public final class VoidActionFx {
 		if (s.rushStreaks.isOn() && showYou) {
 			streaks(pose, b, at, t, s);
 		}
-		scope.events.draw(pose, b, cam, t);
 		// Block frames: flying apart (broken) or lighting up and pulsing outwards (placed).
 		scope.blocks.draw(pose, b, cam, t, s);
 		// Hit echoes.
@@ -425,6 +436,8 @@ public final class VoidActionFx {
 		at.ripples.clear();
 		at.blocks.clear();
 		at.events.clear();
+		at.elytra.clear();
+		at.companion.clear();
 		at.echoes.clear();
 		at.dashes.clear();
 		at.lastFeet = null;

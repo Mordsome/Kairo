@@ -42,6 +42,10 @@ public final class EventLights {
 	private record Warp(Vec3 at, long start, boolean arrived, int color) {
 	}
 
+	private record Sparkle(Vec3 at, long start) {
+	}
+
+	private static final float SPARKLE_LIFE = 0.5f;
 	private static final float SLAM_LIFE = 1.9f;
 	private static final float BEAM_LIFE = 1.9f;
 	private static final float LEVEL_LIFE = 1.15f;
@@ -55,6 +59,7 @@ public final class EventLights {
 	private final List<Beam> beams = new ArrayList<>();
 	private final List<Level> levels = new ArrayList<>();
 	private final List<Warp> warps = new ArrayList<>();
+	private final List<Sparkle> sparkles = new ArrayList<>();
 
 	/** The ground round {@code near} in the world: the nearest top of a block a little above or below. */
 	public static Ground worldGround(ClientLevel level, double near) {
@@ -122,6 +127,13 @@ public final class EventLights {
 		beams.add(new Beam(feet, System.nanoTime() + (long) (delay * 1e9)));
 	}
 
+	/** You picked up an XP orb. */
+	public void sparkle(Vec3 at) {
+		if (sparkles.size() < 16) {
+			sparkles.add(new Sparkle(at, System.nanoTime()));
+		}
+	}
+
 	/** You levelled up. */
 	public void levelUp(Vec3 feet) {
 		if (levels.size() < 3) {
@@ -143,6 +155,7 @@ public final class EventLights {
 		beams.clear();
 		levels.clear();
 		warps.clear();
+		sparkles.clear();
 	}
 
 	// ---- drawing ----
@@ -160,6 +173,7 @@ public final class EventLights {
 	}
 
 	public void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, float t) {
+		sparkles(pose, b, cam);
 		for (Iterator<Slam> it = slams.iterator(); it.hasNext(); ) {
 			Slam s = it.next();
 			if (age(s.start()) > SLAM_LIFE) {
@@ -195,6 +209,26 @@ public final class EventLights {
 				arrived(pose, b, rel(w.at(), cam), k, w.color(), w.start());
 			} else {
 				left(pose, b, rel(w.at(), cam), k, w.color(), w.start());
+			}
+		}
+	}
+
+	private void sparkles(PoseStack.Pose pose, VertexConsumer b, Vec3 cam) {
+		for (Iterator<Sparkle> it = sparkles.iterator(); it.hasNext(); ) {
+			Sparkle s = it.next();
+			float k = age(s.start()) / SPARKLE_LIFE;
+			if (k > 1) {
+				it.remove();
+				continue;
+			}
+			Vector3f c = rel(s.at(), cam);
+			Vector3f[] axes = GlowGeo.facing(c);
+			Random random = new Random(s.start());
+			for (int i = 0; i < VoidComfort.count(6); i++) {
+				double a = random.nextDouble() * Math.PI * 2;
+				float d = (0.1f + 0.32f * out(k)) * (0.6f + 0.6f * random.nextFloat());
+				Vector3f p = GlowGeo.around(c, axes[0], axes[1], d, a).add(0, 0.18f * k, 0);
+				star(pose, b, p, axes, (0.05f + 0.05f * random.nextFloat()) * (1 - 0.4f * k), Colors.withAlpha(i % 2 == 0 ? 0xFFFFE98A : 0xFFB4F25A, 1 - k * k));
 			}
 		}
 	}
@@ -301,7 +335,7 @@ public final class EventLights {
 	}
 
 	/** A splinter of light: a thin four-sided crystal. */
-	private static void shard(PoseStack.Pose pose, VertexConsumer b, Vector3f c, float size, float yaw, float roll, int color, float alpha) {
+	static void shard(PoseStack.Pose pose, VertexConsumer b, Vector3f c, float size, float yaw, float roll, int color, float alpha) {
 		Vector3f tip = new Vector3f(0, size * 1.9f, 0).rotateZ(roll).rotateY(yaw);
 		Vector3f s1 = new Vector3f(size * 0.55f, 0, 0).rotateZ(roll).rotateY(yaw);
 		Vector3f s2 = new Vector3f(0, 0, size * 0.4f).rotateZ(roll).rotateY(yaw);
@@ -392,6 +426,35 @@ public final class EventLights {
 			Vector3f[] axes = GlowGeo.facing(p);
 			star(pose, b, p, axes, 0.06f + 0.05f * random.nextFloat(), Colors.withAlpha(i % 2 == 0 ? gold : green, fade * in));
 		}
+	}
+
+	/**
+	 * A round light with a bright middle: rings side by side, {@code radius[i]} having {@code color[i]} and the middle
+	 * {@code middle}. Not discs on top of each other: those lie in one plane and would cut into each other.
+	 */
+	static void ball(PoseStack.Pose pose, VertexConsumer b, Vector3f c, Vector3f x, Vector3f y, int middle, float[] radius, int[] color) {
+		int n = 18;
+		for (int i = 0; i < n; i++) {
+			double a0 = i * Math.PI * 2 / n;
+			double a1 = (i + 1) * Math.PI * 2 / n;
+			Vector3f in0 = c;
+			Vector3f in1 = c;
+			int inner = middle;
+			for (int ring = 0; ring < radius.length; ring++) {
+				Vector3f out0 = GlowGeo.around(c, x, y, radius[ring], a0);
+				Vector3f out1 = GlowGeo.around(c, x, y, radius[ring], a1);
+				GlowGeo.quad(pose, b, in0, out0, out1, in1, inner, color[ring], color[ring], inner);
+				in0 = out0;
+				in1 = out1;
+				inner = color[ring];
+			}
+		}
+	}
+
+	/** {@code c} moved towards you (or away, below 0), so things round one point are drawn in order. */
+	static Vector3f nearer(Vector3f c, float by) {
+		float far = c.length();
+		return far < 1e-3f ? new Vector3f(c) : new Vector3f(c).mul(Math.max(0.2f, (far - by) / far));
 	}
 
 	/** A little four-pointed star that faces you. */

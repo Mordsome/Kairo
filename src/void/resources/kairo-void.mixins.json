@@ -9,6 +9,8 @@
 		"CloudRendererMixin",
 		"DeathScreenMixin",
 		"EndCrystalRendererMixin",
+		"EndGatewayMixin",
+		"EndPortalMixin",
 		"LivingEntityFlashMixin",
 		"LivingEntityLookMixin",
 		"LivingEntityRenderStateMixin",
@@ -18,9 +20,12 @@
 		"VoidAttackMixin",
 		"VoidAvatarMixin",
 		"VoidHeldMixin",
+		"VoidPacketMixin",
 		"VoidParticleMixin",
 		"VoidSoundMixin",
-		"VoidTotemMixin"
+		"VoidTotemMixin",
+		"XpOrbMixin",
+		"XpStateMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

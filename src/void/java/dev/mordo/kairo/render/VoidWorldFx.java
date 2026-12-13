@@ -44,6 +44,7 @@ public final class VoidWorldFx {
 	public static final class Scope {
 		final List<Impact> impacts = new ArrayList<>();
 		final Deque<TrailPoint> trail = new ArrayDeque<>();
+		public final Afterimages afterimages = new Afterimages();
 		AABB overlayBox;
 		float overlayShown;
 		float overlayFade = 1;
@@ -90,6 +91,7 @@ public final class VoidWorldFx {
 	public static void submit(LevelRenderContext context) {
 		if (!Visuals.on()) {
 			scope.trail.clear();
+			scope.afterimages.clear();
 			scope.impacts.clear();
 			LightParticles.clear();
 			VoidActionFx.clear();
@@ -116,9 +118,22 @@ public final class VoidWorldFx {
 		VoidActionFx.track(player, feet, s, dt);
 
 		updateTrail(feet, player.getYRot(), s);
+		VoidActionFx.scope.elytra.world(mc, partial);
+		boolean companion = Companion.on() && !player.isSpectator() && !player.isInvisible() && (thirdPerson || s.companionFirstPerson.isOn());
+		if (companion) {
+			VoidActionFx.scope.companion.follow(feet, player.getViewYRot(partial), !thirdPerson, t, dt);
+		}
+		scope.afterimages.world(mc, player, feet, partial);
+		scope.afterimages.submit(poseStack, collector, cam, feet, t);
 		PortalGlow.submit(poseStack, collector, cam);
-		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> draw(pose, b, cam, at, t, s, thirdPerson, showYou, spread, mc.level,
-			context.levelState().skyRenderState, context.levelState().blockOutlineRenderState, dt));
+		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> {
+			draw(pose, b, cam, at, t, s, thirdPerson, showYou, spread, mc.level, context.levelState().skyRenderState,
+				context.levelState().blockOutlineRenderState, dt);
+		});
+		collector.submitCustomGeometry(poseStack, VoidGlow.type(), (pose, b) -> {
+			VoidActionFx.lights(pose, b, cam, t, companion);
+			PortalGlow.motes(pose, b, cam, t);
+		});
 	}
 
 	/**
@@ -145,7 +160,6 @@ public final class VoidWorldFx {
 			}
 			if (level != null && sky != null) {
 				VoidAmbient.draw(pose, b, cam, level, sky, t, s);
-				PortalGlow.motes(pose, b, cam, t);
 			}
 			VoidActionFx.draw(pose, b, cam, at, t, s, thirdPerson, showYou);
 			if (s.playerTrail.get() != VoidSettings.TrailStyle.NONE && (thirdPerson || s.youInFirstPerson.isOn())) {
@@ -166,6 +180,7 @@ public final class VoidWorldFx {
 	public static void clear(Scope at) {
 		at.impacts.clear();
 		at.trail.clear();
+		at.afterimages.clear();
 		at.overlayBox = null;
 	}
 

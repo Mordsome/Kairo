@@ -22,6 +22,10 @@ void main() {
     }
     float light = dot(skin.rgb, vec3(0.299, 0.587, 0.114));
     vec3 tint = vertexColor.rgb * ColorModulator.rgb;
+#ifdef AFTERIMAGE
+    fragColor = vec4(tint * (0.55 + 0.75 * light) + vec3(0.1), (0.5 + 0.35 * light) * vertexColor.a);
+    return;
+#endif
     // Scan lines: every third row of pixels is brighter.
     float row = mod(floor(gl_FragCoord.y), 3.0);
     float scan = row < 1.0 ? 1.0 : 0.62;

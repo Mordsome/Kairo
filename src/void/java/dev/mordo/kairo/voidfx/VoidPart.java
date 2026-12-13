@@ -9,12 +9,14 @@ import dev.mordo.kairo.part.PartHooks;
 import dev.mordo.kairo.render.Atmospheres;
 import dev.mordo.kairo.render.CrystalFx;
 import dev.mordo.kairo.render.DeathFx;
+import dev.mordo.kairo.render.ElytraTrails;
 import dev.mordo.kairo.render.PortalGlow;
 import dev.mordo.kairo.render.HitTint;
 import dev.mordo.kairo.render.KineticNumbers;
 import dev.mordo.kairo.render.Constellations;
 import dev.mordo.kairo.render.MaceSlam;
 import dev.mordo.kairo.render.SkyReact;
+import dev.mordo.kairo.render.TeleportFx;
 import dev.mordo.kairo.render.VoidActionFx;
 import dev.mordo.kairo.render.VoidFx;
 import dev.mordo.kairo.render.VoidNoir;
@@ -39,6 +41,7 @@ public final class VoidPart implements KairoPart {
 		PartHooks.TICK.add(HitTint::tick);
 		PartHooks.TICK.add(PortalGlow::tick);
 		PartHooks.TICK.add(DeathFx::tick);
+		PartHooks.TICK.add(ElytraTrails::tick);
 		PartHooks.SCREEN_PASS.add(VoidFx::render);
 		PartHooks.SCREEN_PASS.add(DeathFx::afterWorld);
 		PartHooks.AFTER_GUI.add(DeathFx::afterGui);
@@ -49,6 +52,7 @@ public final class VoidPart implements KairoPart {
 		PartHooks.BEFORE_GUI.add(VoidPanorama::renderIfRequested);
 		PartHooks.EXPLOSION.add(CrystalFx::explosion);
 		PartHooks.ENTITY_REMOVED.add(CrystalFx::removed);
+		PartHooks.ENTITY_REMOVED.add(TeleportFx::removed);
 		PartHooks.HANDS_BUSY.add(VoidFx::energyBlades);
 		PartHooks.HITS.add(new HitTracker.Listener() {
 			@Override

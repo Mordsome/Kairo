@@ -10,7 +10,7 @@ layout(std140) uniform VoidConfig {
     vec4 Info;        // x time (s), y aspect
     vec4 Accent;      // rgb accent
     vec4 Texel;       // xy 1/size, zw size
-    vec4 Totem;       // x age 0..1 (< 0: none)
+    vec4 Totem;       // x totem age, y teleport warp age, 0..1 (< 0: none)
     vec4 Waves[4];    // x, y (0..1, y up), age 0..1 (> 1: none), strength
 };
 
@@ -108,6 +108,16 @@ void main() {
         offset -= dirv * k * exp(-k * k * 2.0) * 0.03 * fade;
         split += exp(-k * k * 2.5) * fade * 0.8;
         totemLight += exp(-k * k * 5.0) * fade * 0.4;
+    }
+
+    // ---- teleport warp: the picture pulled in towards the middle and let go ----
+    if (Totem.y >= 0.0) {
+        float r = length(p);
+        float pull = sin(Totem.y * PI) * (1.0 - Totem.y * 0.4);
+        vec2 dirv = r > 1e-4 ? p / r : vec2(0.0);
+        offset += dirv * pull * 0.16 * r * r;
+        split += pull * smoothstep(0.1, 0.9, r) * 1.1;
+        light += accent * pull * smoothstep(0.35, 1.0, r) * 0.22;
     }
 
     // ---- sample with all the bending, colour fringes along the ripples ----

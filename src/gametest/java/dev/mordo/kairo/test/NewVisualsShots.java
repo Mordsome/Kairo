@@ -60,6 +60,8 @@ final class NewVisualsShots {
 			section("clouds", this::clouds);
 			section("sky", this::sky);
 			section("portals", this::portals);
+			section("world", this::worldLights);
+			section("you", this::you);
 			section("combat", this::combat);
 			section("death", this::death);
 		}
@@ -287,6 +289,175 @@ final class NewVisualsShots {
 			tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", PictureTour.SCENE_X - 8, y, PictureTour.SCENE_Z - z,
 				PictureTour.SCENE_X + 8, y + 12, PictureTour.SCENE_Z - z));
 		}
+	}
+
+	private void worldLights() {
+		ctx.runOnClient(mc -> {
+			vs.endGlow.set(true);
+			vs.xpLevelRing.set(true);
+		});
+		// An End portal in its frame, and a gateway beside it.
+		int y = tour.ground(PictureTour.SCENE_X - 3, PictureTour.SCENE_Z - 7);
+		int px = PictureTour.SCENE_X - 3;
+		int pz = PictureTour.SCENE_Z - 7;
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d end_portal_frame", px - 2, y, pz - 2, px + 2, y, pz + 2));
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d end_portal", px - 1, y, pz - 1, px + 1, y, pz + 1));
+		tour.command(String.format(Locale.ROOT, "setblock %d %d %d end_gateway", px + 5, y + 2, pz - 1));
+		ctx.waitTicks(30);
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 38", px + 0.5, y + 2, pz + 5.5));
+		ctx.waitTicks(15);
+		shoot("end_portal");
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 150 65", px - 0.5, y + 2, pz + 2.6));
+		ctx.waitTicks(10);
+		shoot("end_portal_close");
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 0", px + 5.5, y + 1, pz + 2.5));
+		ctx.waitTicks(10);
+		shoot("end_gateway");
+		ctx.runOnClient(mc -> vs.endGlow.set(false));
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 38", px + 0.5, y + 2, pz + 5.5));
+		ctx.waitTicks(10);
+		shoot("end_portal_vanilla");
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", px - 2, y, pz - 2, px + 5, y + 3, pz + 2));
+		tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d grass_block", px - 2, y, pz - 2, px + 2, y, pz + 2));
+		// XP orbs of every size, lying still and flying to you.
+		for (VoidSettings.XpStyle style : VoidSettings.XpStyle.values()) {
+			ctx.runOnClient(mc -> vs.xpStyle.set(style));
+			tour.scene(PictureTour.YAW, 25);
+			tour.command("gamemode creative");
+			int[] worth = {1, 5, 12, 25, 60, 120, 300, 700, 1500, 2500};
+			for (int i = 0; i < worth.length; i++) {
+				var at = tour.ahead(4 + (i % 2) * 0.6, -2.2 + i * 0.3);
+				tour.command(String.format(Locale.ROOT, "summon experience_orb %.2f %.2f %.2f {Value:%d}", at.x, at.y + 0.2, at.z, worth[i]));
+			}
+			ctx.waitTicks(6);
+			shoot("xp_" + style.name().toLowerCase(Locale.ROOT));
+			ctx.waitTicks(9);
+			shoot("xp_" + style.name().toLowerCase(Locale.ROOT) + "_flying");
+			tour.command("kill @e[type=experience_orb]");
+		}
+		ctx.waitTicks(20);
+		tour.scene(PictureTour.YAW, 15);
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+		tour.command("xp add @p 5 levels");
+		ctx.waitTicks(5);
+		shoot("level_up_1");
+		ctx.waitTicks(6);
+		shoot("level_up_2");
+		ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+	}
+
+	private void you() {
+		var third = net.minecraft.client.CameraType.THIRD_PERSON_BACK;
+		var first = net.minecraft.client.CameraType.FIRST_PERSON;
+		// A real ender pearl.
+		ctx.runOnClient(mc -> vs.teleportWarp.set(true));
+		tour.scene(PictureTour.YAW, 0);
+		tour.command("gamemode survival");
+		tour.command("effect give @p resistance 60 4 true");
+		tour.command("give @p ender_pearl 16");
+		ctx.waitTicks(10);
+		for (boolean inFirst : new boolean[] {true, false}) {
+			var from = ctx.computeOnClient(mc -> mc.player.position());
+			ctx.runOnClient(mc -> mc.options.setCameraType(inFirst ? first : third));
+			ctx.getInput().pressMouse(RIGHT);
+			for (int i = 0; i < 60 && ctx.computeOnClient(mc -> mc.player.position().distanceTo(from)) < 2; i++) {
+				ctx.waitTick();
+			}
+			ctx.waitTicks(1);
+			shoot("pearl_landed_" + (inFirst ? "first" : "third"));
+			ctx.waitTicks(3);
+			shoot("pearl_landed_" + (inFirst ? "first" : "third") + "_later");
+			ctx.waitTicks(25);
+		}
+		// Where you left, seen from a few blocks away.
+		tour.scene(PictureTour.YAW, 10);
+		ctx.runOnClient(mc -> {
+			mc.options.setCameraType(first);
+			dev.mordo.kairo.render.TeleportFx.sample();
+		});
+		ctx.waitTicks(4);
+		shoot("pearl_left_1");
+		ctx.waitTicks(5);
+		shoot("pearl_left_2");
+		ctx.waitTicks(20);
+		// Companion.
+		ctx.runOnClient(mc -> mc.options.setCameraType(third));
+		tour.command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 180 10", PictureTour.SCENE_X - 3.5, tour.ground(PictureTour.SCENE_X - 4, PictureTour.SCENE_Z) + 1,
+			PictureTour.SCENE_Z + 0.5));
+		ctx.waitTicks(10);
+		for (VoidSettings.CompanionStyle style : VoidSettings.CompanionStyle.values()) {
+			if (style == VoidSettings.CompanionStyle.NONE) {
+				continue;
+			}
+			ctx.runOnClient(mc -> vs.companion.set(style));
+			ctx.waitTicks(15);
+			shoot("companion_" + style.name().toLowerCase(Locale.ROOT));
+		}
+		ctx.runOnClient(mc -> dev.mordo.kairo.render.VoidActionFx.WORLD.companion.gold());
+		ctx.waitTicks(10);
+		shoot("companion_gold");
+		ctx.waitTicks(50);
+		ctx.runOnClient(mc -> {
+			dev.mordo.kairo.render.VoidActionFx.WORLD.companion.pulse();
+		});
+		ctx.waitTicks(3);
+		shoot("companion_pulse");
+		ctx.runOnClient(mc -> {
+			vs.companionFirstPerson.set(true);
+			mc.options.setCameraType(first);
+		});
+		ctx.waitTicks(15);
+		shoot("companion_first_person");
+		ctx.runOnClient(mc -> vs.companion.set(VoidSettings.CompanionStyle.NONE));
+		// Afterimages while sprinting.
+		ctx.runOnClient(mc -> {
+			vs.playerTrail.set(VoidSettings.TrailStyle.AFTERIMAGE);
+			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+		});
+		ctx.getInput().holdKey(o -> o.keyUp);
+		ctx.getInput().holdKey(o -> o.keySprint);
+		ctx.waitTicks(12);
+		shoot("afterimage_front");
+		ctx.runOnClient(mc -> mc.options.setCameraType(third));
+		ctx.waitTicks(4);
+		shoot("afterimage_back");
+		ctx.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 70));
+		ctx.waitTicks(3);
+		shoot("afterimage_side");
+		ctx.getInput().releaseKey(o -> o.keyUp);
+		ctx.getInput().releaseKey(o -> o.keySprint);
+		ctx.runOnClient(mc -> vs.playerTrail.set(VoidSettings.TrailStyle.NONE));
+		// Elytra with a rocket.
+		tour.command("clear @p");
+		tour.command("item replace entity @p armor.chest with elytra");
+		tour.command("give @p firework_rocket[fireworks={flight_duration:2}] 64");
+		for (VoidSettings.ElytraTrail style : VoidSettings.ElytraTrail.values()) {
+			if (style == VoidSettings.ElytraTrail.NONE) {
+				continue;
+			}
+			ctx.runOnClient(mc -> vs.elytraTrail.set(style));
+			up(70, 180, 5);
+			ctx.waitTicks(6);
+			ctx.getInput().holdKeyFor(o -> o.keyJump, 2);
+			ctx.waitTicks(12);
+			String name = style.name().toLowerCase(Locale.ROOT);
+			ctx.getInput().pressMouse(RIGHT);
+			ctx.waitTicks(4);
+			shoot("elytra_" + name + "_boost");
+			ctx.waitTicks(12);
+			shoot("elytra_" + name);
+			ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT));
+			ctx.waitTicks(2);
+			shoot("elytra_" + name + "_front");
+			ctx.runOnClient(mc -> mc.options.setCameraType(third));
+		}
+		ctx.runOnClient(mc -> {
+			vs.elytraTrail.set(VoidSettings.ElytraTrail.NONE);
+			mc.options.setCameraType(first);
+		});
+		tour.command("clear @p");
+		tour.command("gamemode creative");
+		tour.scene();
 	}
 
 	private void combat() {
