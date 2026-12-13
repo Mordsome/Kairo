@@ -6,6 +6,8 @@
 	"client": [
 		"BlockBreakFxMixin",
 		"BlockPlaceFxMixin",
+		"CloudRendererMixin",
+		"DeathScreenMixin",
 		"EndCrystalRendererMixin",
 		"LivingEntityFlashMixin",
 		"LivingEntityLookMixin",

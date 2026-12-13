@@ -32,6 +32,14 @@ final class PictureTour {
 	private ClientGameTestContext ctx;
 	private Path src;
 
+	/** The same scene and helpers in a world another tour made. */
+	static PictureTour in(ClientGameTestContext ctx, TestSingleplayerContext world) {
+		PictureTour t = new PictureTour();
+		t.ctx = ctx;
+		t.world = world;
+		return t;
+	}
+
 	static boolean wanted() {
 		return System.getProperty("kairo.pictures") != null;
 	}
@@ -470,7 +478,7 @@ final class PictureTour {
 		}
 	}
 
-	private static void settings(WorldCreationUiState s) {
+	static void settings(WorldCreationUiState s) {
 		s.setSeed(SEED);
 		s.setWorldType(s.getNormalPresetList().getFirst());
 		s.setAllowCommands(true);

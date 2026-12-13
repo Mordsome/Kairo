@@ -229,7 +229,7 @@ public final class VoidVisualsPage extends PanelPage {
 		for (int i = 0; i < levels.length; i++) {
 			VoidSettings.Quality level = levels[i];
 			presets[i] = new Button(level.label(), null, Button.Style.GHOST, () -> {
-				VoidSettings.INSTANCE.quality.set(level);
+				VoidSettings.INSTANCE.chooseQuality(level);
 				dev.mordo.kairo.sound.UiSounds.click();
 			}).textSize(11.5f);
 		}

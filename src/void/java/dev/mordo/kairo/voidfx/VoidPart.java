@@ -8,6 +8,8 @@ import dev.mordo.kairo.part.KairoPart;
 import dev.mordo.kairo.part.PartHooks;
 import dev.mordo.kairo.render.Atmospheres;
 import dev.mordo.kairo.render.CrystalFx;
+import dev.mordo.kairo.render.DeathFx;
+import dev.mordo.kairo.render.PortalGlow;
 import dev.mordo.kairo.render.HitTint;
 import dev.mordo.kairo.render.KineticNumbers;
 import dev.mordo.kairo.render.VoidActionFx;
@@ -32,7 +34,10 @@ public final class VoidPart implements KairoPart {
 		PartHooks.style = new VoidStyle();
 		PartHooks.TICK.add(Atmospheres::tick);
 		PartHooks.TICK.add(HitTint::tick);
+		PartHooks.TICK.add(PortalGlow::tick);
 		PartHooks.SCREEN_PASS.add(VoidFx::render);
+		PartHooks.SCREEN_PASS.add(DeathFx::afterWorld);
+		PartHooks.AFTER_GUI.add(DeathFx::afterGui);
 		PartHooks.LEVEL_PASS.add((camera, sky) -> {
 			VoidSky.render(camera, sky);
 			VoidNoir.render(camera); // the cinematic kill, when one is playing

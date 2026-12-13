@@ -19,4 +19,9 @@ abstract class GuiRendererMixin {
 		dev.mordo.kairo.part.PartHooks.run(dev.mordo.kairo.part.PartHooks.BEFORE_GUI); // or Void's drawn space scene
 		Blur.renderIfRequested();
 	}
+
+	@Inject(method = "render", at = @At("TAIL"))
+	private void kairo$afterGui(CallbackInfo ci) {
+		dev.mordo.kairo.part.PartHooks.run(dev.mordo.kairo.part.PartHooks.AFTER_GUI);
+	}
 }

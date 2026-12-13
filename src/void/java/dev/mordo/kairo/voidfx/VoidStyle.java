@@ -156,7 +156,7 @@ final class VoidStyle implements EditionStyle {
 		List<Pick> picks = new ArrayList<>();
 		for (int i = 0; i < 4; i++) {
 			var level = levels[i];
-			picks.add(new Pick(level.label(), lines[i], () -> vs.quality.get() == level, () -> vs.quality.set(level), null, 0, tags[i]));
+			picks.add(new Pick(level.label(), lines[i], () -> vs.quality.get() == level, () -> vs.chooseQuality(level), null, 0, tags[i]));
 		}
 		return picks;
 	}

@@ -324,7 +324,8 @@ public final class VoidSettings extends SettingHolder {
 		RIBBON("Light ribbon"),
 		COMET("Comet"),
 		TWIN("Twin streaks"),
-		PRISM("Prism");
+		PRISM("Prism"),
+		AFTERIMAGE("Afterimage");
 
 		private final String label;
 
@@ -480,6 +481,213 @@ public final class VoidSettings extends SettingHolder {
 	public final EnumSetting<NametagStyle> nametags = add(new EnumSetting<>("nametags", "Nametags", NametagStyle.VANILLA)
 		.description("Players' nametags with a style. They show exactly when Minecraft would show them, nothing more"));
 	public final BooleanSetting ownNametag = add(new BooleanSetting("own_nametag", "Your own nametag in F5", false));
+
+	// ---- 0.5.0: combat ----
+
+	public final BooleanSetting shieldFlare = add(new BooleanSetting("shield_flare", "Shield flare", false)
+		.description("Hexes of light on your raised shield that light up outward from where a hit lands"));
+	public final EnumSetting<FxColor> shieldFlareColor = add(new EnumSetting<>("shield_flare_color", "Colour", FxColor.ACCENT));
+	public final BooleanSetting shieldFlareRaised = add(new BooleanSetting("shield_flare_raised", "Show while raised", true)
+		.description("A faint pattern while your shield is up. Off: it shows only when you block a hit"));
+	public final BooleanSetting maceSlam = add(new BooleanSetting("mace_slam", "Mace slam", false)
+		.description("Your mace smash cracks the ground in light, throws up shards and rolls a low shockwave out"));
+	public final EnumSetting<FxColor> maceSlamColor = add(new EnumSetting<>("mace_slam_color", "Colour", FxColor.ACCENT));
+	public final SliderSetting maceSlamShards = add(new SliderSetting("mace_slam_shards", "Shards", 1.0, 0.0, 2.0, 0.1).percent());
+	public final BooleanSetting bowCharge = add(new BooleanSetting("bow_charge", "Bow charge", false)
+		.description("Light gathers at the arrow tip while you draw a bow or load a crossbow"));
+	public final BooleanSetting bowChargeFlash = add(new BooleanSetting("bow_charge_flash", "Full-charge flash", true)
+		.description("A small flash and a ring when it's fully drawn"));
+	public final BooleanSetting deathShatter = add(new BooleanSetting("death_shatter", "Shatter", false)
+		.description("When you die, the picture holds for a moment and breaks into shards that fall away"));
+	public final BooleanSetting deathScreen = add(new BooleanSetting("death_screen", "Restyled death screen", false)
+		.description("The death screen in Kairo Void's style, with everything Minecraft's shows"));
+	public final BooleanSetting respawnBeam = add(new BooleanSetting("respawn_beam", "Respawn beam", false)
+		.description("You come back in a beam of light with rings sliding down around you"));
+	public final EnumSetting<FxColor> deathColor = add(new EnumSetting<>("death_color", "Colour", FxColor.ACCENT));
+
+	// ---- 0.5.0: world ----
+
+	public enum XpStyle implements EnumSetting.Labeled {
+		VANILLA("Vanilla"),
+		MOTES("Motes"),
+		STARS("Stars");
+
+		private final String label;
+
+		XpStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<XpStyle> xpStyle = add(new EnumSetting<>("xp_style", "XP orbs", XpStyle.VANILLA)
+		.description("XP orbs as soft lights with a short trail, in the same green-gold"));
+	public final BooleanSetting xpLevelRing = add(new BooleanSetting("xp_level_ring", "Level-up ring", false)
+		.description("A ring of light goes out from you when you level up"));
+	public final BooleanSetting netherGlow = add(new BooleanSetting("nether_portal_glow", "Nether portals", false)
+		.description("Nether portals swirl like a slow vortex, with motes of light drifting out"));
+	public final BooleanSetting endGlow = add(new BooleanSetting("end_portal_glow", "End portals", false)
+		.description("End portals and gateways show a deeper, slowly turning starfield, with light rising from them"));
+	public final SliderSetting portalStrength = add(new SliderSetting("portal_glow_strength", "Strength", 0.8, 0.2, 1.0, 0.05).percent());
+
+	// ---- 0.5.0: sky ----
+
+	public enum MoonStyle implements EnumSetting.Labeled {
+		VANILLA("Vanilla"),
+		CRESCENT("Glowing crescent"),
+		RINGED("Ringed moon"),
+		ECLIPSE("Eclipse"),
+		BLOOD("Blood moon");
+
+		private final String label;
+
+		MoonStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<MoonStyle> moonStyle = add(new EnumSetting<>("moon_style", "Moon", MoonStyle.VANILLA));
+	public final SliderSetting moonSize = add(new SliderSetting("moon_size", "Moon size", 1.0, 0.5, 2.5, 0.05).multiplier());
+	public final SliderSetting moonHalo = add(new SliderSetting("moon_halo", "Halo strength", 1.0, 0.0, 2.0, 0.05).percent());
+
+	public enum CloudStyle implements EnumSetting.Labeled {
+		VANILLA("Vanilla"),
+		GLOW("Soft glow"),
+		NEON("Neon edges");
+
+		private final String label;
+
+		CloudStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<CloudStyle> cloudStyle = add(new EnumSetting<>("cloud_style", "Clouds", CloudStyle.VANILLA)
+		.description("Follows Minecraft's own cloud setting: with clouds off there are none"));
+	public final EnumSetting<FxColor> cloudColor = add(new EnumSetting<>("cloud_color", "Cloud colour", FxColor.ACCENT));
+	public final SliderSetting cloudGlow = add(new SliderSetting("cloud_glow", "Cloud brightness", 1.0, 0.2, 1.5, 0.05).percent());
+	public final BooleanSetting constellations = add(new BooleanSetting("constellations", "Constellations", false)
+		.description("At night some stars brighten and thin lines draw Kairo's own constellations between them"));
+	public final SliderSetting constellationGlow = add(new SliderSetting("constellation_glow", "Line brightness", 0.7, 0.2, 1.5, 0.05).percent());
+	public final BooleanSetting constellationNames = add(new BooleanSetting("constellation_names", "Show names", false)
+		.description("A constellation's name fades in when you look straight at it"));
+	public final BooleanSetting skyKillRipple = add(new BooleanSetting("sky_kill_ripple", "Kill ripple", false)
+		.description("Your kills send a ripple of light across the sky from where they happened"));
+	public final BooleanSetting skyTotemGlow = add(new BooleanSetting("sky_totem_glow", "Totem glow", false)
+		.description("Your totem pops light the sky gold for a moment"));
+	public final EnumSetting<FxColor> skyReactColor = add(new EnumSetting<>("sky_react_color", "Ripple colour", FxColor.ACCENT));
+
+	// ---- 0.5.0: you ----
+
+	public enum ElytraTrail implements EnumSetting.Labeled {
+		NONE("None"),
+		RIBBONS("Ribbons"),
+		CONTRAILS("Contrails"),
+		SPARKS("Sparks");
+
+		private final String label;
+
+		ElytraTrail(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<ElytraTrail> elytraTrail = add(new EnumSetting<>("elytra_trail", "Elytra trails", ElytraTrail.NONE)
+		.description("Light streams from your wingtips while you glide, longer the faster you fly"));
+	public final SliderSetting elytraTrailLength = add(new SliderSetting("elytra_trail_length", "Trail length", 1.2, 0.4, 3.0, 0.1).unit(" s"));
+	public final BooleanSetting elytraOnlyMe = add(new BooleanSetting("elytra_only_me", "Only me", true)
+		.description("Off: other players' wings leave trails too"));
+	public final BooleanSetting teleportWarp = add(new BooleanSetting("teleport_warp", "Teleport warp", false)
+		.description("When your ender pearl lands, the spot you left collapses into a ring and light bursts out where you land"));
+	public final EnumSetting<FxColor> teleportColor = add(new EnumSetting<>("teleport_color", "Colour", FxColor.ACCENT));
+	public final BooleanSetting teleportScreen = add(new BooleanSetting("teleport_screen", "Screen warp", true)
+		.description("In first person the picture bends for a moment. Never with Reduce motion or in PvP mode"));
+
+	public enum CompanionStyle implements EnumSetting.Labeled {
+		NONE("None"),
+		ORB("Orb"),
+		CRYSTAL("Crystal"),
+		WISP("Wisp");
+
+		private final String label;
+
+		CompanionStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<CompanionStyle> companion = add(new EnumSetting<>("companion", "Companion", CompanionStyle.NONE)
+		.description("A small light that floats by your shoulder. Only you see it. Hidden in PvP mode"));
+	public final EnumSetting<FxColor> companionColor = add(new EnumSetting<>("companion_color", "Colour", FxColor.ACCENT));
+	public final SliderSetting companionSize = add(new SliderSetting("companion_size", "Size", 1.0, 0.5, 2.0, 0.05).multiplier());
+	public final BooleanSetting companionFirstPerson = add(new BooleanSetting("companion_first_person", "Show in first person", false));
+
+	/**
+	 * A click on a level (Visuals or the setup): the level's own effects, then the visuals 0.5.0 added. Those only ever
+	 * change here: a saved level is applied again whenever settings load, and must not switch on what an older config
+	 * never had. A moon, trail or companion you picked yourself stays when the level would turn that visual on.
+	 */
+	public void chooseQuality(Quality q) {
+		quality.set(q);
+		boolean medium = q.ordinal() >= Quality.MEDIUM.ordinal();
+		boolean high = q.ordinal() >= Quality.HIGH.ordinal();
+		boolean insane = q == Quality.INSANE;
+		shieldFlare.set(medium);
+		bowCharge.set(medium);
+		xpStyle.set(!medium ? XpStyle.VANILLA : insane ? XpStyle.STARS : XpStyle.MOTES);
+		xpLevelRing.set(medium);
+		maceSlam.set(high);
+		netherGlow.set(high);
+		endGlow.set(high);
+		style(moonStyle, MoonStyle.VANILLA, MoonStyle.CRESCENT, high);
+		cloudStyle.set(!high ? CloudStyle.VANILLA : insane ? CloudStyle.NEON : CloudStyle.GLOW);
+		constellations.set(high);
+		skyKillRipple.set(high);
+		skyTotemGlow.set(high);
+		style(elytraTrail, ElytraTrail.NONE, ElytraTrail.RIBBONS, high);
+		teleportWarp.set(high);
+		deathShatter.set(insane);
+		deathScreen.set(insane);
+		respawnBeam.set(insane);
+		style(companion, CompanionStyle.NONE, CompanionStyle.ORB, insane);
+		if (insane && playerTrail.get() == TrailStyle.NONE) {
+			playerTrail.set(TrailStyle.AFTERIMAGE);
+		} else if (!insane && playerTrail.get() == TrailStyle.AFTERIMAGE) {
+			playerTrail.set(TrailStyle.NONE);
+		}
+	}
+
+	private static <E extends Enum<E> & EnumSetting.Labeled> void style(EnumSetting<E> setting, E off, E on, boolean wanted) {
+		if (!wanted) {
+			setting.set(off);
+		} else if (setting.get() == off) {
+			setting.set(on);
+		}
+	}
 
 	/** The effects a preset sets, in order: see {@link #applyPreset}. */
 	private List<Setting<?>> presetControlled() {

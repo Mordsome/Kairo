@@ -82,6 +82,56 @@ public final class VoidPipelines {
 		.withColorTargetState(ColorTargetState.DEFAULT)
 		.build();
 
+	static final BindGroupLayout CLOUD_STYLE = BindGroupLayout.builder()
+		.withUniform("CloudMap", UniformType.COMBINED_IMAGE_SAMPLER)
+		.withUniform("KairoClouds", UniformType.UNIFORM_BUFFER)
+		.build();
+
+	private static RenderPipeline.Builder clouds(String name, RenderPipeline.Snippet... base) {
+		return RenderPipeline.builder(base)
+			.withLocation(ClientInfo.id("pipeline/" + name))
+			.withVertexShader(ClientInfo.id("core/void_clouds"))
+			.withFragmentShader(ClientInfo.id("core/void_clouds"))
+			.withBindGroupLayout(CLOUD_STYLE);
+	}
+
+	/** Cloud styles, for Fancy and Fast clouds, and the same with Improved Transparency (its colour stage). */
+	public static final RenderPipeline CLOUDS = clouds("void_clouds", RenderPipelines.CLOUDS_SNIPPET).build();
+	public static final RenderPipeline FLAT_CLOUDS = clouds("void_flat_clouds", RenderPipelines.CLOUDS_SNIPPET).withCull(false).build();
+	public static final RenderPipeline OIT_CLOUDS = clouds("void_oit_clouds", RenderPipelines.OIT_CLOUDS_SNIPPET,
+		RenderPipelines.OIT_ACCUMULATE_SNIPPET).build();
+	public static final RenderPipeline OIT_FLAT_CLOUDS = clouds("void_oit_flat_clouds", RenderPipelines.OIT_CLOUDS_SNIPPET,
+		RenderPipelines.OIT_ACCUMULATE_SNIPPET).withCull(false).build();
+
+	/** Portal glow: a vortex over a Nether portal (position, place in the portal, size and strength as the colour). */
+	public static final RenderPipeline NETHER_PORTAL = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/void_nether_portal"))
+		.withVertexShader(ClientInfo.id("core/void_portal"))
+		.withFragmentShader(ClientInfo.id("core/void_nether_portal"))
+		.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
+		.withPrimitiveTopology(PrimitiveTopology.QUADS)
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA))
+		.withDepthStencilState(new com.mojang.renderpearl.api.pipeline.DepthStencilState(
+			com.mojang.renderpearl.api.pipeline.DepthStencilState.DEFAULT.depthTest(), false))
+		.withCull(false)
+		.build();
+
+	static final BindGroupLayout SHATTER_CONFIG = BindGroupLayout.builder()
+		.withUniform("ShatterConfig", UniformType.UNIFORM_BUFFER)
+		.build();
+
+	/** Death: the last picture in pieces. The shards are made in the vertex shader. */
+	public static final RenderPipeline SHATTER = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/void_shatter"))
+		.withVertexShader(ClientInfo.id("post/void_shatter"))
+		.withFragmentShader(ClientInfo.id("post/void_shatter"))
+		.withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+		.withBindGroupLayout(SHATTER_CONFIG)
+		.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+		.withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+		.withCull(false)
+		.build();
+
 	private VoidPipelines() {
 	}
 }

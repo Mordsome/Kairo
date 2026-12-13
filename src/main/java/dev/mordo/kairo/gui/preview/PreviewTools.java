@@ -16,7 +16,8 @@ import java.util.function.Consumer;
 
 /**
  * A row of preview tools over a mod's or visual's settings: Peek (for screen effects: hold it, or drag one of the
- * settings' sliders, and the menu fades out) and ▶ buttons that play its sounds.
+ * settings' sliders, and the menu fades out), Try it (plays an event's effect on the world) and ▶ buttons that play its
+ * sounds.
  */
 public final class PreviewTools {
 	public static final float HEIGHT = 30;
@@ -53,6 +54,14 @@ public final class PreviewTools {
 		Button b = new Button(label, Icon.PLAY, Button.Style.SUBTLE, play).textSize(12);
 		sounds.add(new Sound(b, shown));
 		return this;
+	}
+
+	/**
+	 * Try it: plays a sample of an effect that only shows when something happens, on the world, for {@code seconds}.
+	 * Only in a world (on the main menu there is nothing to show it on).
+	 */
+	public PreviewTools tryIt(Runnable effect, float seconds) {
+		return sound("Try it", () -> net.minecraft.client.Minecraft.getInstance().level != null, () -> Peek.play(effect, seconds));
 	}
 
 	public boolean hasPeek() {

@@ -116,6 +116,7 @@ public final class VoidWorldFx {
 		VoidActionFx.track(player, feet, s, dt);
 
 		updateTrail(feet, player.getYRot(), s);
+		PortalGlow.submit(poseStack, collector, cam);
 		collector.submitCustomGeometry(poseStack, Geo.glowType(), (pose, b) -> draw(pose, b, cam, at, t, s, thirdPerson, showYou, spread, mc.level,
 			context.levelState().skyRenderState, context.levelState().blockOutlineRenderState, dt));
 	}
@@ -144,6 +145,7 @@ public final class VoidWorldFx {
 			}
 			if (level != null && sky != null) {
 				VoidAmbient.draw(pose, b, cam, level, sky, t, s);
+				PortalGlow.motes(pose, b, cam, t);
 			}
 			VoidActionFx.draw(pose, b, cam, at, t, s, thirdPerson, showYou);
 			if (s.playerTrail.get() != VoidSettings.TrailStyle.NONE && (thirdPerson || s.youInFirstPerson.isOn())) {
@@ -467,7 +469,7 @@ public final class VoidWorldFx {
 							GlowGeo.line(pose, b, o0, o1, 0.035f, Colors.withAlpha(c0, 0.85f * a0), Colors.withAlpha(c1, 0.85f * a1));
 						}
 					}
-					case NONE -> {
+					case NONE, AFTERIMAGE -> {
 					}
 				}
 			}

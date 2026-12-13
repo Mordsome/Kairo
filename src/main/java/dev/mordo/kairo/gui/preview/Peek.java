@@ -26,6 +26,10 @@ public final class Peek {
 	private static Runnable during = () -> {
 	};
 
+	/** Try it: peeks by itself for a moment and plays this once the menu is out of the way. */
+	private static Runnable sample;
+	private static long sampleUntil;
+
 	private Peek() {
 	}
 
@@ -34,6 +38,12 @@ public final class Peek {
 		watched = settings;
 		watchedAt = Util.getMillis();
 		during = whilePeeking;
+	}
+
+	/** Plays {@code effect} on the world: the menu fades out, it plays, and after {@code seconds} the menu is back. */
+	public static void play(Runnable effect, float seconds) {
+		sample = effect;
+		sampleUntil = Util.getMillis() + (long) (seconds * 1000) + 300;
 	}
 
 	public static void hold(boolean on) {
@@ -57,13 +67,19 @@ public final class Peek {
 			held = false;
 		}
 		boolean dragging = now - watchedAt < 250 && Slider.anyDragging() && watched.contains(Slider.draggedSetting());
-		boolean want = holding || dragging || testHold;
+		boolean playing = now < sampleUntil;
+		boolean want = holding || dragging || playing || testHold;
 		if (want != wanted) {
 			wanted = want;
 			SHOWN.animateTo(want ? 1 : 0, Animation.reduceMotion() ? 1 : want ? 260 : 200, Easing.UI);
 		}
-		if (SHOWN.value() > 0.5f) {
+		if (SHOWN.value() > 0.5f && !playing) {
 			during.run();
+		}
+		if (sample != null && SHOWN.value() > 0.9f) {
+			Runnable effect = sample;
+			sample = null;
+			effect.run();
 		}
 	}
 

@@ -34,6 +34,8 @@ public final class PartHooks {
 	public static final List<BiConsumer<CameraRenderState, SkyRenderState>> LEVEL_PASS = new CopyOnWriteArrayList<>();
 	/** At the start of the GUI pass, before the menu blur (Void's drawn panorama). */
 	public static final List<Runnable> BEFORE_GUI = new CopyOnWriteArrayList<>();
+	/** When the whole GUI has been drawn, over everything (Void's death shatter). */
+	public static final List<Runnable> AFTER_GUI = new CopyOnWriteArrayList<>();
 	/** The client was told about an explosion (only when the shared visuals are live). */
 	public static final List<Consumer<Vec3>> EXPLOSION = new CopyOnWriteArrayList<>();
 	/** An entity left the client world. */
