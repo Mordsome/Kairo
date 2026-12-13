@@ -61,7 +61,12 @@ public final class PreviewTools {
 	 * Only in a world (on the main menu there is nothing to show it on).
 	 */
 	public PreviewTools tryIt(Runnable effect, float seconds) {
-		return sound("Try it", () -> net.minecraft.client.Minecraft.getInstance().level != null, () -> Peek.play(effect, seconds));
+		return tryIt("Try it", effect, seconds);
+	}
+
+	/** The same with its own label, for a row where only one part can be tried. */
+	public PreviewTools tryIt(String label, Runnable effect, float seconds) {
+		return sound(label, () -> net.minecraft.client.Minecraft.getInstance().level != null, () -> Peek.play(effect, seconds));
 	}
 
 	public boolean hasPeek() {

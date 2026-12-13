@@ -38,6 +38,7 @@ import dev.mordo.kairo.gui.preview.PlayerScene;
 import dev.mordo.kairo.gui.preview.VoidDummyPreview;
 import dev.mordo.kairo.gui.preview.PreviewShow;
 import dev.mordo.kairo.gui.preview.VoidPlayerPreview;
+import dev.mordo.kairo.gui.preview.VoidScenes;
 import dev.mordo.kairo.gui.widgets.Widget;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
@@ -345,6 +346,20 @@ public final class VoidVisualsPage extends PanelPage {
 		visuals.getLast().scene = new CrystalScene(new VoidCrystalPreview(new PreviewShow()
 			.mine(vs.crystalStyle, VoidSettings.CrystalStyle.VANILLA, VoidSettings.CrystalStyle.PRISM).mine(vs.crystalPop)));
 		formerly("Crystals", "Prism", "Void core", "Plasma", "Hologram");
+		add("Shield flare", "A pattern of light on your shield while you hold it up, lit outwards from where you block a hit", Icon.SHIELD, Group.COMBAT,
+			bool(vs.shieldFlare), List.of(vs.shieldFlareColor, vs.shieldFlareRaised, vs.fxCustomColor), null);
+		visuals.getLast().scene = VoidScenes.shield(new PreviewShow().mine(vs.shieldFlare));
+		add("Mace slam", "A mace smash cracks the ground with light: shards fly up and a wave rolls out, bigger the further you fell", Icon.DROP,
+			Group.COMBAT, bool(vs.maceSlam), List.of(vs.maceSlamColor, vs.maceSlamShards, vs.fxCustomColor), null);
+		visuals.getLast().scene = VoidScenes.smash(new PreviewShow().mine(vs.maceSlam));
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().tryIt(dev.mordo.kairo.render.MaceSlam::sample, 2.2f);
+		merged("Death and respawn", "When you die the last picture breaks into shards, the death screen gets Kairo's look, and you come back in a "
+				+ "beam of light", Icon.SKULL, Group.COMBAT, List.of(opt(vs.deathColor), opt(vs.fxCustomColor)),
+			part("Shatter", "The last thing you saw cracks and falls away in shards", bool(vs.deathShatter), shot("row/death_shatter")),
+			part("Restyled death screen", "The same message, score and buttons, in Kairo's look", bool(vs.deathScreen), shot("row/death_screen")),
+			part("Respawn beam", "You come back in a short beam of light, with rings sliding down around you", bool(vs.respawnBeam), null));
+		visuals.getLast().scene = VoidScenes.respawn(new PreviewShow().mine(vs.respawnBeam));
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().tryIt(dev.mordo.kairo.render.DeathFx::sample, 3.1f);
 		var hitSounds = dev.mordo.kairo.core.ModuleManager.get(dev.mordo.kairo.mods.HitSounds.class);
 		add("Sound pack", "A matching hit, critical hit and kill sound", Icon.VOLUME, Group.COMBAT,
 			choice(hitSounds.pack, dev.mordo.kairo.mods.HitSounds.Pack.NONE, dev.mordo.kairo.mods.HitSounds.Pack.VOID), List.of(hitSounds.packVolume),
@@ -367,14 +382,19 @@ public final class VoidVisualsPage extends PanelPage {
 		add("Inspect", "Show off the item in your hand with a key, like in shooters", Icon.KEYBOARD, Group.HAND, inspectBinding(v),
 			List.of(v.inspectKey), grid("STYLE", VisualsArt.inspectTiles()));
 		visuals.getLast().scene = hand(HandPreview.Mode.INSPECT, new PreviewShow());
-		merged("Weapon light", "Light on your weapon: a streak behind the blade, a blade of light when you swing and rings that fill as "
-				+ "your attack charges", Icon.SPARKLE, Group.HAND, List.of(),
+		merged("Weapon light", "Light on your weapon: a streak behind the blade, a blade of light when you swing, rings that fill as your "
+				+ "attack charges and light at the tip of your arrow", Icon.SPARKLE, Group.HAND, List.of(),
 			part("Swing trail", "A glowing streak follows the blade", bool(v.swingTrail), null, opt(v.swingTrailRainbow)),
 			part("Energy blades", "Your weapon leaves a blade of light when you swing, brighter on critical hits", bool(vs.slashes), null,
 				opt(vs.slashSize), opt(vs.slashGlow)),
 			part("Weapon aura", "Rings of light and runes round your sword, axe or mace that fill as your attack charges", bool(vs.weaponAura), null,
-				opt(vs.actionColor), opt(vs.fxCustomColor)));
-		visuals.getLast().scene = hand(HandPreview.Mode.ATTACK, new PreviewShow().mine(v.swingTrail).mine(vs.slashes).mine(vs.weaponAura));
+				opt(vs.actionColor), opt(vs.fxCustomColor)),
+			part("Bow charge", "Light gathers at the arrow's tip as you draw a bow or load a crossbow, and bursts when you let go", bool(vs.bowCharge), null,
+				opt(vs.bowChargeFlash), opt(vs.actionColor), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = new VoidScenes.InTurn()
+			.add(hand(HandPreview.Mode.ATTACK, new PreviewShow().mine(v.swingTrail).mine(vs.slashes).mine(vs.weaponAura)), 3.9f,
+				() -> v.swingTrail.getNormal() || vs.slashes.getNormal() || vs.weaponAura.getNormal())
+			.add(VoidScenes.bow(new PreviewShow().mine(vs.bowCharge)), 5.4f, vs.bowCharge::getNormal);
 		merged("Held item", "A shimmer or a glowing outline on what you hold, and the enchantment shine in another colour", Icon.SUN, Group.HAND,
 			List.of(),
 			part("Held item glow", "A shimmer or a glowing outline on what you hold", choice(v.heldShine, GameVisuals.HeldShine.NONE,
@@ -405,8 +425,21 @@ public final class VoidVisualsPage extends PanelPage {
 			grid("STYLE", tiles(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, Icon.CUBE)));
 		visuals.getLast().scene = new BlockScene(new VoidOverlayPreview(new PreviewShow()
 			.mine(vs.blockOverlay, VoidSettings.BlockOverlay.NONE, VoidSettings.BlockOverlay.BRACKETS)));
+		merged("XP glow", "XP orbs as soft lights or little stars that trail behind as they fly to you, and a ring of light when you level up",
+				Icon.PLUS, Group.WORLD, List.of(),
+			part("XP orbs", "In the same green and gold as Minecraft's", choice(vs.xpStyle, VoidSettings.XpStyle.VANILLA, VoidSettings.XpStyle.MOTES),
+				grid("STYLE", shots(vs.xpStyle, "xp"))),
+			part("Level-up ring", "A ring of light goes out from you when you level up", bool(vs.xpLevelRing), null));
+		visuals.getLast().scene = VoidScenes.orbs(new PreviewShow().mine(vs.xpStyle, VoidSettings.XpStyle.VANILLA, VoidSettings.XpStyle.MOTES).mine(vs.xpLevelRing));
+		merged("Portal glow", "Nether portals turn like a slow vortex, and End portals open onto a deeper field of stars with light rising from them",
+				Icon.GLOBE, Group.WORLD, List.of(opt(vs.portalStrength)),
+			part("Nether portals", "A slow vortex, with motes of light drifting out", bool(vs.netherGlow), shot("row/nether_portal")),
+			part("End portals", "A deeper starfield and light rising, on End portals and gateways", bool(vs.endGlow), shot("row/end_portal")));
+		visuals.getLast().art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, !vs.netherGlow.getNormal() && vs.endGlow.getNormal()
+			? "row/end_portal" : "row/nether_portal", x, y, w, h, VisualCard.ART_RADIUS, a);
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(visuals.getLast().settings());
 		add("Projectile trails", "Arrows, pearls, tridents and snowballs leave a trail", Icon.ARROW_RIGHT, Group.WORLD,
-			choice(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT), List.of(v.trailOnlyMine, v.pearlRipple),
+			choice(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT), List.of(v.trailOnlyMine),
 			grid("TRAIL", VisualsArt.projectileTiles()));
 		visuals.getLast().scene = new ArrowScene(new PreviewShow().mine(v.projectileTrail, GameVisuals.ProjectileTrail.NONE, GameVisuals.ProjectileTrail.ACCENT));
 		add("Item physics", "Dropped items lie flat and tumble as they fall", Icon.DROP, Group.WORLD, bool(v.itemPhysics), List.of(v.rareItemGlow), null);
@@ -420,7 +453,7 @@ public final class VoidVisualsPage extends PanelPage {
 
 		// Sky
 		sky();
-		merged("Sky wonders", "Things far up in the sky: ribbons of aurora, falling comets, huge crystals, wire shapes and a tear of light",
+		merged("Sky wonders", "Things far up in the sky: ribbons of aurora, falling comets, huge crystals, wire shapes, a tear of light and constellations",
 				Icon.SPARKLE, Group.SKY, List.of(opt(vs.ribbonColor)),
 			part("Aurora", "Living ribbons of light winding across the night sky, or curtains in the north", bool(vs.aurora),
 				grid("STYLE", tiles(vs.auroraStyle, null, Icon.SPARKLE)), opt(vs.auroraColor), opt(vs.auroraStrength)),
@@ -428,7 +461,14 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(vs.starfallAmount, "Amount", "")),
 			part("Sky crystals", "Huge turning crystals of light hovering over the land, with orbiting rings and a beam", bool(vs.skyCrystals), null),
 			part("Sky shapes", "Vast wire shapes, gyroscopes and gates of light far up in the sky", bool(vs.skyShapes), null),
-			part("Rift", "A tear in the sky: a crack of light with a dark gap, rings leaning in and shards circling", bool(vs.rift), null));
+			part("Rift", "A tear in the sky: a crack of light with a dark gap, rings leaning in and shards circling", bool(vs.rift), null),
+			part("Constellations", "Star pictures of Minecraft's own creatures and tools, drawn in thin lines at night", bool(vs.constellations), null,
+				opt(vs.constellationGlow), opt(vs.constellationNames)));
+		merged("Reactive sky", "The sky answers you: a ripple of light when you get a kill, and a slow golden glow when a totem saves you", Icon.SIGNAL,
+				Group.SKY, List.of(opt(vs.skyReactColor), opt(vs.fxCustomColor)),
+			part("Kill ripple", "Light runs across the sky from where your target fell", bool(vs.skyKillRipple), null),
+			part("Totem glow", "The sky glows gold for a moment when a totem saves you", bool(vs.skyTotemGlow), null));
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().tryIt(dev.mordo.kairo.render.SkyReact::sample, 4f);
 		atmosphere();
 
 		// You: only ever around and on your own player.
@@ -442,22 +482,39 @@ public final class VoidVisualsPage extends PanelPage {
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.aura, VoidSettings.AuraStyle.NONE, VoidSettings.AuraStyle.CUBES).mine(vs.glyphs));
 		add("Player trail", "A fading trail of light behind you as you move", Icon.TRAIL, Group.YOU,
 			choice(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON), List.of(vs.trailColor, vs.trailLength, vs.fxCustomColor),
-			grid("STYLE", tiles(vs.playerTrail, VoidSettings.TrailStyle.NONE, Icon.TRAIL)));
+			grid("STYLE", shots(vs.playerTrail, "trail")));
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.playerTrail, VoidSettings.TrailStyle.NONE, VoidSettings.TrailStyle.RIBBON));
 		add("Your look", "An outline, a glow or a hologram look on your own player (never on others)", Icon.USER, Group.YOU,
 			choice(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM), List.of(opt(vs.auraColor, "Colour", "")),
 			grid("LOOK", tiles(vs.selfLook, VoidSettings.SelfLook.NONE, Icon.USER)), List.of());
 		visuals.getLast().scene = player(new PreviewShow().mine(vs.selfLook, VoidSettings.SelfLook.NONE, VoidSettings.SelfLook.HOLOGRAM));
-		merged("Movement effects", "Light as you move: a puff or ring when you jump and land, ripples where you step and streaks when you "
-				+ "rush", Icon.JUMP, Group.YOU, List.of(),
+		merged("Movement effects", "Light as you move: rings when you jump, ripples where you step, streaks when you rush, trails from your "
+				+ "elytra and a burst where your ender pearl lands", Icon.JUMP, Group.YOU, List.of(),
 			part("Jump effects", "A puff, ring or sparkles when you jump and land", choice(v.jumpEffect, GameVisuals.JumpEffect.NONE,
 				GameVisuals.JumpEffect.RING), grid("STYLE", VisualsArt.jumpTiles()), opt(v.landingEffect)),
 			part("Footstep ripples", "Every step sends a ring of light over the ground; landing makes a big one", bool(vs.footsteps), null,
 				opt(vs.actionColor)),
 			part("Rush streaks", "Lines of light stream past when you sprint-jump or fall fast, and a ring when you start sprinting",
-				bool(vs.rushStreaks), null, opt(vs.actionColor), opt(vs.fxCustomColor)));
-		visuals.getLast().scene = player(new PreviewShow().mine(v.jumpEffect, GameVisuals.JumpEffect.NONE, GameVisuals.JumpEffect.RING)
-			.mine(v.landingEffect).mine(vs.footsteps).mine(vs.rushStreaks));
+				bool(vs.rushStreaks), null, opt(vs.actionColor), opt(vs.fxCustomColor)),
+			part("Elytra trails", "Light streams from your wingtips while you glide, and bursts when a firework pushes you on",
+				choice(vs.elytraTrail, VoidSettings.ElytraTrail.NONE, VoidSettings.ElytraTrail.RIBBONS), grid("STYLE", shots(vs.elytraTrail, "elytra")),
+				opt(vs.elytraTrailLength), opt(vs.elytraOnlyMe), opt(vs.actionColor)),
+			part("Teleport warp", "When your ender pearl lands, the spot you left falls in on itself and light bursts out where you arrive",
+				bool(vs.teleportWarp), null, opt(vs.teleportColor), opt(vs.teleportScreen),
+				opt(v.pearlRipple, "Landing ring", "A ring of particles where any ender pearl lands"), opt(vs.fxCustomColor)));
+		visuals.getLast().scene = new VoidScenes.InTurn()
+			.add(player(new PreviewShow().mine(v.jumpEffect, GameVisuals.JumpEffect.NONE, GameVisuals.JumpEffect.RING)
+				.mine(v.landingEffect).mine(vs.footsteps).mine(vs.rushStreaks)), 5.2f,
+				() -> v.jumpEffect.getNormal() != GameVisuals.JumpEffect.NONE || vs.footsteps.getNormal() || vs.rushStreaks.getNormal())
+			.add(VoidScenes.glide(new PreviewShow().mine(vs.elytraTrail, VoidSettings.ElytraTrail.NONE, VoidSettings.ElytraTrail.RIBBONS)), 4.5f,
+				() -> vs.elytraTrail.getNormal() != VoidSettings.ElytraTrail.NONE)
+			.add(VoidScenes.teleport(new PreviewShow().mine(vs.teleportWarp)), 3.8f, vs.teleportWarp::getNormal);
+		visuals.getLast().tools = new dev.mordo.kairo.gui.preview.PreviewTools().tryIt("Try the teleport", dev.mordo.kairo.render.TeleportFx::sample, 1.4f);
+		add("Companion", "A small light that floats by your shoulder, answers your hits and turns gold when a totem saves you. Only you see it",
+			Icon.SPARKLE, Group.YOU, choice(vs.companion, VoidSettings.CompanionStyle.NONE, VoidSettings.CompanionStyle.ORB),
+			List.of(vs.companionColor, vs.companionSize, vs.companionFirstPerson, vs.fxCustomColor), grid("STYLE", shots(vs.companion, "companion")));
+		visuals.getLast().scene = new PlayerScene(net.minecraft.world.level.block.Blocks.POLISHED_DEEPSLATE, new VoidPlayerPreview(new PreviewShow()
+			.mine(vs.companion, VoidSettings.CompanionStyle.NONE, VoidSettings.CompanionStyle.ORB)), false).span(4.7f);
 
 		// Screen
 		add("Colour filter", "Cinematic, neon, noir, vaporwave and more", Icon.IMAGE, Group.SCREEN,
@@ -477,7 +534,7 @@ public final class VoidVisualsPage extends PanelPage {
 		add("Low health", "The edges beat red when you're about to die", Icon.HEART, Group.SCREEN, bool(v.lowHealthPulse), List.of(), null);
 		// Rows that change the whole picture: a real picture of it, and Peek to see it on your world.
 		java.util.Map<String, String> rowPictures = java.util.Map.of("Light particles", "light_particles", "Ambient lights", "ambient_lights",
-			"Explosions", "explosions", "Sky wonders", "sky_wonders", "Lens", "lens", "Motion", "motion", "Low health", "low_health");
+			"Explosions", "explosions", "Reactive sky", "reactive_sky", "Sky wonders", "sky_wonders", "Lens", "lens", "Motion", "motion", "Low health", "low_health");
 		for (Visual sv : visuals) {
 			String key = rowPictures.get(sv.name());
 			if (key != null && sv.scene == null) {
@@ -488,7 +545,7 @@ public final class VoidVisualsPage extends PanelPage {
 				sv.art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("filter", v.filter.get()), x, y, w, h, VisualCard.ART_RADIUS, a);
 			}
 			if (sv.group() == Group.SKY || sv.name().equals("Ambient lights")) {
-				sv.tools = new dev.mordo.kairo.gui.preview.PreviewTools().peek(sv.settings());
+				sv.tools = (sv.tools == null ? new dev.mordo.kairo.gui.preview.PreviewTools() : sv.tools).peek(sv.settings());
 			}
 		}
 		// Screen effects: Peek fades the menu out to show them on the world.
@@ -746,13 +803,18 @@ public final class VoidVisualsPage extends PanelPage {
 				vs.cosmicSky.set(false);
 				vs.customSky.set(true);
 			}));
-		merged("Sky", "Minecraft's own sky, a cosmic night with a turning galaxy and a ringed planet, or your own picture, with deeper sunsets "
-				+ "and a haze on distant land", Icon.SUN, Group.SKY, List.of(),
+		merged("Sky", "Minecraft's own sky, a cosmic night with a turning galaxy and a ringed planet, or your own picture, with another moon, "
+				+ "glowing clouds, deeper sunsets and a haze on distant land", Icon.SUN, Group.SKY, List.of(),
 			new Part("", null, picked, false, () -> true, grid("SKY", skies), List.of()),
 			new Part("Cosmic sky", null, null, false, () -> vs.cosmicSky.getNormal() && !vs.customSky.getNormal(), null,
 				List.of(opt(vs.planet), opt(vs.shootingStars))),
 			new Part("Your picture", null, null, false, vs.customSky::getNormal, skyPictures(),
 				List.of(opt(vs.skyTime), opt(vs.skyBrightness), opt(vs.skySpin), opt(vs.skyStars))),
+			part("Moon", "Another moon in place of Minecraft's. It still shows the moon's phase", choice(vs.moonStyle, VoidSettings.MoonStyle.VANILLA,
+				VoidSettings.MoonStyle.CRESCENT), grid("MOON", shots(vs.moonStyle, "moon")), opt(vs.moonSize), opt(vs.moonHalo)),
+			part("Clouds", "Minecraft's clouds with a soft glow inside, or a line of light along their edges", choice(vs.cloudStyle,
+				VoidSettings.CloudStyle.VANILLA, VoidSettings.CloudStyle.GLOW), grid("CLOUDS", shots(vs.cloudStyle, "cloud")), opt(vs.cloudColor),
+				opt(vs.cloudGlow), opt(vs.fxCustomColor)),
 			part("Rich sunsets", "Deeper, warmer colours at sunrise and sunset", bool(vs.sunsets), null),
 			part("Depth fog", "Distant land fades into a sky-coloured haze", slider(vs.depthFog, 0, 0.5), null, opt(vs.depthFog, "Strength", "")));
 		visuals.getLast().art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, vs.cosmicSky.getNormal() ? "sky/cosmic" : "sky/vanilla", x, y, w, h,
@@ -797,6 +859,27 @@ public final class VoidVisualsPage extends PanelPage {
 
 	private static SettingsList.Section grid(String title, List<PickTile> tiles) {
 		return (g, x, y, w, mx, my, fade, put) -> PickTile.grid(g, title, tiles, x, y, w, fade, put);
+	}
+
+	/** A tile with a real picture for every style of a setting (pictures/&lt;kind&gt;/&lt;style&gt;); one without (None) gets a cross. */
+	private static <E extends Enum<E> & EnumSetting.Labeled> List<PickTile> shots(EnumSetting<E> setting, String kind) {
+		List<PickTile> list = new ArrayList<>();
+		for (E value : setting.values()) {
+			java.util.function.BooleanSupplier picked = () -> setting.getNormal() == value;
+			Runnable pick = () -> setting.set(value);
+			list.add(value.name().equals("NONE") ? PickTile.icon(value.label(), Icon.CLOSE, 0xFFE6EEF6, picked::getAsBoolean, pick)
+				: PickTile.picture(value.label(), dev.mordo.kairo.gui.pictures.Pictures.key(kind, value), picked::getAsBoolean, pick));
+		}
+		return list;
+	}
+
+	/** One wide picture above a part's options. */
+	private static SettingsList.Section shot(String key) {
+		return (g, x, y, w, mx, my, fade, put) -> {
+			float h = Math.round(Math.min(w, 420) * 0.5f);
+			dev.mordo.kairo.gui.pictures.Pictures.draw(g, key, x, y + 2, Math.min(w, 420), h, VisualCard.ART_RADIUS, fade);
+			return h + 12;
+		};
 	}
 
 	/** A titled grid of pictures, three to a row. */

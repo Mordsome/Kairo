@@ -60,6 +60,7 @@ final class NewVisualsShots {
 			section("clouds", this::clouds);
 			section("sky", this::sky);
 			section("portals", this::portals);
+			section("menu", this::menu);
 			section("world", this::worldLights);
 			section("you", this::you);
 			section("combat", this::combat);
@@ -289,6 +290,41 @@ final class NewVisualsShots {
 			tour.command(String.format(Locale.ROOT, "fill %d %d %d %d %d %d air", PictureTour.SCENE_X - 8, y, PictureTour.SCENE_Z - z,
 				PictureTour.SCENE_X + 8, y + 12, PictureTour.SCENE_Z - z));
 		}
+	}
+
+	/** Every new or changed row with its live preview, twice, so both the light and its moment show. */
+	private void menu() {
+		tour.scene();
+		tour.hud(true);
+		String[] rows = {"Shield flare", "Mace slam", "Death and respawn", "Weapon light", "XP glow", "Portal glow", "Sky", "Sky wonders", "Reactive sky",
+			"Player trail", "Movement effects", "Companion"};
+		for (String row : rows) {
+			ctx.runOnClient(mc -> {
+				vs.slashes.set(false);
+				vs.bowCharge.set(true);
+				vs.playerTrail.set(VoidSettings.TrailStyle.AFTERIMAGE);
+				vs.teleportWarp.set(true);
+				vs.companion.set(VoidSettings.CompanionStyle.CRYSTAL);
+				var screen = dev.mordo.kairo.gui.menu.MenuScreen.openOn(dev.mordo.kairo.gui.menu.MenuScreen::visualsPage, null);
+				mc.gui.setScreen(screen);
+				((dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage()).openVisual(row);
+			});
+			String name = row.toLowerCase(Locale.ROOT).replace(' ', '_');
+			ctx.waitTicks(27);
+			shoot("menu_" + name + "_1");
+			ctx.waitTicks(17);
+			shoot("menu_" + name + "_2");
+			if (row.equals("Weapon light") || row.equals("Movement effects")) {
+				ctx.waitTicks(60);
+				shoot("menu_" + name + "_3");
+				ctx.waitTicks(75);
+				shoot("menu_" + name + "_4");
+				ctx.waitTicks(70);
+				shoot("menu_" + name + "_5");
+			}
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+		tour.hud(false);
 	}
 
 	private void worldLights() {

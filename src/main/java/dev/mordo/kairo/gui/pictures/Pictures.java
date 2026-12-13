@@ -86,6 +86,9 @@ public final class Pictures {
 			case "mining" -> new float[]{0.82f, 0.62f, 0.6f};
 			case "hit", "kill", "explosion", "crystal" -> new float[]{0.5f, 0.68f, 0.6f};
 			case "jump" -> new float[]{0.55f, 0.6f, 0.6f};
+			case "xp" -> new float[]{0.5f, 0.6f, 0.6f};
+			case "trail", "companion", "elytra" -> new float[]{0.5f, 0.55f, 0.75f};
+			case "moon" -> new float[]{0.5f, 0.5f, 0.75f};
 			case "projectile" -> new float[]{0.45f, 0.62f, 0.7f};
 			default -> new float[]{0.5f, 0.5f, 1};
 		};

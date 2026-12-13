@@ -4,8 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.mordo.kairo.core.GameVisuals;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.cosmetics.Geo;
+import dev.mordo.kairo.render.Afterimages;
+import dev.mordo.kairo.render.Companion;
 import dev.mordo.kairo.render.LightParticles;
 import dev.mordo.kairo.render.VoidActionFx;
+import dev.mordo.kairo.render.VoidGlow;
 import dev.mordo.kairo.render.VoidWorldFx;
 import dev.mordo.kairo.render.WorldFx;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -25,6 +28,7 @@ public final class VoidPlayerPreview implements PlayerScene.Effects {
 	private final VoidWorldFx.Scope world = new VoidWorldFx.Scope();
 	private boolean wasOnGround = true;
 	private double airTop;
+	private @org.jspecify.annotations.Nullable AvatarRenderState you;
 
 	/** {@code show}: this row's settings; every other player effect is kept out of the picture. */
 	public VoidPlayerPreview(PreviewShow show) {
@@ -40,6 +44,7 @@ public final class VoidPlayerPreview implements PlayerScene.Effects {
 		hideUnlessMine(s.footsteps, false);
 		hideUnlessMine(s.rushStreaks, false);
 		hideUnlessMine(s.killCrown, false);
+		hideUnlessMine(s.companion, VoidSettings.CompanionStyle.NONE);
 	}
 
 	private <T> void hideUnlessMine(dev.mordo.kairo.core.settings.Setting<T> setting, T off) {
@@ -53,11 +58,29 @@ public final class VoidPlayerPreview implements PlayerScene.Effects {
 		show.during(() -> {
 			dev.mordo.kairo.render.VoidLook.extract(state);
 			draw.run();
+			you = state;
 		});
 	}
 
 	@Override
 	public void submit(PoseStack pose, SubmitNodeCollector collector, Vec3 cam, PlayerScene.Runner runner) {
+		show.during(() -> {
+			float t = VoidWorldFx.now();
+			if (Afterimages.on() && you != null) {
+				if (world.afterimages.wants(runner.feet())) {
+					world.afterimages.add(you, runner.feet());
+				}
+				world.afterimages.submit(pose, collector, cam, runner.feet(), t);
+			}
+			if (Companion.on()) {
+				action.companion.follow(runner.feet(), runner.yaw(), false, t, runner.dt());
+				// A hit now and then, so you see it answer.
+				if (runner.dt() > 0 && Math.floor(runner.time() / 2.6f) > Math.floor((runner.time() - runner.dt()) / 2.6f)) {
+					action.companion.pulse();
+				}
+				collector.submitCustomGeometry(pose, VoidGlow.type(), (p, b) -> show.during(() -> action.companion.draw(p, b, cam, t)));
+			}
+		});
 		collector.submitCustomGeometry(pose, Geo.glowType(), (p, b) -> show.during(() -> {
 			VoidActionFx.Scope oldAction = VoidActionFx.scope;
 			VoidWorldFx.Scope oldWorld = VoidWorldFx.scope;

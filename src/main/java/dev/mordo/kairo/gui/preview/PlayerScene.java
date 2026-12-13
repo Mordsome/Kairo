@@ -51,7 +51,7 @@ public final class PlayerScene implements PreviewScene {
 	private final @Nullable Effects effects;
 	private final Block floor;
 	private final ItemStackRenderState floorItem = new ItemStackRenderState();
-	private @Nullable Supplier<PlayerSkin> skin;
+	private static @Nullable Supplier<PlayerSkin> skin;
 	private float lastTime = -1;
 	private Vec3 feet = Vec3.ZERO;
 
@@ -134,8 +134,8 @@ public final class PlayerScene implements PreviewScene {
 			}
 		}
 
-		AvatarRenderState state = avatar(mc, time);
-		if (state != null) {
+		AvatarRenderState state = avatar(time);
+		{
 			CameraRenderState camera = new CameraRenderState();
 			Runnable draw = () -> {
 				try {
@@ -156,7 +156,9 @@ public final class PlayerScene implements PreviewScene {
 		}
 	}
 
-	private @Nullable AvatarRenderState avatar(Minecraft mc, float time) {
+	/** Your player standing still, facing +x, for another scene. */
+	public static AvatarRenderState you(float time) {
+		Minecraft mc = Minecraft.getInstance();
 		if (skin == null) {
 			skin = mc.getSkinManager().createLookup(mc.getGameProfile(), false);
 		}
@@ -171,14 +173,19 @@ public final class PlayerScene implements PreviewScene {
 		state.bodyRot = -90;
 		state.yRot = 0;
 		state.xRot = 0;
-		state.walkAnimationPos = runs ? time * SPEED * 1.5f : 0;
-		state.walkAnimationSpeed = !runs ? 0 : feet.y < 1e-3 ? 1 : 0.4f;
 		state.lightCoords = 0xF000F0;
 		state.shadowPieces.clear();
 		Cosmetics cosmetics = Cosmetics.get();
 		if (cosmetics.isEnabled()) {
 			dev.mordo.kairo.cosmetics.Capes.apply(cosmetics, state);
 		}
+		return state;
+	}
+
+	private AvatarRenderState avatar(float time) {
+		AvatarRenderState state = you(time);
+		state.walkAnimationPos = runs ? time * SPEED * 1.5f : 0;
+		state.walkAnimationSpeed = !runs ? 0 : feet.y < 1e-3 ? 1 : 0.4f;
 		return state;
 	}
 }

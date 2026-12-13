@@ -10,7 +10,7 @@ import java.util.List;
 public final class VoidPictures {
 	/** Visuals rows shown as a real picture (with Hold to peek) because they change the whole picture. */
 	public static final List<String> ROWS = List.of("light_particles", "ambient_lights", "explosions", "sky_wonders", "lens", "motion",
-		"low_health");
+		"low_health", "nether_portal", "end_portal", "reactive_sky", "death_screen", "death_shatter");
 	public static final List<String> SKIES = List.of("vanilla", "cosmic");
 	/**
 	 * Pictures the first start shows over the whole screen (the intro's atmosphere cuts, the setup's backdrops): these
@@ -37,6 +37,14 @@ public final class VoidPictures {
 		return Pictures.key("row", name);
 	}
 
+	private static void styles(List<String> out, String kind, Enum<?>[] values) {
+		for (Enum<?> value : values) {
+			if (!value.name().equals("NONE")) {
+				out.add(Pictures.key(kind, value));
+			}
+		}
+	}
+
 	public static List<String> required() {
 		List<String> out = new ArrayList<>();
 		VoidPresets.ALL.forEach(p -> out.add(preset(p)));
@@ -46,6 +54,12 @@ public final class VoidPictures {
 		for (VoidSettings.CrystalStyle c : VoidSettings.CrystalStyle.values()) {
 			out.add(Pictures.key("crystal", c));
 		}
+		styles(out, "moon", VoidSettings.MoonStyle.values());
+		styles(out, "cloud", VoidSettings.CloudStyle.values());
+		styles(out, "xp", VoidSettings.XpStyle.values());
+		styles(out, "trail", VoidSettings.TrailStyle.values());
+		styles(out, "elytra", VoidSettings.ElytraTrail.values());
+		styles(out, "companion", VoidSettings.CompanionStyle.values());
 		SKIES.forEach(s -> out.add("sky/" + s));
 		ROWS.forEach(r -> out.add("row/" + r));
 		FULL.forEach(k -> out.add("full/" + k));

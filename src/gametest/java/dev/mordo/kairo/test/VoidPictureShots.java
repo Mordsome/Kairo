@@ -23,13 +23,215 @@ final class VoidPictureShots {
 		this.ctx = tour.ctx();
 	}
 
+	private void set(Runnable change) {
+		ctx.runOnClient(mc -> change.run());
+	}
+
+	/** A pose in the picture's scene, with the third-person camera where it's asked for. */
+	private void camera(net.minecraft.client.CameraType type) {
+		ctx.runOnClient(mc -> mc.options.setCameraType(type));
+	}
+
+	/** The visuals of 0.5.0: every style in their pickers, and the rows that change the whole picture. */
+	private void newVisuals() {
+		var third = net.minecraft.client.CameraType.THIRD_PERSON_BACK;
+		var first = net.minecraft.client.CameraType.FIRST_PERSON;
+		int sx = PictureTour.SCENE_X;
+		int sz = PictureTour.SCENE_Z;
+		java.util.Locale root = java.util.Locale.ROOT;
+		set(() -> {
+			vs.cosmicSky.set(false);
+			vs.sunsets.reset();
+		});
+
+		// Moons, high at midnight.
+		tour.time(18000);
+		for (VoidSettings.MoonStyle m : VoidSettings.MoonStyle.values()) {
+			set(() -> {
+				vs.moonStyle.set(m);
+				vs.moonSize.set(1.8);
+			});
+			tour.command(String.format(root, "tp @p %d 190 %d 90 -84", sx, sz));
+			ctx.runOnClient(mc -> mc.options.fov().set(45));
+			ctx.waitTicks(15);
+			tour.shoot(SET, Pictures.key("moon", m));
+		}
+		set(() -> {
+			vs.moonStyle.reset();
+			vs.moonSize.reset();
+		});
+		ctx.runOnClient(mc -> mc.options.fov().set(70));
+
+		// Clouds at dusk, from a little below them.
+		tour.time(12600);
+		ctx.runOnClient(mc -> mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY));
+		for (VoidSettings.CloudStyle c : VoidSettings.CloudStyle.values()) {
+			set(() -> vs.cloudStyle.set(c));
+			tour.command(String.format(root, "tp @p %d 170 %d 180 -24", sx, sz));
+			ctx.waitTicks(20);
+			tour.shoot(SET, Pictures.key("cloud", c));
+		}
+		set(() -> vs.cloudStyle.reset());
+		ctx.runOnClient(mc -> mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF));
+
+		// Reactive sky: a kill's ripple at night.
+		tour.time(18000);
+		tour.scene(PictureTour.YAW, -18);
+		var fell = tour.ahead(9, 2);
+		set(() -> {
+			vs.skyKillRipple.set(true);
+			dev.mordo.kairo.render.SkyReact.kill(fell);
+		});
+		ctx.waitTicks(14);
+		tour.shoot(SET, VoidPictures.row("reactive_sky"));
+		set(() -> vs.skyKillRipple.reset());
+
+		// XP orbs, close up.
+		tour.time(12200);
+		tour.scene(PictureTour.YAW, 34);
+		for (VoidSettings.XpStyle x : VoidSettings.XpStyle.values()) {
+			set(() -> vs.xpStyle.set(x));
+			int[] worth = {40, 5, 700, 12, 120, 300, 25};
+			for (int i = 0; i < worth.length; i++) {
+				var at = tour.ahead(2.3 + (i % 3) * 0.5, -1.75 + i * 0.36);
+				tour.command(String.format(root, "summon experience_orb %.2f %.2f %.2f {Value:%d}", at.x, at.y + 0.25, at.z, worth[i]));
+			}
+			ctx.waitTicks(4);
+			tour.shoot(SET, Pictures.key("xp", x));
+			tour.command("kill @e[type=experience_orb]");
+			ctx.waitTicks(10);
+		}
+		set(() -> vs.xpStyle.reset());
+
+		// Companion and player trails, from behind.
+		tour.command(String.format(root, "tp @p %.1f %d %.1f 180 12", sx - 3.5, tour.ground(sx - 4, sz) + 1, sz + 0.5));
+		camera(third);
+		for (VoidSettings.CompanionStyle c : VoidSettings.CompanionStyle.values()) {
+			if (c != VoidSettings.CompanionStyle.NONE) {
+				set(() -> {
+					vs.companion.set(c);
+					vs.companionSize.set(1.8);
+				});
+				ctx.waitTicks(20);
+				tour.shoot(SET, Pictures.key("companion", c));
+			}
+		}
+		set(() -> {
+			vs.companion.reset();
+			vs.companionSize.reset();
+		});
+		for (VoidSettings.TrailStyle t : VoidSettings.TrailStyle.values()) {
+			if (t == VoidSettings.TrailStyle.NONE) {
+				continue;
+			}
+			tour.command(String.format(root, "tp @p %.1f %d %.1f 180 12", sx - 3.5, tour.ground(sx - 4, sz) + 1, sz + 0.5));
+			set(() -> {
+				vs.playerTrail.set(t);
+				vs.trailLength.set(1.5);
+			});
+			ctx.waitTicks(5);
+			ctx.getInput().holdKey(o -> o.keyUp);
+			ctx.getInput().holdKey(o -> o.keySprint);
+			ctx.waitTicks(17);
+			// Turned a little, so the trail shows beside you.
+			ctx.runOnClient(mc -> mc.player.setYRot(mc.player.getYRot() + 55));
+			ctx.waitTicks(2);
+			tour.shoot(SET, Pictures.key("trail", t));
+			ctx.getInput().releaseKey(o -> o.keyUp);
+			ctx.getInput().releaseKey(o -> o.keySprint);
+		}
+		set(() -> {
+			vs.playerTrail.reset();
+			vs.trailLength.reset();
+		});
+
+		// Elytra trails, with a rocket.
+		tour.time(2000);
+		tour.command("gamemode survival");
+		tour.command("effect give @p resistance 60 4 true");
+		tour.command("item replace entity @p armor.chest with elytra");
+		tour.command("item replace entity @p weapon.mainhand with firework_rocket[fireworks={flight_duration:2}] 64");
+		for (VoidSettings.ElytraTrail e : VoidSettings.ElytraTrail.values()) {
+			if (e == VoidSettings.ElytraTrail.NONE) {
+				continue;
+			}
+			set(() -> vs.elytraTrail.set(e));
+			tour.command(String.format(root, "tp @p %d 150 %d 180 12", sx, sz));
+			ctx.waitTicks(6);
+			ctx.getInput().holdKeyFor(o -> o.keyJump, 2);
+			ctx.waitTicks(12);
+			ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT);
+			ctx.waitTicks(22);
+			tour.shoot(SET, Pictures.key("elytra", e));
+		}
+		set(() -> vs.elytraTrail.reset());
+		tour.command("clear @p");
+		tour.command("gamemode creative");
+		camera(first);
+		tour.scene(); // away from the portals before they're there
+		ctx.waitTicks(10);
+
+		// Portals.
+		int gy = tour.ground(sx - 3, sz - 7);
+		tour.time(13200);
+		tour.command(String.format(root, "fill %d %d %d %d %d %d end_portal_frame", sx - 5, gy, sz - 9, sx - 1, gy, sz - 5));
+		tour.command(String.format(root, "fill %d %d %d %d %d %d end_portal", sx - 4, gy, sz - 8, sx - 2, gy, sz - 6));
+		set(() -> vs.endGlow.set(true));
+		tour.command(String.format(root, "tp @p %.1f %d %.1f 180 32", sx - 2.5, gy + 1, sz - 2.4));
+		ctx.waitTicks(40);
+		tour.shoot(SET, VoidPictures.row("end_portal"));
+		set(() -> vs.endGlow.reset());
+		tour.command(String.format(root, "fill %d %d %d %d %d %d air", sx - 5, gy, sz - 9, sx - 1, gy, sz - 5));
+		tour.command(String.format(root, "fill %d %d %d %d %d %d obsidian", sx - 5, gy, sz - 7, sx - 2, gy + 4, sz - 7));
+		tour.command(String.format(root, "fill %d %d %d %d %d %d nether_portal[axis=x]", sx - 4, gy + 1, sz - 7, sx - 3, gy + 3, sz - 7));
+		set(() -> vs.netherGlow.set(true));
+		tour.command(String.format(root, "tp @p %.1f %d %.1f 180 4", sx - 3.0, gy + 1, sz - 2.6));
+		ctx.waitTicks(60);
+		tour.shoot(SET, VoidPictures.row("nether_portal"));
+		set(() -> vs.netherGlow.reset());
+		tour.command(String.format(root, "fill %d %d %d %d %d %d air", sx - 5, gy, sz - 7, sx - 2, gy + 4, sz - 7));
+		tour.command(String.format(root, "fill %d %d %d %d %d %d grass_block", sx - 5, gy, sz - 9, sx - 1, gy, sz - 5));
+
+		// Dying: the shatter, then the restyled screen.
+		tour.time(12200);
+		for (String what : new String[] {"death_shatter", "death_screen"}) {
+			boolean shatter = what.equals("death_shatter");
+			set(() -> {
+				vs.deathShatter.set(shatter);
+				vs.deathScreen.set(true);
+				dev.mordo.kairo.render.DeathFx.testAge = shatter ? 0.52f : -1;
+			});
+			tour.scene();
+			ctx.waitTicks(20);
+			tour.command("gamerule show_death_messages true");
+			tour.command("kill @p");
+			ctx.waitFor(mc -> mc.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen);
+			ctx.waitTicks(shatter ? 6 : 30);
+			tour.shoot(SET, VoidPictures.row(what));
+			ctx.runOnClient(mc -> {
+				dev.mordo.kairo.render.DeathFx.testAge = -1;
+				mc.player.respawn();
+				mc.gui.setScreen(null);
+			});
+			ctx.waitTicks(30);
+		}
+		set(() -> {
+			vs.deathShatter.reset();
+			vs.deathScreen.reset();
+		});
+		tour.command("gamerule show_death_messages false");
+		tour.time(2000);
+		tour.scene();
+		ctx.waitTicks(40);
+	}
+
 	void run() {
 		tour.hud(false);
 		tour.scene();
 		ctx.waitTicks(40);
 		// Start from nothing on, so each picture shows only its own visual.
 		List<BooleanSetting> world = List.of(vs.worldRibbons, vs.motes, vs.pulseGrid, vs.lightRivers, vs.fireflies);
-		List<BooleanSetting> sky = List.of(vs.aurora, vs.starfall, vs.skyCrystals, vs.skyShapes, vs.rift);
+		List<BooleanSetting> sky = List.of(vs.aurora, vs.starfall, vs.skyCrystals, vs.skyShapes, vs.rift, vs.constellations);
 		ctx.runOnClient(mc -> {
 			world.forEach(s -> s.set(false));
 			sky.forEach(s -> s.set(false));
@@ -38,6 +240,10 @@ final class VoidPictureShots {
 			vs.customSky.set(false);
 		});
 
+		if (ShowcaseTour.flag("pictures-new")) {
+			newVisuals(); // only these, while working on them
+			return;
+		}
 		for (VoidSettings.Atmosphere a : VoidSettings.Atmosphere.values()) {
 			ctx.runOnClient(mc -> vs.atmosphere.set(a));
 			ctx.waitTicks(80);
@@ -161,6 +367,8 @@ final class VoidPictureShots {
 			tour.clearMobs();
 		}
 		ctx.runOnClient(mc -> vs.crystalStyle.reset());
+
+		newVisuals();
 
 		// Presets last: each sets colours, atmosphere, HUD and crystals. The HUD shows, as a preset sets it.
 		tour.scene();
