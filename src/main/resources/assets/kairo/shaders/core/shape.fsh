@@ -98,7 +98,17 @@ void main() {
     float strokeWidth = float(shapeInfo.y) / 64.0;
 
 #ifdef GLASS
+#ifdef IMAGE
+    // IMAGE: Sampler0 is a picture of the shape's own size (a live preview); params.xy = half size.
+    // params.w = 1: upside down (a render target).
+    vec2 imageUv = localPos / (2.0 * params.xy) + 0.5;
+    if (params.w > 0.5) {
+        imageUv.y = 1.0 - imageUv.y;
+    }
+    vec3 behind = texture(Sampler0, imageUv).rgb;
+#else
     vec3 behind = texture(Sampler0, screenUv).rgb;
+#endif
     if (type == SHAPE_BACKDROP) {
         // params: x = vignette strength, y = dim, zw = half screen size (localPos is centred GUI pixels).
         float vignette = smoothstep(0.25, 1.5, length(localPos / params.zw)) * params.x;

@@ -533,7 +533,11 @@ public final class VoidVisualsPage extends PanelPage {
 			"Explosions", "explosions", "Reactive sky", "reactive_sky", "Sky wonders", "sky_wonders", "Lens", "lens", "Motion", "motion", "Low health", "low_health");
 		for (Visual sv : visuals) {
 			String key = rowPictures.get(sv.name());
-			if (key != null && sv.scene == null) {
+			if (key != null && (sv.name().equals("Sky wonders") || sv.name().equals("Reactive sky"))) {
+				String picture = dev.mordo.kairo.gui.pictures.VoidPictures.row(key);
+				dev.mordo.kairo.render.SkyPreview live = new dev.mordo.kairo.render.SkyPreview();
+				sv.art = (g, x, y, w, h, a) -> live.draw(g, dev.mordo.kairo.render.SkyPreview.Shot.NIGHT, x, y, w, h, VisualCard.ART_RADIUS, a, picture);
+			} else if (key != null && sv.scene == null) {
 				String picture = dev.mordo.kairo.gui.pictures.VoidPictures.row(key);
 				sv.art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, picture, x, y, w, h, VisualCard.ART_RADIUS, a);
 			}
@@ -723,8 +727,12 @@ public final class VoidVisualsPage extends PanelPage {
 				opt(vs.cloudGlow), opt(vs.fxCustomColor)),
 			part("Rich sunsets", "Deeper, warmer colours at sunrise and sunset", bool(vs.sunsets), null),
 			part("Depth fog", "Distant land fades into a sky-coloured haze", slider(vs.depthFog, 0, 0.5), null, opt(vs.depthFog, "Strength", "")));
-		visuals.getLast().art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, vs.cosmicSky.getNormal() ? "sky/cosmic" : "sky/vanilla", x, y, w, h,
-			VisualCard.ART_RADIUS, a);
+		dev.mordo.kairo.render.SkyPreview skyLive = new dev.mordo.kairo.render.SkyPreview();
+		visuals.getLast().art = (g, x, y, w, h, a) -> {
+			boolean night = vs.cosmicSky.getNormal() || vs.customSky.getNormal() || vs.moonStyle.getNormal() != VoidSettings.MoonStyle.VANILLA;
+			skyLive.draw(g, night ? dev.mordo.kairo.render.SkyPreview.Shot.NIGHT : dev.mordo.kairo.render.SkyPreview.Shot.SUNSET, x, y, w, h,
+				VisualCard.ART_RADIUS, a, vs.cosmicSky.getNormal() ? "sky/cosmic" : "sky/vanilla");
+		};
 		formerly("Sky", "Custom sky");
 	}
 
@@ -747,20 +755,27 @@ public final class VoidVisualsPage extends PanelPage {
 	private void atmosphere() {
 		VoidSettings vs = VoidSettings.INSTANCE;
 		List<PictureTile> tiles = new ArrayList<>();
-		tiles.add(new PictureTile("None", (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", Atmosphere.NONE), x, y, w, h, VisualCard.ART_RADIUS, a),
-			() -> vs.atmosphere.get() == Atmosphere.NONE, () -> vs.atmosphere.set(Atmosphere.NONE)));
 		for (Atmosphere which : Atmosphere.values()) {
-			if (which == Atmosphere.NONE) {
-				continue;
-			}
-			tiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", which), x, y, w, h, VisualCard.ART_RADIUS, a),
+			dev.mordo.kairo.render.SkyPreview still = new dev.mordo.kairo.render.SkyPreview(true);
+			String picture = dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", which);
+			tiles.add(new PictureTile(which.label(), (g, x, y, w, h, a) -> still.draw(g, atmosphereShot(which), x, y, w, h, VisualCard.ART_RADIUS, a, picture),
 				() -> vs.atmosphere.get() == which, () -> vs.atmosphere.set(which)));
 		}
+		dev.mordo.kairo.render.SkyPreview live = new dev.mordo.kairo.render.SkyPreview();
 		List<Setting<?>> settings = List.of(vs.atmosphereStrength, vs.atmosphereParticles, vs.snowGround);
 		add("Atmosphere", "The whole world in one mood: a blizzard, open space, a blood moon, an inferno, sakura, toxic fog, the deep sea, "
 				+ "synthwave or a storm. Pick one below", Icon.GLOBE, Group.SKY,
 			choice(vs.atmosphere, Atmosphere.NONE, Atmosphere.GALAXY), settings, pictures("ATMOSPHERE", tiles),
-			(g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", vs.atmosphere.get()), x, y, w, h, VisualCard.ART_RADIUS, a));
+			(g, x, y, w, h, a) -> live.draw(g, atmosphereShot(vs.atmosphere.get()), x, y, w, h, VisualCard.ART_RADIUS, a,
+				dev.mordo.kairo.gui.pictures.Pictures.key("atmosphere", vs.atmosphere.get())));
+	}
+
+	/** Where an atmosphere's sky is seen best: night for space and the blood moon, a low sun for the rest. */
+	private static dev.mordo.kairo.render.SkyPreview.Shot atmosphereShot(Atmosphere which) {
+		return switch (which) {
+			case GALAXY, BLOOD_MOON, SYNTHWAVE -> dev.mordo.kairo.render.SkyPreview.Shot.NIGHT.with(which);
+			default -> new dev.mordo.kairo.render.SkyPreview.Shot(0.205f, 80, -14, which);
+		};
 	}
 
 	private static SettingsList.Section grid(String title, List<PickTile> tiles) {
@@ -794,15 +809,24 @@ public final class VoidVisualsPage extends PanelPage {
 			Fonts.draw(g, Typeface.MONO_BOLD, title, x + 2, y + 8, 8.5f, Theme.text(0.45f, fade), Fonts.Align.LEFT, 2f, false);
 			float top = y + 22;
 			float gap = 10;
-			int cols = w > 560 ? 4 : 3;
+			// "None" and a multiple of three after it: None gets a short row of its own, the rest a 3 × 3.
+			boolean noneRow = !tiles.isEmpty() && tiles.getFirst().label.equals("None") && (tiles.size() - 1) % 3 == 0 && tiles.size() > 3;
+			List<PictureTile> grid = noneRow ? tiles.subList(1, tiles.size()) : tiles;
+			int cols = noneRow ? 3 : dev.mordo.kairo.gui.widgets.PickTile.columns(grid.size(), w > 560 ? 4 : 3);
 			float tw = (w - gap * (cols - 1)) / cols;
 			float th = Math.round(tw * 0.56f) + 30;
-			for (int i = 0; i < tiles.size(); i++) {
-				tiles.get(i).bounds(x + (i % cols) * (tw + gap), top + (i / cols) * (th + gap), tw, th);
-				put.accept(tiles.get(i));
+			if (noneRow) {
+				float nh = Math.round(th * 0.62f);
+				tiles.getFirst().bounds(x, top, w, nh);
+				put.accept(tiles.getFirst());
+				top += nh + gap;
 			}
-			int rows = (tiles.size() + cols - 1) / cols;
-			return 22 + rows * (th + gap) + 6;
+			for (int i = 0; i < grid.size(); i++) {
+				grid.get(i).bounds(x + (i % cols) * (tw + gap), top + (i / cols) * (th + gap), tw, th);
+				put.accept(grid.get(i));
+			}
+			int rows = (grid.size() + cols - 1) / cols;
+			return top - y + rows * (th + gap) + 6;
 		};
 	}
 
@@ -849,8 +873,9 @@ public final class VoidVisualsPage extends PanelPage {
 		return new HandScene(() -> previewItem(mode), mode, new VoidHandPreview(show));
 	}
 
-	private static final net.minecraft.world.item.ItemStack SWORD = enchanted(net.minecraft.world.item.Items.DIAMOND_SWORD);
-	private static final net.minecraft.world.item.ItemStack PICKAXE = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+	// Made when first needed: before the first world Minecraft can't make items yet (the menu opens from the main menu).
+	private static net.minecraft.world.item.@Nullable ItemStack sword;
+	private static net.minecraft.world.item.@Nullable ItemStack pickaxe;
 
 	private static net.minecraft.world.item.ItemStack enchanted(net.minecraft.world.item.Item item) {
 		net.minecraft.world.item.ItemStack stack = new net.minecraft.world.item.ItemStack(item);
@@ -859,7 +884,16 @@ public final class VoidVisualsPage extends PanelPage {
 	}
 
 	private static net.minecraft.world.item.ItemStack previewItem(HandPreview.Mode mode) {
-		return mode == HandPreview.Mode.MINING ? PICKAXE : SWORD;
+		if (mode == HandPreview.Mode.MINING) {
+			if (pickaxe == null) {
+				pickaxe = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_PICKAXE);
+			}
+			return pickaxe;
+		}
+		if (sword == null) {
+			sword = enchanted(net.minecraft.world.item.Items.DIAMOND_SWORD);
+		}
+		return sword;
 	}
 
 	/** A preview of a zombie taking your hits, with this row's effects. */

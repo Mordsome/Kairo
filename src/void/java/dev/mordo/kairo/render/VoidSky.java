@@ -37,18 +37,63 @@ import java.util.Optional;
  * sky from land and to know how far away each pixel is.
  */
 public final class VoidSky {
-	private static @Nullable GpuTexture copyTexture;
-	private static @Nullable GpuTextureView copyView;
+	/** A copy of the picture and the settings buffer, for one place the sky draws into (the world, a preview). */
+	static final class Targets {
+		private final String name;
+		private @Nullable GpuTexture copyTexture;
+		private @Nullable GpuTextureView copyView;
+		private @Nullable MappableRingBuffer config;
+		private int width = -1;
+		private int height = -1;
+
+		Targets(String name) {
+			this.name = name;
+		}
+
+		void ensure(int w, int h) {
+			if (w == width && h == height && copyView != null) {
+				return;
+			}
+			if (copyView != null) {
+				copyView.close();
+				copyTexture.close();
+			}
+			width = w;
+			height = h;
+			GpuDevice device = RenderSystem.getDevice();
+			copyTexture = device.createTexture(name + " copy", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING,
+				GpuFormat.RGBA8_UNORM, w, h, 1, 1);
+			copyView = device.createTextureView(copyTexture);
+			if (config == null) {
+				config = new MappableRingBuffer(() -> name, GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 64 + 16 * 25);
+			}
+		}
+
+		void close() {
+			if (copyView != null) {
+				copyView.close();
+				copyTexture.close();
+				copyView = null;
+				copyTexture = null;
+			}
+			if (config != null) {
+				config.close();
+				config = null;
+			}
+			width = height = -1;
+		}
+	}
+
+	private static final Targets MAIN = new Targets("Kairo void sky");
 	/** Solid things' depth this frame, from before the see-through ones (Improved Transparency only). */
 	private static @Nullable GpuTexture solidTexture;
 	private static @Nullable GpuTextureView solidView;
 	private static boolean solidReady;
 	private static boolean drewLast;
-	private static int width = -1;
-	private static int height = -1;
-	private static @Nullable MappableRingBuffer config;
 	private static boolean failed;
 	private static final long START = System.nanoTime();
+	/** A preview's own atmosphere while it draws (null: the one you picked), at full strength. */
+	static VoidSettings.@Nullable Atmosphere previewAtmosphere;
 	/** Automated screenshots can pin the sky's own clock (seconds; negative = real time). */
 	public static float testTime = -1;
 
@@ -118,37 +163,46 @@ public final class VoidSky {
 			if (mainView == null || depthView == null) {
 				return;
 			}
-			ensureTargets(main.width, main.height);
-			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-			GpuSampler linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-			GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-			// The sky picture is fetched (and uploaded, if new) before any pass opens.
-			GpuTextureView skyView = SkyImage.view();
-			GpuSampler skySampler = SkyImage.sampler();
-			copy(encoder, mainView, linear);
-
-			GpuBuffer buffer = config.currentBuffer();
-			try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
-				write(Std140Builder.intoBuffer(view.data()), camera, sky);
-			}
-			try (RenderPass pass = encoder.createRenderPass(() -> "Kairo void sky", mainView, Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(dev.mordo.kairo.render.VoidPipelines.VOID_SKY));
-				RenderSystem.bindDefaultUniforms(pass);
-				pass.setUniform("InSampler", copyView, linear);
-				pass.setUniform("DepthSampler", depthView, nearest);
-				pass.setUniform("SolidDepthSampler", solid ? solidView : depthView, nearest);
-				pass.setUniform("SkyImage", skyView, skySampler);
-				pass.setUniform("SkyConfig", buffer);
-				pass.draw(3, 1, 0, 0);
-			}
-			config.rotate();
+			draw(MAIN, mainView, depthView, solid ? solidView : depthView, main.width, main.height, camera, LevelProjection.of(camera), sky, false);
 		} catch (RuntimeException e) {
 			failed = true;
 			Kairo.LOGGER.error("Void sky failed and is turned off for this session", e);
 		}
 	}
 
-	private static void copy(CommandEncoder encoder, GpuTextureView from, GpuSampler sampler) {
+	/**
+	 * The sky pass into any picture: {@code color} is read and drawn over, {@code depth} tells sky from land. The world
+	 * uses the frame's projection; a preview its own camera ({@code preview}: it leaves the world's sky state alone).
+	 */
+	static void draw(Targets targets, GpuTextureView color, GpuTextureView depth, GpuTextureView solidDepth, int w, int h, CameraRenderState camera,
+					 Matrix4f projection, SkyRenderState sky, boolean preview) {
+		targets.ensure(w, h);
+		CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+		GpuSampler linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+		GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
+		// The sky picture is fetched (and uploaded, if new) before any pass opens.
+		GpuTextureView skyView = SkyImage.view();
+		GpuSampler skySampler = SkyImage.sampler();
+		copy(encoder, targets.copyView, color, linear);
+
+		GpuBuffer buffer = targets.config.currentBuffer();
+		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
+			write(Std140Builder.intoBuffer(view.data()), camera, projection, sky, (float) w / h, preview);
+		}
+		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo void sky", color, Optional.empty())) {
+			pass.setPipeline(RenderSystem.getCompiledPipeline(dev.mordo.kairo.render.VoidPipelines.VOID_SKY));
+			RenderSystem.bindDefaultUniforms(pass);
+			pass.setUniform("InSampler", targets.copyView, linear);
+			pass.setUniform("DepthSampler", depth, nearest);
+			pass.setUniform("SolidDepthSampler", solidDepth, nearest);
+			pass.setUniform("SkyImage", skyView, skySampler);
+			pass.setUniform("SkyConfig", buffer);
+			pass.draw(3, 1, 0, 0);
+		}
+		targets.config.rotate();
+	}
+
+	private static void copy(CommandEncoder encoder, GpuTextureView copyView, GpuTextureView from, GpuSampler sampler) {
 		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo void sky copy", copyView, Optional.empty())) {
 			pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.FX_COPY));
 			RenderSystem.bindDefaultUniforms(pass);
@@ -157,11 +211,11 @@ public final class VoidSky {
 		}
 	}
 
-	private static void write(Std140Builder b, CameraRenderState camera, SkyRenderState sky) {
+	private static void write(Std140Builder b, CameraRenderState camera, Matrix4f projection, SkyRenderState sky, float aspect, boolean preview) {
 		VoidSettings s = VoidSettings.INSTANCE;
 		// Clip space back to camera-relative world space (no translation: the camera sits at 0).
 		// With the hurt tilt and view bobbing, so the sky moves with the world.
-		Matrix4f inverse = LevelProjection.of(camera).mul(camera.viewRotationMatrix).invert();
+		Matrix4f inverse = projection.mul(camera.viewRotationMatrix).invert();
 		b.putMat4f(inverse);
 		boolean overworld = sky.skybox == DimensionType.Skybox.OVERWORLD;
 		// Same rotations vanilla uses for the sun and stars.
@@ -191,17 +245,17 @@ public final class VoidSky {
 			case INSANE -> 3;
 		};
 		b.putVec4(overworld && s.sunsets.isOn() ? 1 : 0, s.depthFog.floatValue(), quality, sky.starAngle);
-		b.putVec4((float) camera.pos.y, 0.05f, camera.depthFar, (float) width / height);
+		b.putVec4((float) camera.pos.y, 0.05f, camera.depthFar, aspect);
 		// Atmosphere: sky gradient, fog, colour grade and extras, all scaled by its strength.
-		VoidSettings.Atmosphere atmosphere = Atmospheres.current();
+		VoidSettings.Atmosphere atmosphere = preview && previewAtmosphere != null ? previewAtmosphere : Atmospheres.current();
 		Atmospheres.Look look = Atmospheres.look(atmosphere);
-		float k = atmosphere == VoidSettings.Atmosphere.NONE ? 0 : Atmospheres.strength();
+		float k = atmosphere == VoidSettings.Atmosphere.NONE ? 0 : preview && previewAtmosphere != null ? 1 : Atmospheres.strength();
 		b.putVec4(look.skyLow()[0], look.skyLow()[1], look.skyLow()[2], look.skyAmount() * k);
 		b.putVec4(look.skyHigh()[0], look.skyHigh()[1], look.skyHigh()[2], look.cosmic() * k);
 		b.putVec4(look.fog()[0], look.fog()[1], look.fog()[2], look.fogDensity() * k);
 		b.putVec4(look.grade()[0], look.grade()[1], look.grade()[2], 1 + (look.saturation() - 1) * k);
 		float snow = s.snowGround.isOn() ? look.snow() * k : 0;
-		b.putVec4(snow, look.caustics() * k, look.feature(), Atmospheres.flash() * k);
+		b.putVec4(snow, look.caustics() * k, look.feature(), (preview ? 0 : Atmospheres.flash()) * k);
 		b.putVec4(k, (float) (camera.pos.x % 4096.0), (float) (camera.pos.z % 4096.0), 0);
 		// Custom sky picture: how much shows (by time of day), brightness, turn, keep the sun / moon / stars on top.
 		float picture = 0;
@@ -221,26 +275,9 @@ public final class VoidSky {
 		// The lines draw themselves while night falls.
 		float drawn = !stars ? 0 : VoidComfort.still() ? 2 : Math.clamp((night - 0.45f) / 0.5f, 0.001f, 1);
 		b.putVec4(s.moonSize.floatValue(), s.moonHalo.floatValue(), s.constellationGlow.floatValue(), drawn);
-		Constellations.sky(sky.starAngle, stars && picture < 0.5f ? night * sky.rainBrightness : 0);
+		if (!preview) {
+			Constellations.sky(sky.starAngle, stars && picture < 0.5f ? night * sky.rainBrightness : 0);
+		}
 		SkyReact.write(b);
-	}
-
-	private static void ensureTargets(int w, int h) {
-		if (w == width && h == height && copyView != null) {
-			return;
-		}
-		if (copyView != null) {
-			copyView.close();
-			copyTexture.close();
-		}
-		width = w;
-		height = h;
-		GpuDevice device = RenderSystem.getDevice();
-		copyTexture = device.createTexture("Kairo void sky copy", GpuTexture.USAGE_RENDER_ATTACHMENT | GpuTexture.USAGE_TEXTURE_BINDING,
-			GpuFormat.RGBA8_UNORM, w, h, 1, 1);
-		copyView = device.createTextureView(copyTexture);
-		if (config == null) {
-			config = new MappableRingBuffer(() -> "Kairo void sky", GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE, 64 + 16 * 25);
-		}
 	}
 }

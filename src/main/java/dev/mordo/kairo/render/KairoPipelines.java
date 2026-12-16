@@ -58,6 +58,14 @@ public final class KairoPipelines {
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
 		.build();
 
+	/** A texture of the rect's own size in a rounded rect (live previews drawn into their own texture). */
+	public static final RenderPipeline IMAGE = RenderPipeline.builder(SHAPE_SNIPPET)
+		.withLocation(ClientInfo.id("pipeline/image"))
+		.withShaderDefine("GLASS")
+		.withShaderDefine("IMAGE")
+		.withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+		.build();
+
 	/** Glyphs from the client font atlas (single channel coverage). */
 	public static final RenderPipeline TEXT = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
 		.withLocation(ClientInfo.id("pipeline/text"))
@@ -160,7 +168,7 @@ public final class KairoPipelines {
 
 	/** Compiles every pipeline now (call once resources are loaded). Failures are logged by the cache. */
 	public static void warmUp() {
-		for (RenderPipeline pipeline : new RenderPipeline[]{SHAPE, GLASS, TEXT, KAWASE_DOWN, KAWASE_UP, BACKGROUND, FX_COPY, FX_GRADE, FX_BLEND, BLOOM_PREFILTER, BLOOM_ADD}) {
+		for (RenderPipeline pipeline : new RenderPipeline[]{SHAPE, GLASS, IMAGE, TEXT, KAWASE_DOWN, KAWASE_UP, BACKGROUND, FX_COPY, FX_GRADE, FX_BLEND, BLOOM_PREFILTER, BLOOM_ADD}) {
 			com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline);
 		}
 	}

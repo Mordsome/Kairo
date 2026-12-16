@@ -32,7 +32,11 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky") : List.of(wanted.split("\\s+"));
+		boolean sky = parts.contains("sky") && Edition.isVoid();
+		if (sky) {
+			skyRows("noworld");
+		}
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
 			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
 			world.getServer().runCommand("time set 6000");
@@ -49,6 +53,10 @@ final class LookShots {
 			if (parts.contains("map")) {
 				map();
 			}
+			if (sky) {
+				skyRows("world");
+				gpuMemory();
+			}
 		}
 	}
 
@@ -56,6 +64,58 @@ final class LookShots {
 		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Kairo Void's live sky rows: Sky (a sunset, then the cosmic night), Sky wonders, Atmosphere, Reactive sky. */
+	private void skyRows(String where) {
+		dev.mordo.kairo.core.VoidSettings v = dev.mordo.kairo.core.VoidSettings.INSTANCE;
+		ctx.runOnClient(mc -> v.cosmicSky.set(false));
+		voidRow("sky_" + where + "_sunset", "Sky");
+		ctx.runOnClient(mc -> {
+			v.cosmicSky.set(true);
+			v.aurora.set(true);
+		});
+		voidRow("sky_" + where + "_cosmic", "Sky");
+		voidRow("sky_" + where + "_wonders", "Sky wonders");
+		ctx.runOnClient(mc -> v.atmosphere.set(dev.mordo.kairo.core.VoidSettings.Atmosphere.BLOOD_MOON));
+		voidRow("sky_" + where + "_atmosphere", "Atmosphere");
+		ctx.runOnClient(mc -> {
+			v.atmosphere.reset();
+			v.cosmicSky.reset();
+			v.aurora.reset();
+		});
+		voidRow("sky_" + where + "_reactive", "Reactive sky");
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	private void voidRow(String name, String row) {
+		ctx.runOnClient(mc -> {
+			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+			mc.gui.setScreen(screen);
+			((dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage()).openVisual(row);
+		});
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Opens and closes the Atmosphere row 50 times: the previews must let go of their textures each time. */
+	private void gpuMemory() {
+		for (int i = 0; i < 50; i++) {
+			ctx.runOnClient(mc -> {
+				MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+				mc.gui.setScreen(screen);
+				((dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage()).openVisual("Atmosphere");
+			});
+			ctx.waitTicks(2);
+			ctx.runOnClient(mc -> mc.gui.setScreen(null));
+			ctx.waitTicks(i % 10 == 9 ? 25 : 1);
+		}
+		ctx.waitTicks(30);
+		int holding = ctx.computeOnClient(mc -> dev.mordo.kairo.render.SkyPreview.holding());
+		Kairo.LOGGER.info("CHECK sky previews holding textures after 50 opens: {}", holding);
+		if (holding != 0) {
+			throw new AssertionError("Sky previews still hold " + holding + " textures after the page closed");
+		}
 	}
 
 	/** Every Look page. */

@@ -53,6 +53,26 @@ public final class Shapes {
 			left, right, 0, 0, ShapeElement.RECT, hw, hh, radius, 0, 0, 1, 1);
 	}
 
+	/**
+	 * A texture drawn to fill a rounded rect (a live preview rendered into a texture of its own). {@code flipY} for a
+	 * texture rendered upside down (a render target).
+	 */
+	public static void image(GuiGraphicsExtractor g, com.mojang.renderpearl.api.textures.GpuTextureView view, float x, float y, float w, float h,
+							 float radius, float alpha, boolean flipY) {
+		if (w <= 0 || h <= 0 || alpha <= 0) {
+			return;
+		}
+		float hw = w / 2;
+		float hh = h / 2;
+		float m = margin();
+		TextureSetup setup = TextureSetup.singleTexture(view, com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
+			com.mojang.renderpearl.api.textures.FilterMode.LINEAR));
+		// The fourth parameter (unused by a hard-edged rect) says the picture is upside down.
+		submit(g, KairoPipelines.IMAGE, setup, x + hw, y + hh, 1, 0,
+			-hw - m, -hh - m, hw + m, hh + m,
+			0, 0, 0, 0, ShapeElement.RECT, hw, hh, radius, flipY ? 1 : 0, 0, alpha, 1);
+	}
+
 	public static void outline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color, float strokeWidth) {
 		rect(g, x, y, w, h, radius, 0, 0, color, strokeWidth);
 	}

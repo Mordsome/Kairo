@@ -95,11 +95,23 @@ public final class PickTile extends Widget {
 	/**
 	 * Lays out a titled grid of tiles for a {@link SettingsList.Section} and returns the height used.
 	 */
+	/**
+	 * How many columns {@code n} tiles get, at most {@code max}: fewer when that keeps one tile from sitting alone on the
+	 * last row (7 tiles in 4 columns, not 3 + 3 + 1).
+	 */
+	public static int columns(int n, int max) {
+		int cols = max;
+		while (cols > 2 && n > cols && n % cols == 1) {
+			cols--;
+		}
+		return cols;
+	}
+
 	public static float grid(GuiGraphicsExtractor g, String title, List<PickTile> tiles, float x, float y, float w, float fade, Consumer<Widget> put) {
 		Fonts.draw(g, Typeface.MONO_BOLD, title, x + 2, y + 8, 8.5f, Theme.text(0.45f, fade), Fonts.Align.LEFT, 2f, false);
 		float top = y + 22;
 		float gap = 8;
-		int cols = Math.max(2, (int) ((w + gap) / (150 + gap)));
+		int cols = columns(tiles.size(), Math.max(2, (int) ((w + gap) / (150 + gap))));
 		float tw = (w - gap * (cols - 1)) / cols;
 		float th = 50;
 		for (int i = 0; i < tiles.size(); i++) {

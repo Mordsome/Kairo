@@ -42,6 +42,30 @@ public final class VoidAmbient {
 	private static final Map<Long, Float> GROUND = new HashMap<>();
 	private static ClientLevel groundLevel;
 
+	/** The ground under a sky preview, which has no world. */
+	static final float PREVIEW_GROUND = 64;
+
+	/**
+	 * The things high in the sky only (starfall, crystals, wire shapes, rifts), for a sky preview: no world, the ground
+	 * flat at {@link #PREVIEW_GROUND}.
+	 */
+	static void drawSky(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, SkyRenderState sky, float t, VoidSettings s) {
+		float night = Math.clamp(sky.starBrightness * 2.2f, 0, 1);
+		float skyLight = 0.5f + 0.5f * night;
+		if (s.starfall.isOn()) {
+			starfall(pose, b, cam, null, t, s, skyLight);
+		}
+		if (s.skyCrystals.isOn()) {
+			crystals(pose, b, cam, null, t, s, skyLight);
+		}
+		if (s.skyShapes.isOn()) {
+			skyShapes(pose, b, cam, null, t, s, skyLight);
+		}
+		if (s.rift.isOn()) {
+			rifts(pose, b, cam, null, t, s, skyLight);
+		}
+	}
+
 	static void draw(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level, SkyRenderState sky, float t, VoidSettings s) {
 		if (level == null) {
 			return;
@@ -134,7 +158,11 @@ public final class VoidAmbient {
 	}
 
 	/** The ground height at a ribbon, remembered once its chunk is loaded; NaN while it isn't. */
-	private static float ground(ClientLevel level, long key, double x, double z, double camY) {
+	private static float ground(@org.jspecify.annotations.Nullable ClientLevel level, long key, double x, double z, double camY) {
+		if (level == null) {
+			// A sky preview without a world: flat ground under the camera.
+			return PREVIEW_GROUND;
+		}
 		Float known = GROUND.get(key);
 		if (known != null) {
 			return known;
@@ -219,7 +247,7 @@ public final class VoidAmbient {
 	 * streaks down into it at a slant and lands in a ring of light that ripples out over the ground, with a spike
 	 * of light standing where it hit for a moment. Worked out from the time alone, so nothing has to be remembered.
 	 */
-	private static void starfall(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level, float t, VoidSettings s, float light) {
+	private static void starfall(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, @org.jspecify.annotations.Nullable ClientLevel level, float t, VoidSettings s, float light) {
 		int size = 12;
 		int cx = Math.floorDiv((int) Math.floor(cam.x), size);
 		int cz = Math.floorDiv((int) Math.floor(cam.z), size);
@@ -293,7 +321,7 @@ public final class VoidAmbient {
 	 * Huge crystals of light hovering over the land, here and there in the world: each one turns slowly and bobs,
 	 * with rings orbiting it, a beam running down to the ground and a broken circle of light turning underneath.
 	 */
-	private static void crystals(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level, float t, VoidSettings s, float light) {
+	private static void crystals(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, @org.jspecify.annotations.Nullable ClientLevel level, float t, VoidSettings s, float light) {
 		int size = 44;
 		int cx = Math.floorDiv((int) Math.floor(cam.x), size);
 		int cz = Math.floorDiv((int) Math.floor(cam.z), size);
@@ -540,7 +568,7 @@ public final class VoidAmbient {
 	 * Vast shapes of light far up in the sky, a few to every horizon: a slowly tumbling wire polyhedron, a gyroscope
 	 * of rings turning inside each other, or a great gate. They stay where they are in the world as you travel.
 	 */
-	private static void skyShapes(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level, float t, VoidSettings s, float light) {
+	private static void skyShapes(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, @org.jspecify.annotations.Nullable ClientLevel level, float t, VoidSettings s, float light) {
 		int size = 96;
 		float sight = sight();
 		int cx = Math.floorDiv((int) Math.floor(cam.x), size);
@@ -626,7 +654,7 @@ public final class VoidAmbient {
 	 * A tear in the sky, at a few fixed places in the world: a jagged crack of light with a dark gap opening and
 	 * closing down its middle, rings of light leaning in round it and shards slowly circling.
 	 */
-	private static void rifts(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, ClientLevel level, float t, VoidSettings s, float light) {
+	private static void rifts(PoseStack.Pose pose, VertexConsumer b, Vec3 cam, @org.jspecify.annotations.Nullable ClientLevel level, float t, VoidSettings s, float light) {
 		int size = 130;
 		float sight = sight();
 		int cx = Math.floorDiv((int) Math.floor(cam.x), size);
