@@ -14,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Visuals, in two groups: In game (hand animations, screen effects, hit effects) and Client (theme, glass, motion,
- * menus, buttons). Changes apply live.
+ * Visuals: the effects and animations in your world (hand animations, screen effects, hit effects, movement). How Kairo
+ * itself looks is in Look (0.5.0). Changes apply live.
  */
 public final class VisualsPage extends PanelPage {
 	private record Section(String name, String subtitle, List<Setting<?>> resets, SettingsList list) {
@@ -146,114 +146,8 @@ public final class VisualsPage extends PanelPage {
 			return h + PickTile.grid(g, "PROJECTILE TRAILS", trails, x, y + h, w, fade, put);
 		}));
 
-		nav.add(NavItem.header("CLIENT"));
-		List<PickTile> ringTiles = new ArrayList<>();
-		for (RingSection rs : RingSection.values()) {
-			if (!rs.available()) {
-				continue;
-			}
-			ringTiles.add(PickTile.icon(rs.title, rs.icon, 0xFFE6EEF6, () -> RingSection.isShown(rs), () -> {
-				if (!RingSection.toggle(rs)) {
-					dev.mordo.kairo.gui.Toasts.show("The ring holds 3 to 8 segments", dev.mordo.kairo.gui.Theme.accent());
-				}
-			}));
-		}
-		// With an addon that adds a home menu: what Right Shift opens (and its options) comes first.
-		List<Setting<?>> ringSettings = new ArrayList<>();
-		if (dev.mordo.kairo.api.Addons.hasHomeMenus()) {
-			ringSettings.add(s.homeMenu);
-			ringSettings.addAll(dev.mordo.kairo.api.Addons.homeMenuSettings());
-		}
-		ringSettings.add(s.livingRing);
-		section("Ring", Icon.GRID, "Pick what the Right Shift ring shows (3 to 8). Number keys follow this order.",
-			ringSettings, List.of(s.ringSegments)).list().header((g, x, y, w, mx, my, fade, put) -> {
-			float h = drawRingPreview(g, x, y, w, fade);
-			return h + PickTile.grid(g, "SEGMENTS", ringTiles, x, y + h, w, fade, put);
-		});
-		// Theme: your colour (picked, or taken from your wallpaper) and how much of it panels and text take.
-		List<Setting<?>> theme = new ArrayList<>();
-		// With an addon that adds themes: pictures of every theme on top, then the theme's options.
-		boolean themes = dev.mordo.kairo.gui.widgets.ThemePicker.available();
-		if (themes) {
-			theme.addAll(dev.mordo.kairo.api.Addons.menuLookSettings());
-			theme.addAll(dev.mordo.kairo.api.Addons.hudLookSettings());
-		}
-		theme.addAll(List.of(s.accent, s.wallpaperColors, s.tintBackgrounds, s.backgroundTint, s.tintText, s.textTint,
-			s.accentEverywhere, s.pvpAccent, s.customFonts, s.hudFont));
-		SettingsList.Section swatches = new dev.mordo.kairo.gui.widgets.WallpaperSwatches(true).section();
-		SettingsList.Section picker = dev.mordo.kairo.gui.widgets.ThemePicker.section();
-		SettingsList.Section themeHeader = !themes ? swatches : (g, x, y, w, mx, my, fade, put) -> {
-			float h = picker.render(g, x, y, w, mx, my, fade, put);
-			return h + swatches.render(g, x, y + h, w, mx, my, fade, put);
-		};
-		List<Setting<?>> themeExtra = themes ? List.of(s.wallpaperSwatch, s.menuLook, s.hudLook) : List.of(s.wallpaperSwatch);
-		if (dev.mordo.kairo.core.Edition.isVoid()) {
-			// Void has flat panels and fewer sections: colours, fonts, panels and motion together.
-			theme.addAll(List.of(s.backgroundDim, s.animationSpeed, s.reduceMotion, s.reduceFlashing));
-			section("Theme", Icon.SPARKLE, null, theme, themeExtra).list().header(themeHeader);
-		} else {
-			section("Theme", Icon.SPARKLE, null, theme, themeExtra).list().header(themeHeader);
-			section("Glass", Icon.LAYOUT, null, List.of(s.glassTint, s.blurStrength, s.backgroundDim), List.of());
-			section("Motion", Icon.GAUGE, null, List.of(s.animationSpeed, s.reduceMotion, s.reduceFlashing), List.of());
-			section("Size", Icon.LAYOUT, null, List.of(s.menuScale, s.menusFollowGuiScale, s.mainMenuScale, s.hudScale), List.of()).list()
-				.header(flatPreview(new dev.mordo.kairo.gui.preview.HudSlice(0, 0, 0, 0, -1, -1, 1), 230));
-		}
-		// Tabs addons added (Kairo 98's, say).
-		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
-			var tabSection = section(tab.name(), tab.icon(), null, tab.settings(), List.of());
-			var tabPreview = dev.mordo.kairo.api.Addons.tabPreview(tab.name());
-			if (tabPreview != null) {
-				tabSection.list().header(flatPreview(tabPreview, tabPreview.previewHeight()));
-			}
-		}
-		section("Menus", Icon.WORLD, null, java.util.stream.Stream.concat(java.util.stream.Stream.<dev.mordo.kairo.core.settings.Setting<?>>of(s.pauseKairoButton, s.pauseModsButton, s.pauseVisualsButton,
-			s.pauseCosmeticsButton, s.inventoryCosmeticsButton, s.customMainMenu,
-			s.restyleMenus, s.menuFx, s.panelEdgeLight, s.hidePauseExtras, s.menuSounds), java.util.stream.Stream.<dev.mordo.kairo.core.settings.Setting<?>>of()).toList(),
-			List.of());
-		Section buttons = section("Buttons", Icon.POWER, null,
-			List.of(s.buttonRadius, s.buttonAnimations, s.buttonGlow, s.buttonOutline, s.buttonColor, s.buttonClick), List.of());
-		// A live sample at the top of the Buttons section: hover it, click it.
-		dev.mordo.kairo.gui.widgets.ButtonPreview sample = new dev.mordo.kairo.gui.widgets.ButtonPreview("Click me", true);
-		dev.mordo.kairo.gui.widgets.ButtonPreview second = new dev.mordo.kairo.gui.widgets.ButtonPreview("Options...", true);
-		dev.mordo.kairo.gui.widgets.ButtonPreview disabled = new dev.mordo.kairo.gui.widgets.ButtonPreview("Disabled", false);
-		s.buttonAnimations.onChange(value -> {
-			sample.replay();
-			second.replay();
-			disabled.replay();
-		});
-		buttons.list().header((g, x, y, w, mx, my, fade, put) -> {
-			float h = 92;
-			dev.mordo.kairo.render.Shapes.rect(g, x, y, w, h, 14, dev.mordo.kairo.render.Colors.argb(0.05f * fade, 0xFFFFFF),
-				dev.mordo.kairo.render.Colors.argb(0.10f * fade, 0xFFFFFF), 1);
-			dev.mordo.kairo.render.font.Fonts.draw(g, dev.mordo.kairo.render.font.Typeface.MONO_BOLD, "PREVIEW  ·  CLICK THEM",
-				x + 16, y + 16, 8.5f, dev.mordo.kairo.gui.Theme.text(0.45f, fade), dev.mordo.kairo.render.font.Fonts.Align.LEFT, 2f, false);
-			float bw = Math.min(200, (w - 64) / 3);
-			sample.bounds(x + 16, y + 36, bw, 30);
-			second.bounds(x + 16 + bw + 16, y + 36, bw, 30);
-			disabled.bounds(x + 16 + (bw + 16) * 2, y + 36, bw, 30);
-			put.accept(sample);
-			put.accept(second);
-			put.accept(disabled);
-			return h;
-		});
-		// Share your look: one code with your colours and every visual.
-		Button copyLook = new Button("Copy my look", Icon.COPY, Button.Style.PRIMARY, LookShare::copy).textSize(12);
-		Button pasteLook = new Button("Paste a look", Icon.LINK, Button.Style.GHOST, LookShare::paste).textSize(12);
-		section("Share look", Icon.COPY, "Your colours, buttons and every visual as one code. Keybinds and HUD positions stay yours.",
-			List.of(), List.of()).list().header((g, x, y, w, mx, my, fade, put) -> {
-			float h = 120;
-			dev.mordo.kairo.render.Shapes.rect(g, x, y, w, h, 14, dev.mordo.kairo.render.Colors.argb(0.05f * fade, 0xFFFFFF),
-				dev.mordo.kairo.render.Colors.argb(0.10f * fade, 0xFFFFFF), 1);
-			dev.mordo.kairo.render.font.Fonts.draw(g, dev.mordo.kairo.render.font.Typeface.OUTFIT_REGULAR,
-				"Copy: puts your look code on the clipboard. Paste: wears the look code you copied.", x + 16, y + 24, 11.5f,
-				dev.mordo.kairo.gui.Theme.text(0.6f, fade));
-			float bw = Math.min(200, (w - 48) / 2);
-			copyLook.bounds(x + 16, y + 56, bw, 36);
-			pasteLook.bounds(x + 32 + bw, y + 56, bw, 36);
-			put.accept(copyLook);
-			put.accept(pasteLook);
-			return h;
-		});
+		// 0.5.0: theme, glass, menus and the ring live in Look; this row takes you there.
+		nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, () -> "In Look", () -> false, () -> menu.navigate(menu.look())));
 		reset = new Button("Reset section", null, Button.Style.SUBTLE, () -> {
 			for (Setting<?> setting : sections.get(selected).resets()) {
 				setting.reset();
@@ -275,31 +169,6 @@ public final class VisualsPage extends PanelPage {
 		return section;
 	}
 
-	/** A small copy of the ring with the chosen segments, so changes show right away. */
-	private static float drawRingPreview(GuiGraphicsExtractor g, float x, float y, float w, float fade) {
-		float h = 190;
-		dev.mordo.kairo.render.Shapes.rect(g, x, y, w, h - 12, 14, dev.mordo.kairo.render.Colors.argb(0.05f * fade, 0xFFFFFF),
-			dev.mordo.kairo.render.Colors.argb(0.10f * fade, 0xFFFFFF), 1);
-		RingSection[] shown = RingSection.active();
-		float cx = x + w / 2;
-		float cy = y + (h - 12) / 2;
-		float outer = 76;
-		float inner = 40;
-		int n = shown.length;
-		for (int i = 0; i < n; i++) {
-			float mid = (float) (-Math.PI / 2 + i * Math.PI * 2 / n);
-			float half = (float) (Math.PI / n);
-			dev.mordo.kairo.render.Shapes.arc(g, cx, cy, outer, outer - inner, mid - half + 0.04f, half * 2 - 0.08f,
-				dev.mordo.kairo.render.Colors.multiplyAlpha(i % 2 == 0 ? 0x30FFFFFF : 0x22FFFFFF, fade));
-			float lr = (outer + inner) / 2;
-			dev.mordo.kairo.gui.IconRenderer.draw(g, shown[i].icon, cx + (float) Math.cos(mid) * lr, cy + (float) Math.sin(mid) * lr, 15,
-				dev.mordo.kairo.render.Colors.multiplyAlpha(i == 0 ? dev.mordo.kairo.gui.Theme.accent() : 0xFFE6EEF6, fade), 1.8f);
-		}
-		dev.mordo.kairo.render.font.Fonts.draw(g, dev.mordo.kairo.render.font.Typeface.MONO_BOLD, n + " SEGMENTS", cx, cy, 8.5f,
-			dev.mordo.kairo.gui.Theme.text(0.5f, fade), dev.mordo.kairo.render.font.Fonts.Align.CENTER, 1.5f, false);
-		return h;
-	}
-
 	/** The sections' names, in order (for the visual tours). */
 	public List<String> sectionNames() {
 		return sections.stream().map(Section::name).toList();
@@ -309,6 +178,21 @@ public final class VisualsPage extends PanelPage {
 	public void select(int index) {
 		selected = Math.clamp(index, 0, sections.size() - 1);
 		sections.get(selected).list().resetScroll();
+	}
+
+	@Override
+	public void show() {
+		super.show();
+		lookNotice();
+	}
+
+	/** The first time Visuals opens after updating to 0.5.0: where the theme and the ring went. */
+	public static void lookNotice() {
+		ClientSettings s = ClientSettings.INSTANCE;
+		if (!s.lookNoticeShown.isOn()) {
+			s.lookNoticeShown.set(true);
+			dev.mordo.kairo.gui.Toasts.show("Theme, glass, menus and the ring have moved to Look.", dev.mordo.kairo.gui.Theme.accent(), 5000);
+		}
 	}
 
 	@Override

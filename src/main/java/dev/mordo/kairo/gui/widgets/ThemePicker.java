@@ -198,7 +198,7 @@ public final class ThemePicker {
 				Addons.lookFailed(entry.menu(), t);
 			}
 		}
-		if (Edition.isVoid()) {
+		if (Shapes.panelStyle() == dev.mordo.kairo.core.ClientSettings.PanelStyle.FLAT) {
 			Shapes.rect(g, x, y, w, h, r, Colors.multiplyAlpha(Shapes.flat(tint), fade), Colors.multiplyAlpha(Shapes.flatStroke(stroke), fade), sw);
 		} else {
 			Shapes.kairoGlass(g, x, y, w, h, r, tint, stroke, sw, fade);
@@ -215,7 +215,7 @@ public final class ThemePicker {
 				Addons.lookFailed(entry.menu(), t);
 			}
 		}
-		if (Edition.isVoid()) {
+		if (dev.mordo.kairo.core.ClientSettings.INSTANCE.ringStyle.get() != dev.mordo.kairo.core.ClientSettings.RingStyle.GLASS) {
 			Shapes.sector(g, cx, cy, inner, outer, mid, half, gap, corner, Colors.multiplyAlpha(Shapes.flat(tint), fade),
 				Colors.multiplyAlpha(Shapes.flatStroke(stroke), fade), sw);
 		} else {

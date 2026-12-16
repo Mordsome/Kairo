@@ -24,6 +24,10 @@ final class Update050Tour {
 			new NewVisualsShots().run(ctx);
 			return;
 		}
+		if (ShowcaseTour.flag("tour-050-look")) {
+			new LookShots().run(ctx);
+			return;
+		}
 		if (ShowcaseTour.flag("tour-050-features")) {
 			new FeatureShots().run(ctx);
 			return;

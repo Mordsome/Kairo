@@ -2,7 +2,7 @@ package dev.mordo.kairo.hud;
 
 import dev.mordo.kairo.core.settings.EnumSetting;
 
-/** Kairo Void's HUD styles (Visuals → Interface). Plain Kairo always draws Classic. */
+/** Kairo Void's HUD styles (Look → HUD). Plain Kairo always draws Classic. */
 public enum HudStyle implements EnumSetting.Labeled {
 	CLASSIC("Classic"),
 	GLOW("Glow"),

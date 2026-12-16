@@ -43,11 +43,24 @@ public final class Fonts {
 	}
 
 	public static boolean customEnabled() {
-		return ClientSettings.INSTANCE.customFonts.isOn();
+		return ClientSettings.INSTANCE.menuFont.get() != ClientSettings.MenuFont.MINECRAFT;
+	}
+
+	/** The face this typeface is drawn with in the font picked in Look → Menus (JetBrains Mono for all, say). */
+	private static Typeface picked(Typeface typeface) {
+		if (ClientSettings.INSTANCE.menuFont.get() != ClientSettings.MenuFont.MONO) {
+			return typeface;
+		}
+		return switch (typeface) {
+			case OUTFIT_REGULAR, OUTFIT_MEDIUM -> Typeface.MONO_MEDIUM;
+			case OUTFIT_SEMIBOLD, OUTFIT_BOLD -> Typeface.MONO_BOLD;
+			default -> typeface;
+		};
 	}
 
 	/** The font at the pixel size this text will be drawn at, or null to use the vanilla font. */
-	private static @Nullable SizedFont sized(Typeface typeface, float size) {
+	private static @Nullable SizedFont sized(Typeface wanted, float size) {
+		Typeface typeface = picked(wanted);
 		if (!customEnabled() || FAILED.contains(typeface)) {
 			return null;
 		}

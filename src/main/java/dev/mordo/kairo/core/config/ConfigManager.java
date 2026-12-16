@@ -40,7 +40,7 @@ import java.util.stream.Stream;
  */
 public final class ConfigManager {
 	/** 1 = 0.1.0, 2 = 0.2.0 (theme tints, panel edge light; see {@link ConfigMigrator}). */
-	public static final int CONFIG_VERSION = 2;
+	public static final int CONFIG_VERSION = 3;
 	public static final String DEFAULT_PROFILE = "default";
 	private static final long SAVE_DELAY_MS = 750;
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create();
@@ -234,6 +234,14 @@ public final class ConfigManager {
 		}
 		notifying = false;
 		ModuleManager.syncAll();
+		// 0.5.0: a profile without a theme yet gets the one its settings match (or the closest, marked edited).
+		if (dev.mordo.kairo.core.ClientSettings.INSTANCE.lookTheme.get().isEmpty()) {
+			try {
+				dev.mordo.kairo.gui.look.Themes.workOut();
+			} catch (RuntimeException e) {
+				Kairo.LOGGER.warn("Couldn't work out the theme in use", e);
+			}
+		}
 	}
 
 	private static boolean notifying;

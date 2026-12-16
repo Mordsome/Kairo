@@ -21,20 +21,21 @@ public interface AddonRegistrar {
 	void menuLook(MenuLook look);
 
 	/**
-	 * Adds a look for the HUD (the boxes behind HUD mods and Keystrokes' keys; since Kairo 0.4.0). The player picks
-	 * one in Visuals; a look that has just been installed is picked for them once.
+	 * Adds a look for the HUD (the boxes behind HUD mods and Keystrokes' keys; since Kairo 0.4.0). A menu look and a
+	 * HUD look with the same id are one theme in Look → Themes; a look that has just been installed is picked once.
 	 */
 	void hudLook(HudLook look);
 
 	/**
 	 * Adds a home menu: something Right Shift can open instead of the ring (since Kairo 0.4.0). The player picks it in
-	 * Visuals → Ring; one that has just been installed is picked for them once.
+	 * Look → Ring and corners; one that has just been installed is picked for them once.
 	 */
 	void homeMenu(HomeMenu home);
 
 	/**
-	 * Adds a tab of the addon's own to Visuals (since Kairo 0.4.0): its name, its icon and the options in it (in
-	 * Kairo Void, a card under Interface). Kairo saves the options with the player's settings.
+	 * Adds a page of the addon's own (since Kairo 0.4.0): its name, its icon and the options in it. Since Kairo 0.5.0
+	 * it is a page of Look, in both editions (the method keeps its name). Kairo saves the options with the player's
+	 * settings.
 	 */
 	void visualsTab(String name, dev.mordo.kairo.gui.Icon icon, java.util.List<Setting<?>> settings);
 

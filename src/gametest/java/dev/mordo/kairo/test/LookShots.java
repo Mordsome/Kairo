@@ -1,0 +1,126 @@
+package dev.mordo.kairo.test;
+
+import dev.mordo.kairo.Kairo;
+import dev.mordo.kairo.core.ClientSettings;
+import dev.mordo.kairo.core.Edition;
+import dev.mordo.kairo.gui.menu.LookPage;
+import dev.mordo.kairo.gui.menu.MenuScreen;
+import dev.mordo.kairo.gui.menu.RingCorners;
+import dev.mordo.kairo.gui.menu.RingSection;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+/**
+ * Kairo 0.5.0's Look and the ring screen's corner buttons (run with build/tour-050 and build/tour-050-look, in both
+ * editions). The flag file says which parts to take: {@code pages ring map}; empty means all. Pictures are called
+ * {@code look_<edition>_...}.
+ */
+final class LookShots {
+	private ClientGameTestContext ctx;
+	private String e;
+
+	void run(ClientGameTestContext ctx) {
+		this.ctx = ctx;
+		e = Edition.isVoid() ? "void" : "kairo";
+		String wanted;
+		try {
+			wanted = Files.readString(Path.of(System.getProperty("user.dir")).resolve("../../tour-050-look").normalize()).trim();
+		} catch (java.io.IOException ex) {
+			wanted = "";
+		}
+		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map") : List.of(wanted.split("\\s+"));
+		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
+			world.getServer().runCommand("time set 6000");
+			world.getConnection().waitForChunksRender();
+			ctx.waitTicks(20);
+			ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK look theme: {} edited {}", dev.mordo.kairo.gui.look.Themes.current().id(),
+				dev.mordo.kairo.gui.look.Themes.edited(dev.mordo.kairo.gui.look.Themes.current())));
+			if (parts.contains("pages")) {
+				pages();
+			}
+			if (parts.contains("ring")) {
+				ring();
+			}
+			if (parts.contains("map")) {
+				map();
+			}
+		}
+	}
+
+	private void shot(String name, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
+		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Every Look page. */
+	private void pages() {
+		List<String> names = ctx.computeOnClient(mc -> new MenuScreen().look().sectionNames());
+		for (int i = 0; i < names.size(); i++) {
+			String name = names.get(i);
+			shot(String.format("page_%02d_%s", i, name.toLowerCase(java.util.Locale.ROOT).replace(' ', '_')), () -> MenuScreen.openOn(m -> m.look().at(name), null));
+		}
+		// Visuals: the row that leads to Look, and its toast.
+		ctx.runOnClient(mc -> ClientSettings.INSTANCE.lookNoticeShown.set(false));
+		shot("visuals_link", () -> MenuScreen.openOn(MenuScreen::visualsPage, null));
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	/** The ring screen: default corners, backgrounds off, icons off, a full corner, GUI scale 2 and 4. */
+	private void ring() {
+		ClientSettings s = ClientSettings.INSTANCE;
+		shot("ring_default", () -> MenuScreen.openOn(MenuScreen::ring, null));
+		ctx.runOnClient(mc -> s.cornerBackgrounds.set(false));
+		shot("ring_no_backgrounds", () -> MenuScreen.openOn(MenuScreen::ring, null));
+		ctx.runOnClient(mc -> {
+			s.cornerBackgrounds.set(true);
+			s.cornerIcons.set(false);
+		});
+		shot("ring_no_icons", () -> MenuScreen.openOn(MenuScreen::ring, null));
+		ctx.runOnClient(mc -> {
+			s.cornerIcons.reset();
+			for (RingSection r : List.of(RingSection.WAYPOINTS, RingSection.EMOTES, RingSection.PROFILES, RingSection.PVP_OPTIONS)) {
+				RingCorners.move(r, RingCorners.Spot.TOP_LEFT, -1);
+			}
+			Kairo.LOGGER.info("CHECK full corner: {} (try one more: {})", RingCorners.in(RingCorners.Spot.TOP_LEFT),
+				RingCorners.move(RingSection.COSMETICS, RingCorners.Spot.TOP_LEFT, -1));
+		});
+		shot("ring_full_corner", () -> MenuScreen.openOn(MenuScreen::ring, null));
+		for (int scale : new int[]{2, 4}) {
+			ctx.runOnClient(mc -> {
+				mc.options.guiScale().set(scale);
+				mc.resizeGui();
+			});
+			ctx.waitTicks(5);
+			shot("ring_gui" + scale, () -> MenuScreen.openOn(MenuScreen::ring, null));
+		}
+		ctx.runOnClient(mc -> {
+			mc.options.guiScale().set(0);
+			mc.resizeGui();
+			s.ringSegments.reset();
+			s.ringCorners.reset();
+			mc.gui.setScreen(null);
+		});
+	}
+
+	/** Look → Ring and corners before and after moving Waypoints onto the ring and Settings to the bottom right. */
+	private void map() {
+		shot("map_before", () -> MenuScreen.openOn(m -> m.look().at(LookPage.RING), null));
+		ctx.runOnClient(mc -> {
+			RingCorners.move(RingSection.WAYPOINTS, RingCorners.Spot.RING, 2);
+			RingCorners.move(RingSection.SETTINGS, RingCorners.Spot.BOTTOM_RIGHT, -1);
+		});
+		ctx.waitTicks(10);
+		ctx.takeScreenshot("look_" + e + "_map_after");
+		ctx.runOnClient(mc -> {
+			ClientSettings.INSTANCE.ringSegments.reset();
+			ClientSettings.INSTANCE.ringCorners.reset();
+			mc.gui.setScreen(null);
+		});
+	}
+}

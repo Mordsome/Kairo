@@ -1789,8 +1789,8 @@ public class VisualTour implements FabricClientGameTest {
 
 		// Ring with Waypoints and Emotes added, and the editor.
 		ctx.runOnClient(mc -> {
-			dev.mordo.kairo.gui.menu.RingSection.toggle(dev.mordo.kairo.gui.menu.RingSection.WAYPOINTS);
-			dev.mordo.kairo.gui.menu.RingSection.toggle(dev.mordo.kairo.gui.menu.RingSection.EMOTES);
+			dev.mordo.kairo.gui.menu.RingCorners.move(dev.mordo.kairo.gui.menu.RingSection.WAYPOINTS, dev.mordo.kairo.gui.menu.RingCorners.Spot.RING, -1);
+			dev.mordo.kairo.gui.menu.RingCorners.move(dev.mordo.kairo.gui.menu.RingSection.EMOTES, dev.mordo.kairo.gui.menu.RingCorners.Spot.RING, -1);
 		});
 		input.setCursorPos(width / 2.0, height / 2.0);
 		input.pressKey(key(InputConstants.KEY_RSHIFT));

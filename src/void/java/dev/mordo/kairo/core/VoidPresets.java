@@ -50,6 +50,21 @@ public final class VoidPresets {
 		s.master.set(true);
 	}
 
+	/** The id of this preset's theme in Look ("void", "void-frostbite"...). */
+	public static String themeId(Preset p) {
+		return p == ALL.getFirst() ? "void" : "void-" + p.name().toLowerCase(java.util.Locale.ROOT);
+	}
+
+	/** What its theme sets on top of Kairo Void's defaults: the colour, the HUD style, the HUD's and buttons' corners. */
+	public static java.util.Map<String, String> themeValues(Preset p) {
+		java.util.Map<String, String> v = new java.util.LinkedHashMap<>();
+		v.put("client:accent", new com.google.gson.JsonPrimitive(ColorSetting.toHex(p.accent(), true)).toString());
+		v.put("void_visuals:hud_style", new com.google.gson.JsonPrimitive(p.hud().name()).toString());
+		v.put(dev.mordo.kairo.gui.look.Themes.HUD_CORNERS, new com.google.gson.JsonPrimitive((double) p.radius()).toString());
+		v.put("client:button_radius", new com.google.gson.JsonPrimitive((double) Math.min(10, p.radius() + 1)).toString());
+		return v;
+	}
+
 	/** True when this preset's colour and atmosphere are what you have now. */
 	public static boolean active(Preset p) {
 		ColorSetting accent = ClientSettings.INSTANCE.accent;

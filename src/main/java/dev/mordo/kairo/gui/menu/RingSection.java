@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Everything the ring can show. Which ones it shows (in this order, clockwise from the top) is your choice, in
- * Visuals → Ring; the first six are the defaults.
+ * Everything the ring screen can show. Each section has one spot (see {@link RingCorners}): on the ring (in this
+ * order, clockwise from the top), in a corner of the ring screen, or hidden. Chosen in Look → Ring and corners.
  */
 public enum RingSection {
 	MODS("Mods", Icon.GRID, "OPEN", "Toggle features and tune each one"),
@@ -20,13 +20,21 @@ public enum RingSection {
 	LAYOUT("Layout", Icon.LAYOUT, "EDIT", "Drag your HUD around, snaps to edges"),
 	COSMETICS("Cosmetics", Icon.HANGER, "WARDROBE", "Capes, wings, hats, trails and emotes"),
 	WAYPOINTS("Waypoints", Icon.PIN, "OPEN", "Your saved places, with beams and distance"),
-	EMOTES("Emotes", Icon.USER, "PICK ONE", "Backflips, sitting, dancing and more"),
+	EMOTES("Emotes", Icon.SMILE, "PICK ONE", "Backflips, sitting, dancing and more"),
 	PVP_OPTIONS("PvP options", Icon.SHIELD, "OPEN", "What changes when PvP mode is on"),
 	SCREENSHOTS("Screenshots", Icon.CAMERA, "OPEN", "Your screenshots, with favourites"),
 	/** Kairo Void only: every visual on or off at once. */
-	EFFECTS("Effects", Icon.EYE, "CLICK TO TOGGLE", null);
+	EFFECTS("Effects", Icon.EYE, "CLICK TO TOGGLE", null),
+	/** 0.5.0: how Kairo looks (themes, colours, the ring, menus and the HUD). */
+	LOOK("Look", Icon.PALETTE, "OPEN", "Themes, colours, ring, menus and HUD"),
+	/** 0.5.0: Settings, on its Profiles tab. */
+	PROFILES("Profiles", Icon.USER, "OPEN", "Save and load whole setups");
 
+	/** The ring a new player gets (0.5.0): Look takes Settings' place, which moves to a corner. */
 	public static final String DEFAULT = dev.mordo.kairo.core.Edition.isVoid()
+		? "MODS,LOOK,PVP,EFFECTS,VISUALS,LAYOUT,COSMETICS" : "MODS,LOOK,PVP,VISUALS,LAYOUT,COSMETICS";
+	/** The default ring before 0.5.0: a profile that still has it gets the new default (see ConfigMigrator). */
+	public static final String OLD_DEFAULT = dev.mordo.kairo.core.Edition.isVoid()
 		? "MODS,SETTINGS,PVP,EFFECTS,VISUALS,LAYOUT,COSMETICS" : "MODS,SETTINGS,PVP,VISUALS,LAYOUT,COSMETICS";
 
 	/** Whether this edition has the section at all. */
@@ -62,10 +70,8 @@ public enum RingSection {
 				? "Calmer visuals for fighting. Right-click for PvP options."
 				: "Normal visuals. Click to go PvP, right-click for options.";
 		}
-		if (dev.mordo.kairo.core.Edition.isVoid()) {
-			if (this == VISUALS) {
-				return "Combat effects, sky, animations and quality";
-			}
+		if (this == VISUALS) {
+			return dev.mordo.kairo.core.Edition.isVoid() ? "Combat effects, sky, animations and quality" : "Effects and animations in your world";
 		}
 		return description;
 	}
@@ -106,30 +112,16 @@ public enum RingSection {
 		return false;
 	}
 
-	/** Adds or removes a segment (keeping 3 to 8), in the order of this list. Returns false when it can't. */
-	public static boolean toggle(RingSection section) {
-		List<RingSection> now = new ArrayList<>(List.of(active()));
-		if (now.contains(section)) {
-			if (now.size() <= MIN) {
-				return false;
-			}
-			now.remove(section);
-		} else {
-			if (now.size() >= MAX) {
-				return false;
-			}
-			now.add(section);
-			now.sort(java.util.Comparator.comparingInt(Enum::ordinal));
-		}
+	/** Saves {@code list} as the ring's order. */
+	static void save(List<RingSection> list) {
 		StringBuilder sb = new StringBuilder();
-		for (RingSection s : now) {
+		for (RingSection s : list) {
 			if (!sb.isEmpty()) {
 				sb.append(',');
 			}
 			sb.append(s.name());
 		}
 		ClientSettings.INSTANCE.ringSegments.set(sb.toString());
-		return true;
 	}
 
 	/** True for the sections that switch something instead of opening a page (PvP mode, Kairo Void's Effects). */
@@ -154,6 +146,11 @@ public enum RingSection {
 			case COSMETICS -> menu.navigate(menu.cosmetics());
 			case PVP_OPTIONS -> menu.navigate(menu.pvp());
 			case SCREENSHOTS -> menu.navigate(menu.screenshots());
+			case LOOK -> menu.navigate(menu.look());
+			case PROFILES -> {
+				menu.settings().showProfiles();
+				menu.navigate(menu.settings());
+			}
 			case LAYOUT -> {
 				if (mc.player == null) {
 					dev.mordo.kairo.gui.Toasts.show("Join a world to edit the HUD layout", dev.mordo.kairo.gui.Theme.accent());

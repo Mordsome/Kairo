@@ -78,7 +78,7 @@ public abstract class HudElement extends Module {
 	}
 
 	/** Made with style defaults of its own (the Music Visualiser has no background). */
-	boolean designedApart() {
+	public boolean designedApart() {
 		SharedHudStyle shared = SharedHudStyle.get();
 		if (shared == null) {
 			return false;

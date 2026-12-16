@@ -47,7 +47,7 @@ public final class VanillaStyle {
 	}
 
 	private static float radius(int h) {
-		return Math.min(ClientSettings.INSTANCE.buttonRadius.floatValue(), h / 2f);
+		return ClientSettings.INSTANCE.buttonPill.isOn() ? h / 2f : Math.min(ClientSettings.INSTANCE.buttonRadius.floatValue(), h / 2f);
 	}
 
 	/** A Minecraft button in the client look; {@code fx} carries its hover fade and click effect. */

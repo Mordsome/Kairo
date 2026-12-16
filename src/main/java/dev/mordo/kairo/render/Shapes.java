@@ -1,6 +1,5 @@
 package dev.mordo.kairo.render;
 
-import dev.mordo.kairo.core.Edition;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.TextureSetup;
@@ -136,7 +135,15 @@ public final class Shapes {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);
 			}
 		}
-		if (Edition.isVoid()) {
+		var ringStyle = dev.mordo.kairo.core.ClientSettings.INSTANCE.ringStyle.get();
+		if (ringStyle == dev.mordo.kairo.core.ClientSettings.RingStyle.OUTLINE) {
+			// Thin outlines and no fill; the outline carries the colour (your colour on hover, PvP's when it's on).
+			int line = Colors.alpha(stroke) < 0x60 ? Colors.withAlpha(stroke | 0xFF000000, 0.55f) : stroke;
+			sector(g, cx, cy, innerR, outerR, midAngle, halfAngle, gap, cornerRadius, 0,
+				Colors.multiplyAlpha(line, opacity), Math.max(1.5f, strokeWidth));
+			return;
+		}
+		if (ringStyle == dev.mordo.kairo.core.ClientSettings.RingStyle.FLAT) {
 			sector(g, cx, cy, innerR, outerR, midAngle, halfAngle, gap, cornerRadius, Colors.multiplyAlpha(flat(tint), opacity), Colors.multiplyAlpha(flatStroke(stroke), opacity), strokeWidth);
 			return;
 		}
@@ -402,15 +409,33 @@ public final class Shapes {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);
 			}
 		}
-		if (Edition.isVoid()) {
+		boolean panel = isPanel(w, h, radius);
+		if (panel) {
+			// Look → Menus: how round the panels are, and their border.
+			radius = panelRadius(radius);
+			var border = dev.mordo.kairo.core.ClientSettings.INSTANCE.panelBorder.get();
+			if (border == dev.mordo.kairo.core.ClientSettings.PanelBorder.NONE) {
+				stroke = 0;
+			} else if (border == dev.mordo.kairo.core.ClientSettings.PanelBorder.GLOW) {
+				int accent = dev.mordo.kairo.gui.Theme.accent();
+				shadow(g, x, y, w, h, radius, 14, Colors.withAlpha(accent, 0.28f * opacity));
+				stroke = Colors.withAlpha(accent, 0.7f);
+				strokeWidth = Math.max(strokeWidth, 1.25f);
+			}
+		}
+		var style = panelStyle();
+		if (style == dev.mordo.kairo.core.ClientSettings.PanelStyle.FLAT) {
 			rect(g, x, y, w, h, radius, Colors.multiplyAlpha(flat(tint), opacity), Colors.multiplyAlpha(flatStroke(stroke), opacity), strokeWidth);
 			if (w > 500 && h > 300 && dev.mordo.kairo.core.ClientSettings.INSTANCE.panelEdgeLight.isOn()) {
 				panelLight(g, x, y, w, h, radius, opacity);
 			}
 			return;
 		}
-		if (!Blur.isAvailable()) {
+		if (style == dev.mordo.kairo.core.ClientSettings.PanelStyle.SOLID || !Blur.isAvailable()) {
 			rect(g, x, y, w, h, radius, Colors.multiplyAlpha(Colors.opaqueTint(tint), opacity), Colors.multiplyAlpha(stroke, opacity), strokeWidth);
+			if (w > 500 && h > 300 && dev.mordo.kairo.core.ClientSettings.INSTANCE.panelEdgeLight.isOn()) {
+				panelLight(g, x, y, w, h, radius, opacity);
+			}
 			return;
 		}
 		float hw = w / 2;
@@ -438,15 +463,15 @@ public final class Shapes {
 				dev.mordo.kairo.api.Addons.lookFailed(look, t);
 			}
 		}
-		if (Edition.isVoid()) {
-			// Void: no blur, just a deep flat grey over the world.
+		if (panelStyle() == dev.mordo.kairo.core.ClientSettings.PanelStyle.FLAT) {
+			// Flat dark: no blur, just a deep flat grey over the world.
 			g.fill(0, 0, g.guiWidth(), g.guiHeight(), Colors.argb(Math.clamp(opacity * (0.55f + dim * 0.6f), 0f, 0.94f), dev.mordo.kairo.gui.Theme.voidPanel(VOID_BACK)));
 			if (dev.mordo.kairo.core.ClientSettings.INSTANCE.menuFx.isOn()) {
 				livingBackdrop(g, opacity);
 			}
 			return;
 		}
-		if (!Blur.isAvailable()) {
+		if (panelStyle() == dev.mordo.kairo.core.ClientSettings.PanelStyle.SOLID || !Blur.isAvailable()) {
 			g.fill(0, 0, g.guiWidth(), g.guiHeight(), Colors.argb(Math.clamp(opacity * (0.35f + dim), 0f, 1f), dev.mordo.kairo.gui.Theme.voidPanel(0x06080C)));
 		} else {
 			float hw = g.guiWidth() / 2f;
@@ -464,6 +489,25 @@ public final class Shapes {
 	// ---- Kairo Void: flat dark greys instead of glass ----
 
 	/** Void's panel grey and backdrop. */
+	/** Look → Menus → Panels. */
+	public static dev.mordo.kairo.core.ClientSettings.PanelStyle panelStyle() {
+		return dev.mordo.kairo.core.ClientSettings.INSTANCE.panelStyle.get();
+	}
+
+	/** The big menu panels' radius by default; Look → Menus → Corners scales every panel by it. */
+	public static final float DEFAULT_PANEL_RADIUS = 28;
+
+	/** Panels and cards (not buttons, pills or small chips), which Corners and Borders change. */
+	public static boolean isPanel(float w, float h, float radius) {
+		return w >= 160 && h >= 90 && radius >= 10;
+	}
+
+	/** {@code radius} scaled by Look → Menus → Corners. */
+	public static float panelRadius(float radius) {
+		float k = dev.mordo.kairo.core.ClientSettings.INSTANCE.panelRadius.floatValue() / DEFAULT_PANEL_RADIUS;
+		return Math.max(0, radius * k);
+	}
+
 	public static final int VOID_PANEL = 0x141518;
 	public static final int VOID_BACK = 0x0A0A0C;
 

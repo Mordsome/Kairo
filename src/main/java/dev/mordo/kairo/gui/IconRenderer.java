@@ -321,6 +321,21 @@ public final class IconRenderer {
 				poly(20, 3, 21, 4, 13, 13, 11, 11, 20, 3);
 				poly(10.5f, 12, 12, 13.5f, 11, 17, 7.5f, 20, 4, 20.5f, 5, 17, 7.5f, 13.5f, 10.5f, 12);
 			}
+			case PALETTE -> {
+				// A round palette with a bite out of the lower right and four paint dots.
+				arc(12, 12, 9.5f, 70, 300);
+				arc(15.5f, 16, 2.6f, 200, 190);
+				dot(8, 10, 1.4f);
+				dot(12, 7.2f, 1.4f);
+				dot(16.2f, 9.6f, 1.4f);
+				dot(8.4f, 15, 1.4f);
+			}
+			case SMILE -> {
+				circle(12, 12, 9.5f);
+				dot(9, 10, 1.1f);
+				dot(15, 10, 1.1f);
+				arc(12, 12, 5, 30, 120);
+			}
 			case SKULL -> {
 				poly(6, 15, 6, 10, 7, 6.5f, 9.5f, 4, 14.5f, 4, 17, 6.5f, 18, 10, 18, 15, 15.5f, 16.5f, 15.5f, 20, 8.5f, 20, 8.5f, 16.5f, 6, 15);
 				circle(9.5f, 11, 1.7f);

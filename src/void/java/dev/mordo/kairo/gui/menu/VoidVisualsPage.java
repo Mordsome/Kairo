@@ -62,7 +62,8 @@ import java.util.Set;
 /**
  * Kairo Void's Visuals: a list of every visual beside its detail. Groups on the left, then a list of compact rows (icon,
  * name, switch, heart); the row you pick shows its preview, its whole description and its options on the right.
- * Presets are a gallery of pictures; Interface is one settings page with sections.
+ * Presets are a gallery of pictures. How Kairo itself looks is in Look (0.5.0); the last row leads there, and search
+ * finds Look's settings too.
  */
 public final class VoidVisualsPage extends PanelPage {
 	public enum Group {
@@ -74,8 +75,8 @@ public final class VoidVisualsPage extends PanelPage {
 		SKY("Sky", Icon.GLOBE),
 		YOU("You", Icon.USER),
 		SCREEN("Screen", Icon.EYE),
-		/** Under "Client": one settings page with sections. */
-		INTERFACE("Interface", Icon.LAYOUT);
+		/** 0.5.0: not a page any more but the row that leads to Look, and the heading of Look's settings in search. */
+		INTERFACE("Look", Icon.PALETTE);
 
 		final String label;
 		final Icon icon;
@@ -180,8 +181,8 @@ public final class VoidVisualsPage extends PanelPage {
 						java.util.function.BooleanSupplier visible, SettingsList.@Nullable Section header, List<SettingsList.Entry> options) {
 	}
 
-	/** One section of the Interface page; also found by search. */
-	private record Section(String title, Icon icon, SettingsList.@Nullable Section header, List<Setting<?>> settings) {
+	/** A Look setting, found by search: opens Look on its page. */
+	private record Section(String title, Icon icon, SettingsList.@Nullable Section header, List<Setting<?>> settings, String page) {
 	}
 
 	private static final float GAP = 14;
@@ -198,14 +199,11 @@ public final class VoidVisualsPage extends PanelPage {
 	private final ScrollState listScroll = new ScrollState();
 	private final ScrollState galleryScroll = new ScrollState();
 	private final Button[] presets = new Button[4];
-	private final Button copyLook;
-	private final Button pasteLook;
 	private final Button reset;
 	private final Map<Visual, SettingsList> lists = new HashMap<>();
 	private final Map<Visual, ToggleSwitch> toggles = new HashMap<>();
 	private final Map<Visual, Button> wear = new HashMap<>();
 	private final Animation swap = new Animation(1);
-	private @Nullable SettingsList interfaceList;
 	private Group group;
 	private boolean onlyOn;
 	private @Nullable Visual open;
@@ -220,8 +218,8 @@ public final class VoidVisualsPage extends PanelPage {
 		build();
 		for (Group g : Group.values()) {
 			if (g == Group.INTERFACE) {
-				nav.add(NavItem.header("CLIENT"));
-				nav.add(new NavItem(g.label, g.icon, null, () -> group == g && !searching(), () -> selectGroup(g)));
+				// Theme, menus, the ring and the HUD's look moved to Look: this row takes you there.
+				nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, () -> "In Look", () -> false, () -> menu.navigate(menu.look())));
 				continue;
 			}
 			nav.add(new NavItem(g.label, g.icon, () -> Long.toString(count(g)), () -> group == g && !onlyOn && !searching(), () -> selectGroup(g)));
@@ -234,8 +232,6 @@ public final class VoidVisualsPage extends PanelPage {
 				dev.mordo.kairo.sound.UiSounds.click();
 			}).textSize(11.5f);
 		}
-		copyLook = new Button("Copy my look", Icon.COPY, Button.Style.SUBTLE, LookShare::copy).textSize(11.5f);
-		pasteLook = new Button("Paste a look", Icon.LINK, Button.Style.SUBTLE, LookShare::paste).textSize(11.5f);
 		reset = new Button("Reset", null, Button.Style.SUBTLE, () -> {
 			if (open != null) {
 				for (Setting<?> s : open.settings()) {
@@ -560,102 +556,12 @@ public final class VoidVisualsPage extends PanelPage {
 		buildInterface(vs, cs);
 	}
 
-	/** Client → Interface: one page, a section per part of the client. */
+	/** Look's settings, for search: each opens Look on its page. */
 	private void buildInterface(VoidSettings vs, ClientSettings cs) {
-		boolean themes = dev.mordo.kairo.gui.widgets.ThemePicker.available();
-		List<Setting<?>> theme = new ArrayList<>();
-		if (themes) {
-			theme.addAll(dev.mordo.kairo.api.Addons.menuLookSettings());
-			theme.addAll(dev.mordo.kairo.api.Addons.hudLookSettings());
+		for (var e : LookPage.searchable().entrySet()) {
+			Setting<?> st = e.getKey();
+			sections.add(new Section(st.name(), Icon.PALETTE, null, List.of(st), e.getValue()));
 		}
-		theme.addAll(List.of(cs.wallpaperColors, cs.accent, cs.tintBackgrounds, cs.backgroundTint, cs.tintText, cs.textTint, cs.accentEverywhere));
-		SettingsList.Section swatches = new dev.mordo.kairo.gui.widgets.WallpaperSwatches(true).section();
-		SettingsList.Section picker = dev.mordo.kairo.gui.widgets.ThemePicker.section();
-		sections.add(new Section(themes ? "Theme" : "Colours", Icon.SPARKLE, !themes ? swatches : (g, x, y, w, mx, my, fade, put) -> {
-			float h = picker.render(g, x, y, w, mx, my, fade, put);
-			return h + swatches.render(g, x, y + h, w, mx, my, fade, put);
-		}, theme));
-
-		List<PickTile> ringTiles = new ArrayList<>();
-		for (RingSection rs : RingSection.values()) {
-			if (!rs.available()) {
-				continue;
-			}
-			ringTiles.add(PickTile.icon(rs.title, rs.icon, 0xFFE6EEF6, () -> RingSection.isShown(rs), () -> {
-				if (!RingSection.toggle(rs)) {
-					dev.mordo.kairo.gui.Toasts.show("The ring holds 3 to 8 segments", Theme.accent());
-				}
-			}));
-		}
-		List<Setting<?>> ring = new ArrayList<>();
-		if (dev.mordo.kairo.api.Addons.hasHomeMenus()) {
-			// Only with an addon that adds a home menu: what Right Shift opens instead of the ring.
-			ring.add(cs.homeMenu);
-			ring.addAll(dev.mordo.kairo.api.Addons.homeMenuSettings());
-		}
-		ring.add(cs.livingRing);
-		sections.add(new Section("Ring", Icon.GRID, grid("SEGMENTS (3 TO 8)", ringTiles), ring));
-		sections.add(new Section("HUD", Icon.LAYOUT, previewSection(WHOLE_HUD, 230), List.of(vs.hudStyle, vs.keyRipples)));
-		sections.add(new Section("Menus", Icon.WORLD, null, List.of(cs.menuFx, cs.backgroundDim, cs.panelEdgeLight, cs.pauseKairoButton,
-			cs.pauseModsButton, cs.pauseVisualsButton, cs.pauseCosmeticsButton, cs.inventoryCosmeticsButton)));
-		sections.add(new Section("Size", Icon.VIEW_LARGE, previewSection(WHOLE_HUD, 230), List.of(cs.menuScale, cs.menusFollowGuiScale, cs.mainMenuScale, cs.hudScale)));
-		sections.add(new Section("Motion", Icon.GAUGE, motionSample(), List.of(cs.reduceMotion, cs.reduceFlashing, cs.animationSpeed)));
-		for (dev.mordo.kairo.api.Addons.Tab tab : dev.mordo.kairo.api.Addons.visualsTabs()) {
-			// An addon's own tab becomes a section.
-			var tabPreview = dev.mordo.kairo.api.Addons.tabPreview(tab.name());
-			sections.add(new Section(tab.name(), tab.icon(), tabPreview == null ? null : previewSection(tabPreview, tabPreview.previewHeight()),
-				tab.settings()));
-		}
-	}
-
-	/** Your whole HUD, small: the real one, as in game. */
-	private static final dev.mordo.kairo.gui.preview.HudSlice WHOLE_HUD = new dev.mordo.kairo.gui.preview.HudSlice(0, 0, 0, 0, -1, -1, 1);
-
-	/** A preview box {@code h} tall at the top of a section. */
-	private SettingsList.Section previewSection(dev.mordo.kairo.gui.Previewable preview, float h) {
-		return (g, x, y, w, mx, my, fade, put) -> {
-			dev.mordo.kairo.gui.preview.PreviewBox.frame(g, x, y, w, h, fade);
-			if (fade > 0.6f) {
-				g.enableScissor(Math.round(x), Math.round(y), Math.round(x + w), Math.round(y + h));
-				preview.drawPreview(g, x + w / 2, y + h / 2, w - 16, h - 16, menu.unit());
-				g.disableScissor();
-			}
-			return h + 12;
-		};
-	}
-
-	/** Motion: real switches flipping now and then, at your animation speed (still with Reduce motion). */
-	private SettingsList.Section motionSample() {
-		List<dev.mordo.kairo.gui.widgets.ToggleSwitch> toggles = new ArrayList<>();
-		for (int i = 0; i < 3; i++) {
-			int k = i;
-			toggles.add(new dev.mordo.kairo.gui.widgets.ToggleSwitch(new Binding<>() {
-				@Override
-				public Boolean get() {
-					return (System.currentTimeMillis() / 1400 + k) % 2 == 0;
-				}
-
-				@Override
-				public void set(Boolean value) {
-				}
-			}));
-		}
-		return (g, x, y, w, mx, my, fade, put) -> {
-			float h = 64;
-			Shapes.rect(g, x, y, w, h, 14, Colors.multiplyAlpha(dev.mordo.kairo.gui.preview.PreviewRenderer.BACKDROP, fade),
-				Colors.multiplyAlpha(Theme.BORDER, fade), 1);
-			Fonts.draw(g, Typeface.MONO_BOLD, "PREVIEW", x + 14, y + 12, 8, Theme.text(0.4f, fade), Fonts.Align.LEFT, 1.6f, false);
-			float tw = dev.mordo.kairo.gui.widgets.ToggleSwitch.WIDTH;
-			float gap = 26;
-			float start = x + w / 2 - (tw * 3 + gap * 2) / 2;
-			for (int i = 0; i < toggles.size(); i++) {
-				var t = toggles.get(i);
-				t.bounds(start + i * (tw + gap), y + h / 2 - dev.mordo.kairo.gui.widgets.ToggleSwitch.HEIGHT / 2f + 4, tw,
-					dev.mordo.kairo.gui.widgets.ToggleSwitch.HEIGHT);
-				t.render(g, -1, -1, fade, false);
-			}
-			return h + 12;
-		};
 	}
 
 	private void add(String name, String description, Icon icon, Group group, @Nullable Binding<Boolean> on, List<Setting<?>> settings,
@@ -1052,6 +958,7 @@ public final class VoidVisualsPage extends PanelPage {
 	public void show() {
 		super.show();
 		refresh();
+		VisualsPage.lookNotice();
 	}
 
 	private boolean searching() {
@@ -1107,8 +1014,7 @@ public final class VoidVisualsPage extends PanelPage {
 		}
 		for (Section s : sections) {
 			if (s.title().equals(name)) {
-				selectGroup(Group.INTERFACE);
-				interfaceList().focus(name);
+				menu.navigate(menu.look().at(s.settings().getFirst()));
 				return;
 			}
 		}
@@ -1126,18 +1032,10 @@ public final class VoidVisualsPage extends PanelPage {
 				for (Visual v : presetCards) {
 					out.append("- **").append(v.name()).append("**: ").append(v.description()).append('\n');
 				}
-				out.append("- Buttons: **Copy my look**, **Paste a look**\n");
 				continue;
 			}
 			if (g == Group.INTERFACE) {
-				for (Section sec : sections) {
-					out.append("### ").append(sec.title()).append("\n\n");
-					for (Setting<?> st : sec.settings()) {
-						out.append("- ").append(describe(SettingsList.Entry.of(st))).append('\n');
-					}
-					out.append('\n');
-				}
-				continue;
+				continue; // in Look now
 			}
 			for (Visual v : visuals) {
 				if (v.group() != g) {
@@ -1416,17 +1314,6 @@ public final class VoidVisualsPage extends PanelPage {
 		});
 	}
 
-	private SettingsList interfaceList() {
-		if (interfaceList == null) {
-			SettingsList list = SettingsList.forSettings(host, null, List.of(), false);
-			for (Section s : sections) {
-				list.then(s.title().toUpperCase(Locale.ROOT), s.header(), s.settings());
-			}
-			interfaceList = list;
-		}
-		return interfaceList;
-	}
-
 	// ---- drawing ----
 
 	@Override
@@ -1437,8 +1324,6 @@ public final class VoidVisualsPage extends PanelPage {
 		boolean across = searching() || onlyOn;
 		if (!across && group == Group.PRESETS) {
 			renderGallery(g, top, bottom, mx, my, fade, live);
-		} else if (!across && group == Group.INTERFACE) {
-			interfaceList().render(g, contentX, top, contentW + 14, bottom - top, mx, my, fade, live);
 		} else {
 			listX = contentX;
 			listW = Math.round(contentW * 0.42f);
@@ -1545,23 +1430,15 @@ public final class VoidVisualsPage extends PanelPage {
 
 	private final Map<Section, VisualRow> sectionRows = new HashMap<>();
 
-	/** A search result for a part of Interface: opens the Interface page. */
+	/** A search result for a Look setting: opens Look on its page. */
 	private VisualRow sectionRow(Section s) {
-		return sectionRows.computeIfAbsent(s, k -> new VisualRow(k.title(), k.icon(), null, () -> false, () -> selectGroup(Group.INTERFACE),
-			() -> false, () -> {
+		return sectionRows.computeIfAbsent(s, k -> new VisualRow(k.title() + " · Look → " + k.page(), k.icon(), null, () -> false,
+			() -> menu.navigate(menu.look().at(k.settings().getFirst())), () -> false, () -> {
 		}));
 	}
 
 	private void renderGallery(GuiGraphicsExtractor g, float top, float bottom, float mx, float my, float fade, boolean live) {
-		float cw = copyLook.preferredWidth();
-		float pw2 = pasteLook.preferredWidth();
-		copyLook.bounds(contentX, top, cw, 32);
-		pasteLook.bounds(contentX + cw + 8, top, pw2, 32);
-		put(copyLook, g, mx, my, fade, live);
-		put(pasteLook, g, mx, my, fade, live);
-		Fonts.draw(g, Typeface.OUTFIT_REGULAR, "Your colours and every visual as one code to share, or wear a friend's", contentX + cw + pw2 + 24,
-			top + 16, 11, Theme.text(0.5f, fade));
-		float gridTop = top + 46;
+		float gridTop = top;
 		int columns = 4;
 		float cardW = (contentW - GAP * (columns - 1)) / columns;
 		float cardH = Math.round(cardW * 0.62f) + 62;
@@ -1674,9 +1551,6 @@ public final class VoidVisualsPage extends PanelPage {
 	@Override
 	public boolean onScroll(float mx, float my, float amount) {
 		boolean across = searching() || onlyOn;
-		if (!across && group == Group.INTERFACE) {
-			return interfaceList().mouseScrolled(mx, my, amount);
-		}
 		if (my < listTop || my > listBottom) {
 			return false;
 		}

@@ -135,6 +135,26 @@ final class VoidStyle implements EditionStyle {
 		VoidLook.glowShell(poseStack, collector, model, state, light, overlay);
 	}
 
+	/** Look → Themes: the colour half of the eleven presets (colour, HUD style and corners, as VoidPresets.apply sets them). */
+	@Override
+	public List<dev.mordo.kairo.gui.look.Themes.Theme> builtInThemes() {
+		List<dev.mordo.kairo.gui.look.Themes.Theme> themes = new ArrayList<>();
+		for (VoidPresets.Preset p : VoidPresets.ALL) {
+			themes.add(dev.mordo.kairo.gui.look.Themes.builtIn(VoidPresets.themeId(p), p.name(), VoidPresets.themeValues(p), "theme/" + VoidPresets.themeId(p)));
+		}
+		return themes;
+	}
+
+	@Override
+	public List<dev.mordo.kairo.core.settings.Setting<?>> lookHudSettings() {
+		return List.of(VoidSettings.INSTANCE.hudStyle, VoidSettings.INSTANCE.keyRipples);
+	}
+
+	@Override
+	public List<String> themeKeys() {
+		return List.of("void_visuals:hud_style", dev.mordo.kairo.gui.look.Themes.HUD_CORNERS);
+	}
+
 	@Override
 	public List<Pick> welcomePresets() {
 		List<Pick> picks = new ArrayList<>();

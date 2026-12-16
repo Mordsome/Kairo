@@ -71,5 +71,9 @@ public enum Icon {
 	/** A block tumbling down: dropped items. */
 	DROP,
 	/** A paint brush: styles. */
-	BRUSH
+	BRUSH,
+	/** Look (0.5.0): an artist's palette. */
+	PALETTE,
+	/** Emotes (0.5.0). */
+	SMILE
 }

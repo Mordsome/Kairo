@@ -179,6 +179,11 @@ public final class ModsPage extends PanelPage {
 	}
 
 	private void openSettings(Module module) {
+		if (module instanceof dev.mordo.kairo.hud.SharedHudStyle) {
+			// 0.5.0: the HUD style is a page of Look.
+			menu.navigate(menu.look().at(LookPage.HUD));
+			return;
+		}
 		detailModule = module;
 		previewPvp = PvpMode.isActive();
 		settingsList(module).resetScroll();

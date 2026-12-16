@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * A look for the HUD (since Kairo 0.4.0): how the box behind each HUD mod is drawn, and the box behind each key of
  * Keystrokes. Kairo's own look is a plain rounded box in the player's background colour (and in Kairo Void, the HUD
- * style they picked); an addon can add more. The player picks one in Visuals (HUD look).
+ * style they picked); an addon can add more. The player picks one in Look → Themes.
  *
  * <p>Only the boxes change: what is drawn on top of them (text, icons, bars) stays the mod's own. The box is drawn
  * in the mod's own space, already moved and scaled to where the mod sits on screen, so one unit is one GUI pixel at

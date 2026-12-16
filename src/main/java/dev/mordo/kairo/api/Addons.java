@@ -53,6 +53,8 @@ public final class Addons {
 	private static final Map<String, MenuLook> LOOKS = new LinkedHashMap<>();
 	private static final Set<String> BROKEN = new LinkedHashSet<>();
 	private static final Map<String, HudLook> HUD_LOOKS = new LinkedHashMap<>();
+	/** Which addon (mod id) added each menu look and HUD look. */
+	private static final Map<String, String> LOOK_OWNERS = new LinkedHashMap<>();
 	private static final Set<String> BROKEN_HUD = new LinkedHashSet<>();
 	private static final Map<String, HomeMenu> HOMES = new LinkedHashMap<>();
 	private static final List<Tab> TABS = new ArrayList<>();
@@ -133,6 +135,26 @@ public final class Addons {
 		}
 	}
 
+	/** Where a look comes from, for Look → Themes: "Themes addon", "Kairo 98 addon". */
+	public static String sourceOf(String lookId) {
+		String owner = LOOK_OWNERS.get(lookId);
+		if (owner == null) {
+			return "Addon";
+		}
+		for (Loaded loaded : LOADED) {
+			if (loaded.id().equals(owner)) {
+				String name = loaded.name().replaceFirst("(?i)^kairo addon:?\\s*", "").trim();
+				return (name.isEmpty() ? addonId(owner) : name) + " addon";
+			}
+		}
+		return addonId(owner) + " addon";
+	}
+
+	/** The mod id of the addon that added a look (for its picture), or null. */
+	public static @org.jspecify.annotations.Nullable String ownerOf(String lookId) {
+		return LOOK_OWNERS.get(lookId);
+	}
+
 	/** An addon's own id from its mod id ("kairo-addon-themes" is "themes"). */
 	private static String addonId(String modId) {
 		return modId.startsWith("kairo-addon-") ? modId.substring("kairo-addon-".length()) : modId;
@@ -158,6 +180,7 @@ public final class Addons {
 			if (LOOKS.putIfAbsent(id, look) != null) {
 				throw new IllegalStateException("Menu look '" + id + "' is already registered (" + addon + ")");
 			}
+			LOOK_OWNERS.putIfAbsent(id, addon);
 			// One theme can be both a menu look and a HUD look (the same object): its options are saved once.
 			if (!look.settings().isEmpty() && HUD_LOOKS.get(id) != look) {
 				ModuleManager.registerHolder(new LookSettings("addon_look_" + id, look.settings()));
@@ -173,6 +196,7 @@ public final class Addons {
 			if (HUD_LOOKS.putIfAbsent(id, look) != null) {
 				throw new IllegalStateException("HUD look '" + id + "' is already registered (" + addon + ")");
 			}
+			LOOK_OWNERS.putIfAbsent(id, addon);
 			if (!look.settings().isEmpty() && LOOKS.get(id) != look) {
 				ModuleManager.registerHolder(new LookSettings("addon_hud_look_" + id, look.settings()));
 			}
@@ -266,7 +290,7 @@ public final class Addons {
 				// Picked once, unless the player chose something else that is still there.
 				if (chosen.get().equals(chosen.getDefault()) || !ids.contains(chosen.get())) {
 					chosen.set(id);
-					Kairo.LOGGER.info("New {} '{}' is now in use (change it in Visuals)", what, id);
+					Kairo.LOGGER.info("New {} '{}' is now in use (change it in Look)", what, id);
 				}
 			}
 		}

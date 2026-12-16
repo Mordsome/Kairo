@@ -141,7 +141,7 @@ public final class SetupScreen extends MainMenuBase {
 		}
 	}
 
-	// ---- the main menu style (Custom stays in Visuals: it needs the editor) ----
+	// ---- the main menu style (Custom is in Look → Wallpaper: it needs the editor) ----
 
 	private static int menuStyle() {
 		if (!ClientSettings.INSTANCE.customMainMenu.isOn()) {
@@ -320,7 +320,7 @@ public final class SetupScreen extends MainMenuBase {
 	// ---- Kairo, step 1: your colour ----
 
 	private void colour(GuiGraphicsExtractor g, float mx, float my, float a, boolean live) {
-		heading(g, "Pick your colour", "It lights up the ring, your menus and your HUD. Change it any time in Visuals.", a);
+		heading(g, "Pick your colour", "It lights up the ring, your menus and your HUD. Change it any time in Look.", a);
 		float cx = viewWidth / 2;
 		boolean wallpaper = dev.mordo.kairo.render.background.WallpaperColors.isCustom();
 		float size = wallpaper ? 58 : 64;
@@ -375,7 +375,7 @@ public final class SetupScreen extends MainMenuBase {
 	// ---- Kairo, step 2: main menu and HUD ----
 
 	private void menuAndHud(GuiGraphicsExtractor g, float mx, float my, float a, boolean live) {
-		heading(g, "Your main menu and HUD", "Each card shows exactly what you get. Change either later in Visuals.", a);
+		heading(g, "Your main menu and HUD", "Each card shows exactly what you get. Change either later in Look.", a);
 		float cw = Math.min(230, (viewWidth - 160 - 3 * 18) / 4);
 		float ch = (cw - 28) * 9 / 16 + 14 + 64;
 		group(g, "MAIN MENU", menus, 244, cw, ch, mx, my, a, live);
@@ -401,7 +401,7 @@ public final class SetupScreen extends MainMenuBase {
 	// ---- Kairo Void, step 1: a look ----
 
 	private void looks(GuiGraphicsExtractor g, float mx, float my, float a, boolean live) {
-		heading(g, "Pick a look", "Colours, sky, HUD and crystals in one click. Change any of it later in Visuals.", a);
+		heading(g, "Pick a look", "Colours, sky, HUD and crystals in one click. Change any of it later in Look and Visuals.", a);
 		float gap = 16;
 		float cw = Math.min(206, (viewWidth - 140 - 5 * gap) / 6);
 		float ch = (cw - 28) * 9 / 16 + 14 + 64;
@@ -428,7 +428,7 @@ public final class SetupScreen extends MainMenuBase {
 	}
 
 	private void comfort(GuiGraphicsExtractor g, float mx, float my, float a, boolean live) {
-		heading(g, "Make it comfortable", "Four switches. Everything else lives in Visuals and Settings.", a);
+		heading(g, "Make it comfortable", "Four switches. Everything else lives in Look, Visuals and Settings.", a);
 		float cx = viewWidth / 2;
 		float w = 660;
 		float x = cx - w / 2;

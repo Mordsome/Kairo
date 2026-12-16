@@ -67,7 +67,7 @@ public final class RingPage extends Page {
 	private final Animation chrome = new Animation(0);
 	private final Animation[] appear = new Animation[RingSection.values().length];
 	private final Animation[] hover = new Animation[RingSection.values().length];
-	/** The segments shown (Visuals → Ring); read again each frame. */
+	/** The segments shown (Look → Ring and corners); read again each frame. */
 	private RingSection[] sections = RingSection.active();
 	private final Animation pvp = new Animation(PvpMode.isActive() ? 1 : 0);
 	private final Animation pillPop = new Animation(1);
@@ -84,6 +84,26 @@ public final class RingPage extends Page {
 	private float viewWidth = 1440;
 	private float viewHeight = 810;
 	private final Map<String, List<String>> wrapCache = new HashMap<>();
+
+	// ---- corner buttons (0.5.0) ----
+
+	/** A corner button where it was last laid out (view units). */
+	public record CornerButton(RingSection section, RingCorners.Spot spot, int index, float x, float y, float w, float h) {
+		public boolean contains(float px, float py) {
+			return px >= x && px <= x + w && py >= y && py <= y + h;
+		}
+	}
+
+	private List<CornerButton> corners = List.of();
+	private final Map<RingSection, Animation> cornerHover = new java.util.EnumMap<>(RingSection.class);
+	/** The corner button under the mouse, or -1. */
+	private int hoveredCorner = -1;
+	/** The corner button Tab moved to, or -1. */
+	private int focusedCorner = -1;
+	/** Drawn small in Look → Ring and corners: all there, no input of its own. */
+	private boolean preview;
+	/** In the map: a section being dragged is drawn faint where it was. */
+	private @org.jspecify.annotations.Nullable RingSection lifted;
 
 	// ---- spinning ring (easter egg, see Settings → About) ----
 	/** Where the ring rests, kept between openings: it lands where you leave it. */
@@ -106,9 +126,26 @@ public final class RingPage extends Page {
 		}
 	}
 
+	/** For Look's map: the ring screen fully shown, standing still, taking no input. */
+	RingPage asPreview() {
+		preview = true;
+		hidden = false;
+		center.set(1);
+		chrome.set(1);
+		for (Animation a : appear) {
+			a.set(1);
+		}
+		return this;
+	}
+
+	void lift(@org.jspecify.annotations.Nullable RingSection section) {
+		lifted = section;
+	}
+
 	@Override
 	public void show() {
 		hidden = false;
+		focusedCorner = -1;
 		selected = -1;
 		sections = RingSection.active();
 		lastMouseX = Float.NaN;
@@ -154,11 +191,14 @@ public final class RingPage extends Page {
 		float cy = viewHeight / 2;
 		sections = RingSection.active();
 		HINT_KEYS[2] = "1–" + sections.length;
-		updateSpin();
+		if (!preview) {
+			updateSpin();
+		}
 		if (spinning()) {
 			lastMouseX = Float.NaN; // keep re-checking what's under the cursor while it turns
 		}
-		updateSelection(mx, my, cx, cy, interactive && !hidden);
+		corners = layoutCorners(chromeShown());
+		updateSelection(mx, my, cx, cy, interactive && !hidden && !preview);
 		if (selected >= 0 && interactive && !hidden) {
 			g.requestCursor(CursorTypes.POINTING_HAND);
 		}
@@ -170,9 +210,10 @@ public final class RingPage extends Page {
 			}
 			drawCenter(g, cx, cy);
 			drawAliveFront(g, cx, cy);
-			if (!dev.mordo.kairo.core.Edition.isVoid()) {
+			if (chromeShown()) {
 				drawChrome(g);
 			}
+			drawCorners(g);
 			return;
 		}
 		drawDots(g, cx, cy);
@@ -181,6 +222,170 @@ public final class RingPage extends Page {
 		}
 		drawCenter(g, cx, cy);
 		drawChrome(g);
+		drawCorners(g);
+	}
+
+	/** The mode pill, the version and the key hints: always, except round Kairo Void's living ring. */
+	private static boolean chromeShown() {
+		return !(alive() && dev.mordo.kairo.core.Edition.isVoid());
+	}
+
+	// ---- corner buttons ----
+
+	private static final float CORNER_MARGIN = 26;
+	private static final float CORNER_GAP = 8;
+	private static final float CORNER_TEXT = 13;
+
+	private static float cornerHeight() {
+		return ClientSettings.INSTANCE.cornerBackgrounds.isOn() ? 36 : 28;
+	}
+
+	/** What a corner button says: its name, and for PvP Mode and Effects whether it's on. */
+	static String cornerLabel(RingSection section) {
+		if (section.isAction()) {
+			return section.title + " · " + (section.isOn() ? "On" : "Off");
+		}
+		return section.title;
+	}
+
+	private float cornerWidth(RingSection section, float max) {
+		boolean icons = ClientSettings.INSTANCE.cornerIcons.isOn();
+		float pad = ClientSettings.INSTANCE.cornerBackgrounds.isOn() ? 14 : 2;
+		float w = Fonts.width(Typeface.OUTFIT_SEMIBOLD, cornerLabel(section), CORNER_TEXT) + pad * 2 + (icons ? 24 : 0);
+		return Math.min(w, max);
+	}
+
+	/**
+	 * Lays the corner buttons out: a column in each corner, top ones under the mode pill and the version, bottom ones
+	 * clear of the key hints. A column that doesn't fit spills into a second one; nothing ever reaches the ring.
+	 */
+	private List<CornerButton> layoutCorners(boolean chromeShown) {
+		List<CornerButton> out = new java.util.ArrayList<>();
+		float h = cornerHeight();
+		float step = h + CORNER_GAP;
+		float ringLeft = viewWidth / 2 - DOTS_R - 18;
+		float room = Math.max(80, ringLeft - CORNER_MARGIN);
+		for (RingCorners.Spot spot : RingCorners.Spot.CORNERS) {
+			List<RingSection> list = RingCorners.in(spot);
+			if (list.isEmpty()) {
+				continue;
+			}
+			float top = chromeShown ? CORNER_MARGIN + 28 + 16 : CORNER_MARGIN;
+			float bottom = viewHeight - CORNER_MARGIN - (chromeShown && viewWidth < 1200 ? 34 : 0);
+			// Each corner has half the height.
+			float half = viewHeight / 2 - 6;
+			float span = spot.bottom() ? bottom - half : half - top;
+			int perColumn = Math.max(1, (int) ((span + CORNER_GAP) / step));
+			int columns = (list.size() + perColumn - 1) / perColumn;
+			float colMax = (room - (columns - 1) * 10) / columns;
+			float colX = spot.right() ? viewWidth - CORNER_MARGIN : CORNER_MARGIN;
+			for (int c = 0; c < columns; c++) {
+				float widest = 0;
+				for (int i = c * perColumn; i < Math.min(list.size(), (c + 1) * perColumn); i++) {
+					widest = Math.max(widest, cornerWidth(list.get(i), colMax));
+				}
+				for (int i = c * perColumn; i < Math.min(list.size(), (c + 1) * perColumn); i++) {
+					int row = i - c * perColumn;
+					float w = cornerWidth(list.get(i), colMax);
+					float y = spot.bottom() ? bottom - h - row * step : top + row * step;
+					float x = spot.right() ? colX - w : colX;
+					out.add(new CornerButton(list.get(i), spot, i, x, y, w, h));
+				}
+				colX += spot.right() ? -(widest + 10) : widest + 10;
+			}
+		}
+		return out;
+	}
+
+	private void drawCorners(GuiGraphicsExtractor g) {
+		float a = chrome.value();
+		if (a <= 0.002f || corners.isEmpty()) {
+			return;
+		}
+		ClientSettings s = ClientSettings.INSTANCE;
+		boolean backgrounds = s.cornerBackgrounds.isOn();
+		boolean icons = s.cornerIcons.isOn();
+		int accent = s.accent.argb();
+		float slide = Animation.motion((1 - a) * 10, 0);
+		for (int i = 0; i < corners.size(); i++) {
+			CornerButton b = corners.get(i);
+			Animation hv = cornerHover.computeIfAbsent(b.section(), k -> new Animation(0));
+			hv.animateTo(i == hoveredCorner || i == focusedCorner ? 1 : 0, 160);
+			float h = hv.value();
+			float alpha = a * (b.section() == lifted ? 0.3f : 1);
+			float y = b.y() + (b.spot().bottom() ? slide : -slide);
+			int textColor;
+			if (backgrounds) {
+				int tint = Colors.lerp(s.glassTint.argb(), Colors.withAlpha(Colors.lerp(accent | 0xFF000000, 0xFF000000, 0.3f), 0.38f), h);
+				int stroke = Colors.lerp(0x2EFFFFFF, accent, h);
+				float radius = s.buttonPill.isOn() ? b.h() / 2 : Math.min(b.h() / 2, 10 * s.buttonRadius.floatValue() / 5f);
+				Shapes.glassRect(g, b.x(), y, b.w(), b.h(), radius, tint, stroke, 1.25f, alpha);
+				textColor = Colors.withAlpha(ink(tint, stroke), alpha);
+			} else {
+				// Plain text with a soft shadow, easy to read over snow and sky; the hovered one turns your colour.
+				textColor = Colors.withAlpha(Colors.lerp(0xFFFFFFFF, accent | 0xFF000000, h), alpha);
+			}
+			float pad = backgrounds ? 14 : 2;
+			String label = Fonts.ellipsize(Typeface.OUTFIT_SEMIBOLD, cornerLabel(b.section()), CORNER_TEXT, b.w() - pad * 2 - (icons ? 24 : 0));
+			float textW = Fonts.width(Typeface.OUTFIT_SEMIBOLD, label, CORNER_TEXT);
+			float cy = y + b.h() / 2;
+			float textX;
+			if (icons) {
+				float iconX = b.spot().right() ? b.x() + b.w() - pad - 8 : b.x() + pad + 8;
+				IconRenderer.draw(g, b.section().icon, iconX, cy, 16, textColor, 1.8f);
+				textX = b.spot().right() ? b.x() + pad : b.x() + pad + 24;
+			} else {
+				textX = b.x() + pad;
+			}
+			if (!backgrounds) {
+				Shapes.shadow(g, textX - 4, cy - 9, textW + 8, 18, 9, 10, Colors.argb(0.35f * alpha, 0));
+			}
+			Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, label, textX, cy, CORNER_TEXT, textColor, Fonts.Align.LEFT, 0, !backgrounds);
+			if (!backgrounds && h > 0.01f) {
+				Shapes.rect(g, textX, cy + 10, textW * h, 1.5f, 0.75f, Colors.withAlpha(accent, alpha * h));
+			}
+		}
+	}
+
+	/** The corner buttons as laid out last frame (view units), for Look's map. */
+	List<CornerButton> cornerButtons() {
+		return corners;
+	}
+
+	private int cornerAt(float x, float y) {
+		for (int i = 0; i < corners.size(); i++) {
+			if (corners.get(i).contains(x, y)) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	/** The ring segment at (x, y) in view units, or -1 (for Look's map). */
+	int segmentAt(float x, float y) {
+		return hitTest(x - viewWidth / 2, y - viewHeight / 2);
+	}
+
+	/** Which place on the ring a section dropped at (x, y) goes to: 0 to the number of sections. */
+	int ringSlotAt(float x, float y) {
+		double fromTop = Math.atan2(y - viewHeight / 2, x - viewWidth / 2) + Math.PI / 2 + halfAngle();
+		fromTop = ((fromTop % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+		return (int) (fromTop / (halfAngle() * 2)) % sections.length;
+	}
+
+	/** True when (x, y) is on the ring or its centre. */
+	boolean onRing(float x, float y) {
+		float dx = x - viewWidth / 2;
+		float dy = y - viewHeight / 2;
+		return dx * dx + dy * dy <= (OUTER_R + 30) * (OUTER_R + 30);
+	}
+
+	float viewWidth() {
+		return viewWidth;
+	}
+
+	float viewHeight() {
+		return viewHeight;
 	}
 
 	// ---- the living ring ----
@@ -262,16 +467,29 @@ public final class RingPage extends Page {
 			lastMouseX = mx;
 			lastMouseY = my;
 			selected = hitTest(mx - cx, my - cy);
+			int corner = cornerAt(mx, my);
+			if (corner != hoveredCorner && corner >= 0) {
+				focusedCorner = -1;
+			}
+			hoveredCorner = corner;
 		}
+		if (!active) {
+			hoveredCorner = -1;
+		}
+		// What the centre describes: a corner button you point at (or tabbed to), else the segment.
+		int describe = hoveredCorner >= 0 ? CORNER_INFO + hoveredCorner : focusedCorner >= 0 ? CORNER_INFO + focusedCorner : selected;
 		for (int i = 0; i < hover.length; i++) {
 			hover[i].animateTo(i == selected ? 1 : 0, 300);
 		}
-		if (selected != shownInfo) {
+		if (describe != shownInfo) {
 			previousInfo = shownInfo;
-			shownInfo = selected;
+			shownInfo = describe;
 			infoSwap.set(0).animateTo(1, 240, Easing.OUT_CUBIC);
 		}
 	}
+
+	/** Info indexes from here up are corner buttons. */
+	private static final int CORNER_INFO = 1000;
 
 	private float halfAngle() {
 		return (float) (Math.PI / sections.length);
@@ -437,7 +655,19 @@ public final class RingPage extends Page {
 			kicker = "RIGHT SHIFT MENU";
 			title = "Menu";
 			description = "Hover a section";
+		} else if (index >= CORNER_INFO) {
+			if (index - CORNER_INFO >= corners.size()) {
+				return;
+			}
+			RingSection section = corners.get(index - CORNER_INFO).section();
+			kicker = section.kicker;
+			title = section.title;
+			String about = section.description();
+			description = "Corner button · " + (about.isEmpty() ? "" : Character.toLowerCase(about.charAt(0)) + about.substring(1));
 		} else {
+			if (index >= sections.length) {
+				return;
+			}
 			RingSection section = sections[index];
 			kicker = section.kicker;
 			title = section.title;
@@ -556,6 +786,11 @@ public final class RingPage extends Page {
 		}
 		if (button != InputConstants.MOUSE_BUTTON_LEFT) {
 			return false;
+		}
+		int corner = cornerAt(x, y);
+		if (corner >= 0) {
+			activate(corners.get(corner).section());
+			return true;
 		}
 		int hit = hitTest(dx, dy);
 		if (hit >= 0 && (spinEnabled() || dev.mordo.kairo.api.Addons.clickOnRelease())) {
@@ -705,7 +940,19 @@ public final class RingPage extends Page {
 			return true;
 		}
 		if (event.isCycleFocus()) {
-			moveSelection(event.hasShiftDown() ? -1 : 1);
+			// Tab and Shift+Tab: through the corner buttons (the arrows and number keys stay for the ring).
+			if (corners.isEmpty()) {
+				moveSelection(event.hasShiftDown() ? -1 : 1);
+			} else {
+				int n = corners.size();
+				focusedCorner = focusedCorner < 0 ? (event.hasShiftDown() ? n - 1 : 0) : Math.floorMod(focusedCorner + (event.hasShiftDown() ? -1 : 1), n);
+				hoveredCorner = -1;
+				narrate(corners.get(focusedCorner));
+			}
+			return true;
+		}
+		if ((event.isConfirmation() || event.isSelection()) && focusedCorner >= 0 && focusedCorner < corners.size()) {
+			activate(corners.get(focusedCorner).section());
 			return true;
 		}
 		if (event.isRight() || event.isDown()) {
@@ -723,7 +970,17 @@ public final class RingPage extends Page {
 		return false;
 	}
 
+	/** "Settings, button, top left" for the narrator. */
+	private static void narrate(CornerButton b) {
+		var narrator = Minecraft.getInstance().getNarrator();
+		if (narrator.isActive()) {
+			narrator.saySystemNow(net.minecraft.network.chat.Component.literal(cornerLabel(b.section()) + ", button, "
+				+ b.spot().label.toLowerCase(Locale.ROOT)));
+		}
+	}
+
 	private void moveSelection(int direction) {
+		focusedCorner = -1;
 		int n = sections.length;
 		selected = selected < 0 ? (direction > 0 ? 0 : n - 1) : Math.floorMod(selected + direction, n);
 	}

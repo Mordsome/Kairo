@@ -130,6 +130,16 @@ public final class MenuScreen extends KairoScreen {
 		return editionVisuals != null ? editionVisuals : visuals();
 	}
 
+	private @org.jspecify.annotations.Nullable LookPage look;
+
+	/** Look (0.5.0): themes, colours, the ring and its corners, menus and the HUD. */
+	public LookPage look() {
+		if (look == null) {
+			look = new LookPage(this);
+		}
+		return look;
+	}
+
 	public SettingsPage settings() {
 		if (settings == null) {
 			settings = new SettingsPage(this);

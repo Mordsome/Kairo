@@ -50,11 +50,11 @@ public abstract class Module extends SettingHolder {
 		}
 		if (accentable) {
 			followTheme = add(new BooleanSetting("follow_theme", "Follow theme colours", false)
-				.description("Its colours use your theme colour (from Visuals → Theme or your wallpaper), even ones you picked"));
+				.description("Its colours use your theme colour (from Look → Colour or your wallpaper), even ones you picked"));
 		}
 		if (background) {
 			tintedBackground = add(new BooleanSetting("tinted_background", "Tinted background", true)
-				.description("Its background takes a dark tone of your theme colour while Visuals → Theme → Tint backgrounds is on. Off: neutral grey"));
+				.description("Its background takes a dark tone of your theme colour while Look → Colour → Tint backgrounds is on. Off: neutral grey"));
 		}
 		java.util.function.BooleanSupplier follow = followTheme != null ? followTheme::isOn : () -> false;
 		java.util.function.BooleanSupplier tinted = tintedBackground != null ? tintedBackground::isOn : () -> true;

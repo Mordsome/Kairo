@@ -110,6 +110,17 @@ final class HomePage extends Page implements HomeMenu.Context {
 	}
 
 	@Override
+	public List<HomeMenu.Item> corners() {
+		List<HomeMenu.Item> items = new ArrayList<>();
+		for (RingCorners.Spot spot : RingCorners.Spot.CORNERS) {
+			for (RingSection section : RingCorners.in(spot)) {
+				items.add(item(section));
+			}
+		}
+		return items;
+	}
+
+	@Override
 	public void close() {
 		menu.onClose();
 	}
@@ -145,6 +156,17 @@ final class HomePage extends Page implements HomeMenu.Context {
 					found.add(new Scored(new HomeMenu.Item(setting.name(), module.name(), module.icon(), "Setting", null,
 						() -> openMod(module), null), s));
 				}
+			}
+		}
+		// Look's settings: each opens Look on its page.
+		for (var e : LookPage.searchable().entrySet()) {
+			Setting<?> setting = e.getKey();
+			int s = score(q, setting.name(), setting.descriptionText());
+			if (s > 0) {
+				found.add(new Scored(new HomeMenu.Item(setting.name(), "Look → " + e.getValue(), dev.mordo.kairo.gui.Icon.PALETTE, "Setting", null, () -> {
+					dev.mordo.kairo.sound.UiSounds.click();
+					menu.navigate(menu.look().at(setting));
+				}, null), s + 5));
 			}
 		}
 		for (HomeMenu.Item visual : dev.mordo.kairo.part.PartHooks.style.searchItems(menu)) {

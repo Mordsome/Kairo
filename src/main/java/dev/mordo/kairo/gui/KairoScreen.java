@@ -55,6 +55,15 @@ public abstract class KairoScreen extends Screen {
 		next = null;
 	}
 
+	/** The screen's size in reference units. */
+	public float viewWidth() {
+		return viewWidth;
+	}
+
+	public float viewHeight() {
+		return viewHeight;
+	}
+
 	/** GUI pixels per reference unit. */
 	public float unit() {
 		return unit;
@@ -151,6 +160,9 @@ public abstract class KairoScreen extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+		if (!closing && Toasts.click(event.x(), event.y(), width, height)) {
+			return true;
+		}
 		return !closing && onClick((float) event.x() / unit, (float) event.y() / unit, event.button());
 	}
 

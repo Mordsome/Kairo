@@ -1,7 +1,6 @@
 package dev.mordo.kairo.gui;
 
 import dev.mordo.kairo.core.ClientSettings;
-import dev.mordo.kairo.core.Edition;
 import dev.mordo.kairo.core.PvpMode;
 import dev.mordo.kairo.render.ColorScience;
 import dev.mordo.kairo.render.Colors;
@@ -150,6 +149,12 @@ public final class Theme {
 		return textOn(tint, stroke, alpha, 1);
 	}
 
+	/** Dark or white text, whichever reads better on a solid {@code fill} (your colour on a lit choice, say). */
+	public static int inkOn(int fill) {
+		int dark = 0xFF0C1018;
+		return ColorScience.contrast(dark, fill | 0xFF000000) >= ColorScience.contrast(0xFFFFFFFF, fill | 0xFF000000) ? dark : 0xFFFFFFFF;
+	}
+
 	public static int text(float alpha) {
 		refresh();
 		int look = onSurface ? lookTextOn(surfaceTint, surfaceStroke) : lookText();
@@ -238,7 +243,7 @@ public final class Theme {
 		int glass = s.glassTint.getNormal();
 		// In the menus (no world), glass shows the menu background: a bright wallpaper needs more opaque glass.
 		boolean menus = net.minecraft.client.Minecraft.getInstance() != null && net.minecraft.client.Minecraft.getInstance().level == null;
-		double wall = menus && !Edition.isVoid() ? dev.mordo.kairo.render.background.WallpaperColors.brightness() : -1;
+		double wall = menus && dev.mordo.kairo.render.Shapes.panelStyle() == ClientSettings.PanelStyle.GLASS ? dev.mordo.kairo.render.background.WallpaperColors.brightness() : -1;
 		float dim = dev.mordo.kairo.core.MainMenuSettings.INSTANCE == null ? 0 : dev.mordo.kairo.core.MainMenuSettings.INSTANCE.backgroundDim.floatValue();
 		long k = ((long) accent << 32) ^ ((long) Float.floatToIntBits(bg) * 31 + Float.floatToIntBits(tx)) * 1_000_003L ^ glass * 7919L
 			^ Double.doubleToLongBits(wall) * 131L ^ (long) Float.floatToIntBits(dim) << 7;
@@ -295,8 +300,15 @@ public final class Theme {
 
 	/** What the text sits on: Void's flat panel, or the glass tint over a typical blurred backdrop. */
 	public static int panelColor() {
-		if (Edition.isVoid()) {
-			return 0xFF000000 | voidPanel(dev.mordo.kairo.render.Shapes.VOID_PANEL);
+		switch (dev.mordo.kairo.render.Shapes.panelStyle()) {
+			case FLAT -> {
+				return 0xFF000000 | voidPanel(dev.mordo.kairo.render.Shapes.VOID_PANEL);
+			}
+			case SOLID -> {
+				return 0xFF000000 | dev.mordo.kairo.render.Colors.opaqueTint(ClientSettings.INSTANCE.glassTint.argb());
+			}
+			default -> {
+			}
 		}
 		return ColorScience.over(ClientSettings.INSTANCE.glassTint.argb(), backdrop);
 	}

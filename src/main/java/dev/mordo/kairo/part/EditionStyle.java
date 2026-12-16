@@ -119,6 +119,26 @@ public interface EditionStyle {
 	}
 
 	/** First-run setup: whole looks to pick from. */
+	/** Look → Themes: this edition's own themes (plain Kairo has one, Kairo's own look). */
+	default List<dev.mordo.kairo.gui.look.Themes.Theme> builtInThemes() {
+		return List.of(dev.mordo.kairo.gui.look.Themes.builtIn("kairo", "Kairo", java.util.Map.of(), "theme/kairo"));
+	}
+
+	/** Look → Colour: this edition's own colour settings (Kairo Void: none beyond the client's). */
+	default List<dev.mordo.kairo.core.settings.Setting<?>> lookColourSettings() {
+		return List.of();
+	}
+
+	/** Look → HUD: this edition's own HUD look settings (Kairo Void: Glowing HUD and Keystroke ripples). */
+	default List<dev.mordo.kairo.core.settings.Setting<?>> lookHudSettings() {
+		return List.of();
+	}
+
+	/** Theme values this edition adds to the client ones (Kairo Void: its HUD style and the HUD's corners). */
+	default List<String> themeKeys() {
+		return List.of();
+	}
+
 	default List<Pick> welcomePresets() {
 		return List.of();
 	}

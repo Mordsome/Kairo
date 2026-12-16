@@ -88,7 +88,9 @@ public final class Button extends Widget {
 				fg = Theme.text(1f);
 			}
 		}
-		float radius = Math.min(10, h / 2);
+		// Look → Menus → Buttons: the corner radius (5 px = Kairo's usual 10 on its own buttons), or Pill.
+		var cs = dev.mordo.kairo.core.ClientSettings.INSTANCE;
+		float radius = cs.buttonPill.isOn() ? h / 2 : Math.min(h / 2, 10 * cs.buttonRadius.floatValue() / 5f);
 		Shapes.surface(g, x, y, w, h, radius, fill, stroke, stroke == 0 ? 0 : 1, alpha);
 		// A menu look may draw this button its own way (a picked one inverted, say): its text colour for it wins.
 		int onLook = Theme.lookTextOn(fill, stroke);

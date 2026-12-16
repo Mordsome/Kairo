@@ -5,7 +5,7 @@ import dev.mordo.kairo.core.settings.ColorSetting;
 import dev.mordo.kairo.core.settings.EnumSetting;
 import dev.mordo.kairo.core.settings.SliderSetting;
 
-/** Client-wide look and feel (the Visuals section of the ring). Saved in the profile under "client". */
+/** Client-wide look and feel (mostly Look in the ring). Saved in the profile under "client". */
 public final class ClientSettings extends SettingHolder {
 	public static final ClientSettings INSTANCE = new ClientSettings();
 
@@ -14,7 +14,7 @@ public final class ClientSettings extends SettingHolder {
 	public final BooleanSetting accentEverywhere = add(new BooleanSetting("accent_everywhere", "Accent on every mod", false)
 		.description("Every mod colour (crosshair, outlines, keystrokes...) uses your accent, even ones you picked yourself"));
 
-	// ---- wallpaper colours and theme tints (Visuals → Theme) ----
+	// ---- wallpaper colours and theme tints (Look → Colour) ----
 
 	/** The accent follows the main menu background's colours (see WallpaperColors). */
 	public final BooleanSetting wallpaperColors = add(new BooleanSetting("wallpaper_colors", "Use wallpaper colours", false)
@@ -52,6 +52,109 @@ public final class ClientSettings extends SettingHolder {
 		.description("Tones down flashing effects: explosion and hit flashes, lightning, the totem blast and the low-health beat"));
 	public final BooleanSetting customFonts = add(new BooleanSetting("custom_fonts", "Client fonts", true)
 		.description("Use Outfit and JetBrains Mono instead of the Minecraft font"));
+
+	/** The font of every Kairo menu (0.5.0; Minecraft is what "Client fonts" off was). */
+	public enum MenuFont implements EnumSetting.Labeled {
+		OUTFIT("Outfit"),
+		MINECRAFT("Minecraft"),
+		MONO("JetBrains Mono");
+
+		private final String label;
+
+		MenuFont(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<MenuFont> menuFont = add(new EnumSetting<>("menu_font", "Font", MenuFont.OUTFIT)
+		.description("The font of every Kairo menu"));
+
+	// ---- Look → Menus: panels (0.5.0) ----
+
+	public enum PanelStyle implements EnumSetting.Labeled {
+		GLASS("Glass"),
+		SOLID("Solid"),
+		FLAT("Flat dark");
+
+		private final String label;
+
+		PanelStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public enum PanelBorder implements EnumSetting.Labeled {
+		NONE("None"),
+		THIN("Thin"),
+		GLOW("Glow");
+
+		private final String label;
+
+		PanelBorder(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	/** Glass is Kairo's look, Flat dark Kairo Void's; the edition only picks the default. */
+	public final EnumSetting<PanelStyle> panelStyle = add(new EnumSetting<>("panel_style", "Panels",
+		Edition.isVoid() ? PanelStyle.FLAT : PanelStyle.GLASS)
+		.description("Glass blurs the world behind, Solid is an opaque panel, Flat dark is plain and dark"));
+	/** How round the big panels are; smaller panels follow in step. */
+	public final SliderSetting panelRadius = add(new SliderSetting("panel_radius", "Corners", 28, 0, 40, 1).unit("px")
+		.description("How round the panels' corners are"));
+	public final EnumSetting<PanelBorder> panelBorder = add(new EnumSetting<>("panel_border", "Borders", PanelBorder.THIN)
+		.description("A line round the panels, or a soft glow in your colour"));
+
+	// ---- Look → Ring and corners (0.5.0) ----
+
+	public enum RingStyle implements EnumSetting.Labeled {
+		GLASS("Glass"),
+		FLAT("Flat"),
+		OUTLINE("Outline");
+
+		private final String label;
+
+		RingStyle(String label) {
+			this.label = label;
+		}
+
+		@Override
+		public String label() {
+			return label;
+		}
+	}
+
+	public final EnumSetting<RingStyle> ringStyle = add(new EnumSetting<>("ring_style", "Ring style",
+		Edition.isVoid() ? RingStyle.FLAT : RingStyle.GLASS)
+		.description("How the ring's segments are drawn"));
+	public final BooleanSetting cornerBackgrounds = add(new BooleanSetting("corner_backgrounds", "Backgrounds", true)
+		.description("Off: just text on the world"));
+	public final BooleanSetting cornerIcons = add(new BooleanSetting("corner_icons", "Icons", true)
+		.description("A small icon before the name"));
+
+	// ---- Look → Themes (0.5.0) ----
+
+	/** The theme in use (see dev.mordo.kairo.gui.look.Themes); empty until it's worked out from your settings. */
+	public final dev.mordo.kairo.core.settings.TextSetting lookTheme = add(new dev.mordo.kairo.core.settings.TextSetting("look_theme",
+		"Theme", "", 200).<dev.mordo.kairo.core.settings.TextSetting>hidden());
+	/** Your changes to each theme, kept so switching away and back brings them back. */
+	public final dev.mordo.kairo.core.settings.TextSetting themeEdits = add(new dev.mordo.kairo.core.settings.TextSetting("theme_edits",
+		"Theme edits", "", 60000).<dev.mordo.kairo.core.settings.TextSetting>hidden());
 
 	public enum HudFont implements EnumSetting.Labeled {
 		MINECRAFT("Minecraft"),
@@ -101,7 +204,7 @@ public final class ClientSettings extends SettingHolder {
 	public final EnumSetting<ModsLayout> modsLayout = add(new EnumSetting<>("mods_layout", "Mods layout", ModsLayout.CARDS)
 		.<EnumSetting<ModsLayout>>hidden());
 
-	// ---- buttons in Minecraft's own menus (Visuals → Buttons) ----
+	// ---- buttons (Look → Menus → Buttons) ----
 
 	public enum ClickEffect implements EnumSetting.Labeled {
 		NONE("None"),
@@ -137,6 +240,8 @@ public final class ClientSettings extends SettingHolder {
 
 	public final SliderSetting buttonRadius = add(new SliderSetting("button_radius", "Corner radius", 5, 0, 10, 0.5).unit("px")
 		.description("0 = square corners; also used by text fields and sliders"));
+	/** 0.5.0: fully round ends (Look → Menus → Buttons → Pill); the corner radius is kept for when it's off. */
+	public final BooleanSetting buttonPill = add(new BooleanSetting("button_pill", "Pill buttons", false).<BooleanSetting>hidden());
 	public final BooleanSetting buttonAnimations = add(new BooleanSetting("button_animations", "Animated buttons", true)
 		.description("Buttons fade in when a menu opens and their highlight fades in and out"));
 	public final BooleanSetting buttonGlow = add(new BooleanSetting("button_glow", "Hover glow", true)
@@ -156,7 +261,7 @@ public final class ClientSettings extends SettingHolder {
 		"Known menu looks", "", 1000).hidden());
 	public final dev.mordo.kairo.core.settings.ChoiceSetting hudLook = add(new dev.mordo.kairo.core.settings.ChoiceSetting("hud_look", "HUD look",
 		dev.mordo.kairo.api.Addons.DEFAULT_LOOK, dev.mordo.kairo.api.Addons::hudLookChoices)
-		.<dev.mordo.kairo.core.settings.ChoiceSetting>description("Set by the theme picked in Visuals → Theme")
+		.<dev.mordo.kairo.core.settings.ChoiceSetting>description("Set by the theme picked in Look → Themes")
 		.hidden());
 	public final dev.mordo.kairo.core.settings.ChoiceSetting homeMenu = add(new dev.mordo.kairo.core.settings.ChoiceSetting("home_menu", "Right Shift opens",
 		dev.mordo.kairo.api.Addons.RING, dev.mordo.kairo.api.Addons::homeMenuChoices)
@@ -197,9 +302,14 @@ public final class ClientSettings extends SettingHolder {
 	public final BooleanSetting hidePauseExtras = add(new BooleanSetting("hide_pause_extras", "Hide extra pause buttons", false)
 		.description("The small icon row (bug report, feedback, friends, player reporting) in the pause menu"));
 
-	/** Which ring segments show, in order (Visuals → Ring). */
+	/** Which ring segments show, in order (Look → Ring and corners). */
 	public final dev.mordo.kairo.core.settings.TextSetting ringSegments = add(new dev.mordo.kairo.core.settings.TextSetting("ring_segments",
 		"Ring segments", dev.mordo.kairo.gui.menu.RingSection.DEFAULT, 400).<dev.mordo.kairo.core.settings.TextSetting>hidden());
+	/** Which sections sit in the ring screen's corners (0.5.0, see RingCorners). */
+	public final dev.mordo.kairo.core.settings.TextSetting ringCorners = add(new dev.mordo.kairo.core.settings.TextSetting("ring_corners",
+		"Corner buttons", dev.mordo.kairo.gui.menu.RingCorners.DEFAULT, 400).<dev.mordo.kairo.core.settings.TextSetting>hidden());
+	/** Off for players who updated from before 0.5.0, until Visuals has told them about Look (new players never need it). */
+	public final BooleanSetting lookNoticeShown = add(new BooleanSetting("look_notice_shown", "Look notice shown", true).<BooleanSetting>hidden());
 
 	/** Set once the first-run welcome setup is done (or skipped). */
 	public final BooleanSetting onboarded = add(new BooleanSetting("onboarded", "Welcome setup done", false).<BooleanSetting>hidden());
@@ -217,5 +327,19 @@ public final class ClientSettings extends SettingHolder {
 		// Background and text tints come from the theme.
 		ColorSetting.backgroundTinter = dev.mordo.kairo.gui.Theme::tintBackground;
 		ColorSetting.themeText = () -> dev.mordo.kairo.gui.Theme.TEXT;
+		// "Client fonts" (older look codes and profiles) and the 0.5.0 font picker say the same thing.
+		customFonts.hidden();
+		menuFont.onChange(font -> {
+			if (customFonts.getNormal() != (font != MenuFont.MINECRAFT)) {
+				customFonts.set(font != MenuFont.MINECRAFT);
+			}
+		});
+		customFonts.onChange(on -> {
+			if (!on && menuFont.getNormal() != MenuFont.MINECRAFT) {
+				menuFont.set(MenuFont.MINECRAFT);
+			} else if (on && menuFont.getNormal() == MenuFont.MINECRAFT) {
+				menuFont.set(MenuFont.OUTFIT);
+			}
+		});
 	}
 }

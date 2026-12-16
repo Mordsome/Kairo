@@ -145,6 +145,12 @@ public final class SettingsPage extends PanelPage {
 		refreshProfiles();
 	}
 
+	/** Switches to the Profiles tab (the Profiles section of the ring). */
+	public void showProfiles() {
+		tab = Tab.PROFILES;
+		refreshProfiles();
+	}
+
 	/** Switches to the About tab (used by the visual tour). */
 	public void showAbout() {
 		tab = Tab.ABOUT;

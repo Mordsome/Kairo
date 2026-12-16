@@ -10,7 +10,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * A different home for Kairo's menu (since Kairo 0.4.0): what Right Shift opens instead of the ring, and where "Back"
- * in every Kairo page leads. The player picks one in Visuals → Ring (Right Shift opens).
+ * in every Kairo page leads. The player picks one in Look → Ring and corners (Right Shift opens).
  *
  * <p>Kairo hands the menu a {@link Context}: the player's ring sections (as {@link Item}s, in their order) and a
  * search over pages, mods and mod settings. Running an item does what the ring would do (open a page, toggle PvP
@@ -76,8 +76,16 @@ public interface HomeMenu {
 
 	/** What Kairo gives a home menu. */
 	interface Context {
-		/** The player's ring sections, in their order (3 to 8; Visuals → Ring). */
+		/** The player's ring sections, in their order (3 to 8; Look → Ring and corners). Just the ring. */
 		List<Item> sections();
+
+		/**
+		 * Since Kairo 0.5.0: the sections the player put in the ring screen's corners (top left, top right, bottom
+		 * left, bottom right, each in its order). A home menu has no corners, so it can offer these after the ring's.
+		 */
+		default List<Item> corners() {
+			return List.of();
+		}
 
 		/**
 		 * Pages, actions, mods and mod settings matching {@code query}, best first (at most {@code limit}). Matches
