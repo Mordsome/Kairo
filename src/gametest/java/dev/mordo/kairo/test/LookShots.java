@@ -32,7 +32,7 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky", "font") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
 		if (sky) {
 			skyRows("noworld");
@@ -52,6 +52,15 @@ final class LookShots {
 			}
 			if (parts.contains("map")) {
 				map();
+			}
+			if (parts.contains("font")) {
+				ctx.runOnClient(mc -> ClientSettings.INSTANCE.menuFont.set(ClientSettings.MenuFont.PIXELIFY));
+				shot("font_pixelify_menus", () -> MenuScreen.openOn(m -> m.look().at(LookPage.MENUS), null));
+				shot("font_pixelify_ring", () -> MenuScreen.openOn(MenuScreen::ring, null));
+				ctx.runOnClient(mc -> {
+					ClientSettings.INSTANCE.menuFont.reset();
+					mc.gui.setScreen(null);
+				});
 			}
 			if (sky) {
 				skyRows("world");

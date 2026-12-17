@@ -57,7 +57,8 @@ public final class ClientSettings extends SettingHolder {
 	public enum MenuFont implements EnumSetting.Labeled {
 		OUTFIT("Outfit"),
 		MINECRAFT("Minecraft"),
-		MONO("JetBrains Mono");
+		MONO("JetBrains Mono"),
+		PIXELIFY("Pixelify");
 
 		private final String label;
 

@@ -332,7 +332,7 @@ public final class SettingsPage extends PanelPage {
 			"Made by Mordsome.",
 			"Visual and client-side only: no automation, nothing extra sent to servers.",
 			"Requires Fabric API and Sodium.",
-			"Fonts: Outfit and JetBrains Mono (SIL Open Font License).",
+			"Fonts: Outfit, JetBrains Mono and Pixelify Sans (SIL Open Font License).",
 		};
 		for (String line : lines) {
 			Fonts.draw(g, Typeface.OUTFIT_REGULAR, line, contentX, y, 12, Theme.text(0.75f, fade));

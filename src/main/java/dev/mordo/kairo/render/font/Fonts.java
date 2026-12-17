@@ -11,7 +11,7 @@ import java.util.EnumMap;
 import java.util.EnumSet;
 
 /**
- * Text in the client fonts (Outfit, JetBrains Mono), rendered at the exact pixel size so it is sharp
+ * Text in the client fonts (Outfit, JetBrains Mono, Pixelify Sans), rendered at the exact pixel size so it is sharp
  * at any GUI scale. Falls back to the Minecraft font when client fonts are turned off or fail to load.
  *
  * <p>Sizes are em sizes in local units. Vertical positions are the centre of the capital letters,
@@ -48,7 +48,15 @@ public final class Fonts {
 
 	/** The face this typeface is drawn with in the font picked in Look → Menus (JetBrains Mono for all, say). */
 	private static Typeface picked(Typeface typeface) {
-		if (ClientSettings.INSTANCE.menuFont.get() != ClientSettings.MenuFont.MONO) {
+		ClientSettings.MenuFont font = ClientSettings.INSTANCE.menuFont.get();
+		if (font == ClientSettings.MenuFont.PIXELIFY) {
+			// Pixel text everywhere but the small mono labels and numbers.
+			return switch (typeface) {
+				case OUTFIT_REGULAR, OUTFIT_MEDIUM, OUTFIT_SEMIBOLD, OUTFIT_BOLD -> Typeface.PIXELIFY;
+				default -> typeface;
+			};
+		}
+		if (font != ClientSettings.MenuFont.MONO) {
 			return typeface;
 		}
 		return switch (typeface) {

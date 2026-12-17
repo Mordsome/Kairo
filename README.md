@@ -162,6 +162,6 @@ If something breaks, it's a feature of the vibes. Open an issue anyway.
 
 ## 📄 License
 
-Kairo is free software under the [GNU General Public License v3.0](LICENSE). Copyright © 2026 Mordsome. The bundled fonts (Outfit, JetBrains Mono) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Kairo is free software under the [GNU General Public License v3.0](LICENSE). Copyright © 2026 Mordsome. The bundled fonts (Outfit, JetBrains Mono, Pixelify Sans) are under the SIL Open Font License; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 <sub>Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft. Minecraft is a trademark of Mojang Synergies AB. Fabric and Sodium are separate projects with their own licences and are never bundled.</sub>

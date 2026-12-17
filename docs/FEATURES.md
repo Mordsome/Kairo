@@ -522,7 +522,7 @@ src/main/java/dev/mordo/kairo/
 src/main/resources/assets/kairo/
   shaders/   shape (SDF + glass), text, Kawase blur passes, screen effects, Void combat and sky passes
 src/void/resources/   the marker that makes the second jar Kairo Void
-  font/      Outfit, JetBrains Mono (SIL OFL, licenses in /licenses)
+  font/      Outfit, JetBrains Mono, Pixelify Sans (SIL OFL, licenses in /licenses)
 src/gametest/   dev-only visual tour (not in the mod jar)
 ```
 
@@ -531,7 +531,7 @@ Renaming the client: change `ClientInfo.NAME` (display name). The mod id lives i
 
 ## Fonts
 
-Outfit and JetBrains Mono are licensed under the SIL Open Font License 1.1; see `src/main/resources/licenses/`.
+Outfit, JetBrains Mono and Pixelify Sans are licensed under the SIL Open Font License 1.1; see `src/main/resources/licenses/`.
 
 ## Privacy
 
