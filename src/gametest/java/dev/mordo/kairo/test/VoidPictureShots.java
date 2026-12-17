@@ -381,5 +381,23 @@ final class VoidPictureShots {
 		}
 		ctx.runOnClient(mc -> VoidPresets.apply(VoidPresets.ALL.getFirst()));
 		tour.hud(false);
+
+		// Visuals → Presets, without the HUD or menus: each mood, then each effect level at night.
+		tour.scene();
+		for (VoidPresets.Preset p : VoidPresets.ALL) {
+			ctx.runOnClient(mc -> VoidPresets.applyMood(p));
+			ctx.waitTicks(80);
+			tour.shoot(SET, VoidPictures.mood(p));
+		}
+		ctx.runOnClient(mc -> VoidPresets.applyMood(VoidPresets.ALL.getFirst()));
+		tour.world.getServer().runCommand("time set 18000");
+		tour.scene();
+		for (VoidSettings.Quality q : dev.mordo.kairo.core.VoidLevels.LEVELS) {
+			ctx.runOnClient(mc -> vs.chooseQuality(q));
+			ctx.waitTicks(80);
+			tour.shoot(SET, VoidPictures.level(q));
+		}
+		ctx.runOnClient(mc -> vs.quality.reset());
+		tour.world.getServer().runCommand("time set 2000");
 	}
 }

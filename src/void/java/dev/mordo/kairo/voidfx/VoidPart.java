@@ -43,6 +43,8 @@ public final class VoidPart implements KairoPart {
 		PartHooks.TICK.add(DeathFx::tick);
 		PartHooks.TICK.add(ElytraTrails::tick);
 		PartHooks.TICK.add(mc -> dev.mordo.kairo.render.SkyPreview.tick());
+		PartHooks.TICK.add(mc -> dev.mordo.kairo.core.VoidPresetStore.recover());
+		PartHooks.BEFORE_GUI.add(dev.mordo.kairo.core.VoidPresetStore::beforeGui);
 		PartHooks.SCREEN_PASS.add(VoidFx::render);
 		PartHooks.SCREEN_PASS.add(DeathFx::afterWorld);
 		PartHooks.AFTER_GUI.add(DeathFx::afterGui);

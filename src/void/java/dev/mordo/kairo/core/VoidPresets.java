@@ -33,21 +33,50 @@ public final class VoidPresets {
 	private VoidPresets() {
 	}
 
+	/**
+	 * The whole look (the first start's "Pick a look"): the theme of the same name in Look (colour, HUD style, corners)
+	 * and the mood (atmosphere, crystals).
+	 */
 	public static void apply(Preset p) {
+		dev.mordo.kairo.gui.look.Themes.Theme theme = dev.mordo.kairo.gui.look.Themes.byId(themeId(p));
+		if (theme == null || !dev.mordo.kairo.gui.look.Themes.use(theme)) {
+			applyColours(p);
+		}
+		applyMood(p);
+	}
+
+	/** The mood half (Visuals → Presets → Moods): the atmosphere and crystal style, and the visuals on. */
+	public static void applyMood(Preset p) {
+		VoidSettings s = VoidSettings.INSTANCE;
+		s.atmosphere.set(p.atmosphere());
+		s.crystalStyle.set(p.crystal());
+		s.master.set(true);
+	}
+
+	/** Whether your atmosphere and crystals are this mood's, with the visuals on. */
+	public static boolean moodActive(Preset p) {
+		VoidSettings s = VoidSettings.INSTANCE;
+		return s.master.isOn() && s.atmosphere.get() == p.atmosphere() && s.crystalStyle.get() == p.crystal();
+	}
+
+	/** The mood's card line: its atmosphere and crystal style ("Blizzard · Holo"). */
+	public static String moodLine(Preset p) {
+		return p.atmosphere().label() + " · " + p.crystal().label();
+	}
+
+	/** The colour half without Look's theme (only if the theme is missing): what apply set before 0.5.0. */
+	private static void applyColours(Preset p) {
 		ColorSetting accent = ClientSettings.INSTANCE.accent;
 		accent.setMode(ColorSetting.Mode.STATIC);
 		accent.set(p.accent());
 		VoidSettings s = VoidSettings.INSTANCE;
-		s.atmosphere.set(p.atmosphere());
 		s.hudStyle.set(p.hud());
-		s.crystalStyle.set(p.crystal());
 		ClientSettings.INSTANCE.buttonRadius.set((double) Math.min(10, p.radius() + 1));
 		for (Module module : ModuleManager.modules()) {
 			if (module instanceof HudElement hud) {
 				hud.cornerRadius.set((double) p.radius());
 			}
 		}
-		s.master.set(true);
 	}
 
 	/** The id of this preset's theme in Look ("void", "void-frostbite"...). */
@@ -65,7 +94,7 @@ public final class VoidPresets {
 		return v;
 	}
 
-	/** True when this preset's colour and atmosphere are what you have now. */
+	/** True when this whole look's colour, atmosphere and HUD style are what you have now (the first start's cards). */
 	public static boolean active(Preset p) {
 		ColorSetting accent = ClientSettings.INSTANCE.accent;
 		return accent.mode() == ColorSetting.Mode.STATIC && (accent.getNormal() & 0xFFFFFF) == (p.accent() & 0xFFFFFF)

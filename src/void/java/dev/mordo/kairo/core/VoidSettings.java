@@ -654,47 +654,13 @@ public final class VoidSettings extends SettingHolder {
 	public void chooseQuality(Quality q) {
 		choosing = true;
 		quality.set(q);
-		boolean medium = q.ordinal() >= Quality.MEDIUM.ordinal();
-		boolean high = q.ordinal() >= Quality.HIGH.ordinal();
-		boolean insane = q == Quality.INSANE;
-		shieldFlare.set(medium);
-		bowCharge.set(medium);
-		xpStyle.set(!medium ? XpStyle.VANILLA : insane ? XpStyle.STARS : XpStyle.MOTES);
-		xpLevelRing.set(medium);
-		maceSlam.set(high);
-		netherGlow.set(high);
-		endGlow.set(high);
-		style(moonStyle, MoonStyle.VANILLA, MoonStyle.CRESCENT, high);
-		cloudStyle.set(!high ? CloudStyle.VANILLA : insane ? CloudStyle.NEON : CloudStyle.GLOW);
-		constellations.set(high);
-		skyKillRipple.set(high);
-		skyTotemGlow.set(high);
-		style(elytraTrail, ElytraTrail.NONE, ElytraTrail.RIBBONS, high);
-		teleportWarp.set(high);
-		deathShatter.set(insane);
-		deathScreen.set(insane);
-		respawnBeam.set(insane);
-		style(companion, CompanionStyle.NONE, CompanionStyle.ORB, insane);
-		if (insane && playerTrail.get() == TrailStyle.NONE) {
-			playerTrail.set(TrailStyle.AFTERIMAGE);
-		} else if (!insane && playerTrail.get() == TrailStyle.AFTERIMAGE) {
-			playerTrail.set(TrailStyle.NONE);
-		}
+		VoidLevels.applyExtra(q);
 		choosing = false;
 	}
 
-	private static <E extends Enum<E> & EnumSetting.Labeled> void style(EnumSetting<E> setting, E off, E on, boolean wanted) {
-		if (!wanted) {
-			setting.set(off);
-		} else if (setting.get() == off) {
-			setting.set(on);
-		}
-	}
-
-	/** The effects a preset sets, in order: see {@link #applyPreset}. */
+	/** The effects a level is (VoidLevels' core entries): changing one yourself makes the level Custom. */
 	private List<Setting<?>> presetControlled() {
-		return List.of(slashes, shockwaves, targetFlash, hitStop, totemBlast, cosmicSky, planet, shootingStars, aurora, sunsets, depthFog,
-			slashGlow);
+		return VoidLevels.core(this).stream().<Setting<?>>map(VoidLevels.Entry::setting).toList();
 	}
 
 	private boolean applying;
@@ -725,10 +691,9 @@ public final class VoidSettings extends SettingHolder {
 		}
 	}
 
-	/** What {@link #chooseQuality} sets: changing one of these yourself makes the level Custom too. */
+	/** What {@link #chooseQuality} sets on top (VoidLevels' extra entries): changing one yourself makes the level Custom too. */
 	private List<Setting<?>> chosenByLevel() {
-		return List.of(shieldFlare, bowCharge, xpStyle, xpLevelRing, maceSlam, netherGlow, endGlow, moonStyle, cloudStyle, constellations,
-			skyKillRipple, skyTotemGlow, elytraTrail, teleportWarp, deathShatter, deathScreen, respawnBeam, companion);
+		return VoidLevels.extra(this).stream().<Setting<?>>map(VoidLevels.Entry::setting).toList();
 	}
 
 	private boolean choosing;
@@ -738,33 +703,12 @@ public final class VoidSettings extends SettingHolder {
 			return;
 		}
 		applying = true;
-		boolean medium = q.ordinal() >= Quality.MEDIUM.ordinal();
-		boolean high = q.ordinal() >= Quality.HIGH.ordinal();
-		boolean insane = q == Quality.INSANE;
-		slashes.set(true);
-		shockwaves.set(medium);
-		targetFlash.set(true);
-		hitStop.set(medium);
-		totemBlast.set(true);
-		cosmicSky.set(medium);
-		planet.set(high);
-		shootingStars.set(high);
-		aurora.set(high);
-		sunsets.set(true);
-		depthFog.set(q == Quality.LOW ? 0.0 : insane ? 0.75 : high ? 0.5 : 0.3);
-		slashGlow.set(insane ? 1.3 : q == Quality.LOW ? 0.7 : 1.0);
+		VoidLevels.applyCore(q);
 		applying = false;
 	}
 
 	private boolean matchesPreset(Quality q) {
-		boolean medium = q.ordinal() >= Quality.MEDIUM.ordinal();
-		boolean high = q.ordinal() >= Quality.HIGH.ordinal();
-		boolean insane = q == Quality.INSANE;
-		return slashes.isOn() && shockwaves.isOn() == medium && targetFlash.isOn() && hitStop.isOn() == medium
-			&& totemBlast.isOn() && cosmicSky.isOn() == medium && planet.isOn() == high && shootingStars.isOn() == high && aurora.isOn() == high
-			&& sunsets.isOn()
-			&& Math.abs(depthFog.floatValue() - (q == Quality.LOW ? 0.0f : insane ? 0.75f : high ? 0.5f : 0.3f)) < 0.01f
-			&& Math.abs(slashGlow.floatValue() - (insane ? 1.3f : q == Quality.LOW ? 0.7f : 1.0f)) < 0.01f;
+		return VoidLevels.matches(q);
 	}
 
 }

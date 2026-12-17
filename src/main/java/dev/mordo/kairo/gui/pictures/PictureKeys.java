@@ -41,6 +41,7 @@ public final class PictureKeys {
 		MENUS.forEach(m -> main.add(menu(m)));
 		HUDS.forEach(h -> main.add(hud(h)));
 		WORLD.forEach(w -> main.add("world/" + w));
+		main.add("theme/kairo");
 		out.put("main", main);
 		List<String> animations = new ArrayList<>();
 		all(animations, "swing", GameVisuals.SwingStyle.values());

@@ -312,7 +312,8 @@ public class VisualTour implements FabricClientGameTest {
 
 		click(input, 262, 117);
 		ctx.waitTicks(20);
-		input.pressKey(key(InputConstants.KEY_2));
+		// Since 0.5.0 Settings is a corner button (top left), not a ring section with a number key.
+		ctx.runOnClient(mc -> mc.gui.setScreen(dev.mordo.kairo.gui.menu.MenuScreen.openOn(dev.mordo.kairo.gui.menu.MenuScreen::settings, null)));
 		ctx.waitTicks(20);
 		ctx.takeScreenshot("41_settings_keybinds");
 		click(input, 262, 240);

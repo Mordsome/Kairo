@@ -82,6 +82,7 @@ final class PictureTour {
 			} else {
 				kairo();
 			}
+			themes();
 		}
 		if (!Edition.isVoid()) {
 			menus();
@@ -585,6 +586,26 @@ final class PictureTour {
 		g.drawImage(in, 0, 0, w, h, null);
 		g.dispose();
 		return out;
+	}
+
+	/** Look → Themes: each built-in theme's card, the ring screen with its corners and HUD mods over the fixed scene. */
+	private void themes() {
+		String set = Edition.isVoid() ? "void" : "main";
+		scene();
+		hud(true);
+		for (dev.mordo.kairo.gui.look.Themes.Theme t : ctx.computeOnClient(mc -> dev.mordo.kairo.gui.look.Themes.all())) {
+			if (t.picture() == null || t.id().startsWith("addon:")) {
+				continue;
+			}
+			ctx.runOnClient(mc -> dev.mordo.kairo.gui.look.Themes.use(t));
+			ctx.setScreen(() -> dev.mordo.kairo.gui.menu.MenuScreen.openOn(dev.mordo.kairo.gui.menu.MenuScreen::ring, null));
+			ctx.getInput().setCursorPos(2, 2);
+			ctx.waitTicks(60);
+			shoot(set, t.picture());
+			ctx.setScreen(() -> null);
+		}
+		ctx.runOnClient(mc -> dev.mordo.kairo.gui.look.Themes.use(dev.mordo.kairo.gui.look.Themes.all().getFirst()));
+		hud(false);
 	}
 
 	/** Minecraft's own F1: the HUD on or off. */

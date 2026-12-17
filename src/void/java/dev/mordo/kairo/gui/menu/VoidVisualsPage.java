@@ -197,7 +197,8 @@ public final class VoidVisualsPage extends PanelPage {
 	private final List<NavItem> nav = new ArrayList<>();
 	private final TextField search;
 	private final ScrollState listScroll = new ScrollState();
-	private final ScrollState galleryScroll = new ScrollState();
+	/** Visuals → Presets: effect levels, moods and yours. */
+	private final VoidPresetsView presetsView = new VoidPresetsView(this::presetRows, this::presetSettings);
 	private final Button[] presets = new Button[4];
 	private final Button reset;
 	private final Map<Visual, SettingsList> lists = new HashMap<>();
@@ -222,13 +223,15 @@ public final class VoidVisualsPage extends PanelPage {
 				nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, () -> "In Look", () -> false, () -> menu.navigate(menu.look())));
 				continue;
 			}
-			nav.add(new NavItem(g.label, g.icon, () -> Long.toString(count(g)), () -> group == g && !onlyOn && !searching(), () -> selectGroup(g)));
+			nav.add(new NavItem(g.label, g.icon, g == Group.PRESETS ? VoidPresetsView::rowLabel : () -> Long.toString(count(g)),
+				() -> group == g && !onlyOn && !searching(), () -> selectGroup(g)));
 		}
 		VoidSettings.Quality[] levels = {VoidSettings.Quality.LOW, VoidSettings.Quality.MEDIUM, VoidSettings.Quality.HIGH, VoidSettings.Quality.INSANE};
 		for (int i = 0; i < levels.length; i++) {
 			VoidSettings.Quality level = levels[i];
 			presets[i] = new Button(level.label(), null, Button.Style.GHOST, () -> {
 				VoidSettings.INSTANCE.chooseQuality(level);
+				dev.mordo.kairo.core.VoidPresetStore.used("level", level.label());
 				dev.mordo.kairo.sound.UiSounds.click();
 			}).textSize(11.5f);
 		}
@@ -995,6 +998,66 @@ public final class VoidVisualsPage extends PanelPage {
 		VisualsPage.lookNotice();
 	}
 
+	@Override
+	public void hide() {
+		super.hide();
+		presetsView.free();
+	}
+
+	/** Every Visuals row, for the Presets page (what a preset does to each). */
+	private List<VoidPresetsView.Row> presetRows() {
+		List<VoidPresetsView.Row> rows = new ArrayList<>();
+		for (Group g : Group.values()) {
+			if (!g.inGame()) {
+				continue;
+			}
+			for (Visual v : visuals) {
+				if (v.group() == g) {
+					rows.add(new VoidPresetsView.Row(v.name(), g.label, v.settings()));
+				}
+			}
+		}
+		return rows;
+	}
+
+	private @Nullable List<Setting<?>> presetSettingsCache;
+
+	/** Every Visuals setting (what your own presets keep), with the effect level last. */
+	private List<Setting<?>> presetSettings() {
+		if (presetSettingsCache == null) {
+			// Every visual setting (also those no row shows, which the levels set), nothing that is Look's.
+			java.util.Set<Setting<?>> all = new LinkedHashSet<>();
+			all.add(VoidSettings.INSTANCE.master);
+			for (Visual v : visuals) {
+				all.addAll(v.settings());
+			}
+			all.addAll(VoidSettings.INSTANCE.settings());
+			all.addAll(GameVisuals.INSTANCE.settings());
+			all.removeAll(LookPage.searchable().keySet());
+			all.removeAll(dev.mordo.kairo.part.PartHooks.style.lookHudSettings());
+			all.remove(VoidSettings.INSTANCE.quality);
+			all.add(VoidSettings.INSTANCE.quality);
+			presetSettingsCache = List.copyOf(all);
+		}
+		return presetSettingsCache;
+	}
+
+	/** For the tours: the Presets page on a tab and card. */
+	public void showPreset(int tab, int card) {
+		select(Group.PRESETS);
+		presetsView.show(tab, card);
+	}
+
+	/** For the tours. */
+	public void testTry(boolean on) {
+		presetsView.testTry(on);
+	}
+
+	/** For the tours. */
+	public void testNewPreset() {
+		presetsView.testNewPreset();
+	}
+
 	private boolean searching() {
 		return !search.text().isBlank();
 	}
@@ -1334,7 +1397,6 @@ public final class VoidVisualsPage extends PanelPage {
 			}
 		}
 		listScroll.reset();
-		galleryScroll.reset();
 	}
 
 	private SettingsList list(Visual v) {
@@ -1357,7 +1419,9 @@ public final class VoidVisualsPage extends PanelPage {
 		float bottom = py + ph - 20;
 		boolean across = searching() || onlyOn;
 		if (!across && group == Group.PRESETS) {
-			renderGallery(g, top, bottom, mx, my, fade, live);
+			listTop = top;
+			listBottom = bottom;
+			presetsView.render(g, contentX, top, contentW, bottom, mx, my, fade, live, this::put);
 		} else {
 			listX = contentX;
 			listW = Math.round(contentW * 0.42f);
@@ -1471,35 +1535,6 @@ public final class VoidVisualsPage extends PanelPage {
 		}));
 	}
 
-	private void renderGallery(GuiGraphicsExtractor g, float top, float bottom, float mx, float my, float fade, boolean live) {
-		float gridTop = top;
-		int columns = 4;
-		float cardW = (contentW - GAP * (columns - 1)) / columns;
-		float cardH = Math.round(cardW * 0.62f) + 62;
-		int rows = (presetCards.size() + columns - 1) / columns;
-		galleryScroll.setSizes(rows * (cardH + GAP), bottom - gridTop);
-		listTop = gridTop;
-		listBottom = bottom;
-		g.enableScissor((int) Math.floor(contentX - 12), (int) Math.floor(gridTop - 8), (int) Math.ceil(contentX + contentW + 12), (int) Math.ceil(bottom));
-		try {
-			for (int i = 0; i < presetCards.size(); i++) {
-				VisualCard card = cards.get(presetCards.get(i));
-				float cx = contentX + (i % columns) * (cardW + GAP);
-				float cy = gridTop + 4 + (i / columns) * (cardH + GAP) - galleryScroll.value();
-				card.bounds(cx, cy, cardW, cardH);
-				if (card.appear.target() < 1) {
-					card.appear.animateTo(1, 340, Easing.UI, i * 30);
-				}
-				if (cy + cardH > gridTop && cy < bottom) {
-					put(card, g, mx, my, fade, live && my >= gridTop && my <= bottom);
-				}
-			}
-		} finally {
-			g.disableScissor();
-		}
-		galleryScroll.drawBar(g, contentX + contentW + 14, gridTop, fade);
-	}
-
 	private void renderDetail(GuiGraphicsExtractor g, Visual v, float x, float top, float w, float h, float mx, float my, float fade, boolean live) {
 		// The preview: about 16:9, but never more than a third of the page.
 		// 16:9, the same frame as every other preview (but never more than a third of the page).
@@ -1589,8 +1624,7 @@ public final class VoidVisualsPage extends PanelPage {
 			return false;
 		}
 		if (!across && group == Group.PRESETS) {
-			galleryScroll.scroll(amount);
-			return true;
+			return presetsView.mouseScrolled(mx, my, amount);
 		}
 		if (mx >= listX - 8 && mx <= listX + listW + 10) {
 			listScroll.scroll(amount);

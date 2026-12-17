@@ -45,9 +45,22 @@ public final class VoidPictures {
 		}
 	}
 
+	/** A mood's card in Visuals → Presets (no HUD). */
+	public static String mood(VoidPresets.Preset p) {
+		return Pictures.key("mood", p.name());
+	}
+
+	/** An effect level's card in Visuals → Presets (no HUD, at night). */
+	public static String level(VoidSettings.Quality q) {
+		return Pictures.key("level", q);
+	}
+
 	public static List<String> required() {
 		List<String> out = new ArrayList<>();
 		VoidPresets.ALL.forEach(p -> out.add(preset(p)));
+		VoidPresets.ALL.forEach(p -> out.add(mood(p)));
+		VoidPresets.ALL.forEach(p -> out.add("theme/" + VoidPresets.themeId(p)));
+		dev.mordo.kairo.core.VoidLevels.LEVELS.forEach(q -> out.add(level(q)));
 		for (VoidSettings.Atmosphere a : VoidSettings.Atmosphere.values()) {
 			out.add(Pictures.key("atmosphere", a));
 		}

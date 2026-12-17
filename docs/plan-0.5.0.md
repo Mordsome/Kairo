@@ -234,17 +234,19 @@ The prompt is `Kairo-0.5.0-Look-tab-prompt.md` (the owner's Downloads); plan app
 Decisions: an addon theme keeps your colour (it becomes part of that theme's edits); icon tiles with a live preview
 above count as controls; without a world the Atmosphere preview has no particles in the air.
 
-- [ ] L1 Settings: panel_style, panel_radius, panel_border, ring_style, menu_font, corner_backgrounds, corner_icons,
+- [x] L1 Settings: panel_style, panel_radius, panel_border, ring_style, menu_font, corner_backgrounds, corner_icons,
   ring_corners, look_theme, theme_edits; sections LOOK and PROFILES; the once-only migration (ring, corners, theme)
-- [ ] L2 Panels and the ring follow panel_style / ring_style instead of the edition; Corners, Borders, Outline ring
-- [ ] L3 Look page (Themes, Colour, Wallpaper, Ring and corners, Menus, HUD, Size and motion, Share look, addon tabs);
+- [x] L2 Panels and the ring follow panel_style / ring_style instead of the edition; Corners, Borders, Outline ring
+- [x] L3 Look page (Themes, Colour, Wallpaper, Ring and corners, Menus, HUD, Size and motion, Share look, addon tabs);
   Visuals loses CLIENT / INTERFACE, gets `Colours, ring and menus`; the toast; every link and search opens Look
-- [ ] L4 Themes: built in (Kairo 1, Void 11), addon pairs, edits kept per theme, Undo, Reset, Your look right now
-- [ ] L5 Corner buttons on the ring screen (keys, narrator, fade); HomeMenu.Context.corners()
-- [ ] L6 Look → Ring and corners: the real ring drawn small, drag and drop, the Enter menu, Hidden tray
+- [x] L4 Themes: built in (Kairo 1, Void 11), addon pairs, edits kept per theme, Undo, Reset, Your look right now
+- [x] L5 Corner buttons on the ring screen (keys, narrator, fade); HomeMenu.Context.corners()
+- [x] L6 Look → Ring and corners: the real ring drawn small, drag and drop, the Enter menu, Hidden tray
 - [ ] L7 Live sky preview (Void): own camera and target, Day / Night, Try it, fallback, cost; still tiles
-- [ ] L8 Atmosphere: None row + 3 × 3; no lone tile in any Void picker
-- [ ] L9 Presets page (Void): one levels list, Moods, Yours (file, picture, codes KPRESET1-), Hold to try
+  - Done: Minecraft's sky + Void's sky pass + sky shapes, 30 fps cap, freed after 1 s, still tiles, fallback.
+  - Still to do: clouds and air particles in the preview; Reactive sky's ripple only shows with Try it.
+- [x] L8 Atmosphere: None row + 3 × 3; no lone tile in any Void picker
+- [x] L9 Presets page (Void): one levels list, Moods, Yours (file, picture, codes KPRESET1-), Hold to try
 - [ ] L10 Picture test: theme cards, sky-only views, levels and moods; old pictures deleted
 - [ ] L11 KairoAddons: SPEC.md, catalogue texts, theme pictures, each addon checked with Look and corners
 - [ ] L12 Update050Tour, migration tests, GPU memory over 50 opens, keys and narrator, FEATURES, release notes,

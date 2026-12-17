@@ -32,7 +32,7 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky", "font") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky", "font", "presets") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
 		if (sky) {
 			skyRows("noworld");
@@ -61,6 +61,9 @@ final class LookShots {
 					ClientSettings.INSTANCE.menuFont.reset();
 					mc.gui.setScreen(null);
 				});
+			}
+			if (parts.contains("presets") && Edition.isVoid()) {
+				presets();
 			}
 			if (sky) {
 				skyRows("world");
@@ -125,6 +128,72 @@ final class LookShots {
 		if (holding != 0) {
 			throw new AssertionError("Sky previews still hold " + holding + " textures after the page closed");
 		}
+	}
+
+	/** Visuals → Presets: each tab, a new preset of yours, and Hold to try putting everything back exactly. */
+	private void presets() {
+		presetPage("presets_levels", 0, 2);
+		presetPage("presets_moods", 1, 1);
+		ctx.runOnClient(mc -> {
+			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+			mc.gui.setScreen(screen);
+			var page = (dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage();
+			page.showPreset(2, 0);
+			page.testNewPreset();
+		});
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("look_" + e + "_presets_yours");
+		// Hold to try: the Insane level on the world, then everything back.
+		String before = ctx.computeOnClient(mc -> snapshot());
+		ctx.runOnClient(mc -> {
+			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+			mc.gui.setScreen(screen);
+			var page = (dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage();
+			page.showPreset(0, 3);
+			page.testTry(true);
+		});
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("look_" + e + "_presets_trying");
+		ctx.runOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).testTry(false));
+		ctx.waitTicks(5);
+		String after = ctx.computeOnClient(mc -> snapshot());
+		Kairo.LOGGER.info("CHECK hold to try puts everything back: {}", before.equals(after));
+		if (!before.equals(after)) {
+			java.util.List<String> b1 = java.util.List.of(before.split(";"));
+			java.util.List<String> a1 = java.util.List.of(after.split(";"));
+			for (int i = 0; i < b1.size(); i++) {
+				if (!b1.get(i).equals(a1.get(i))) {
+					Kairo.LOGGER.info("CHECK differs: {} -> {}", b1.get(i), a1.get(i));
+				}
+			}
+		}
+		if (!before.equals(after)) {
+			throw new AssertionError("Hold to try changed your settings");
+		}
+		boolean file = ctx.computeOnClient(mc -> java.nio.file.Files.exists(dev.mordo.kairo.core.ClientInfo.configDir("presets-trying.json")));
+		Kairo.LOGGER.info("CHECK trying file gone: {}", !file);
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
+	}
+
+	private static String snapshot() {
+		StringBuilder b = new StringBuilder();
+		for (var s : dev.mordo.kairo.core.VoidSettings.INSTANCE.settings()) {
+			b.append(s.id()).append('=').append(s.normalJson()).append(';');
+		}
+		for (var s : dev.mordo.kairo.core.GameVisuals.INSTANCE.settings()) {
+			b.append(s.id()).append('=').append(s.normalJson()).append(';');
+		}
+		return b.toString();
+	}
+
+	private void presetPage(String name, int tab, int card) {
+		ctx.runOnClient(mc -> {
+			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+			mc.gui.setScreen(screen);
+			((dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage()).showPreset(tab, card);
+		});
+		ctx.waitTicks(40);
+		ctx.takeScreenshot("look_" + e + "_" + name);
 	}
 
 	/** Every Look page. */
