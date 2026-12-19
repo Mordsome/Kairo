@@ -133,6 +133,7 @@ final class AddonPreviewShots {
 			tour.scene();
 			ctx.runOnClient(mc -> mc.gui.setScreen(new MenuScreen()));
 			ctx.waitTicks(30);
+			ctx.takeScreenshot("addon_check_command_bar_tiles");
 			ctx.getInput().typeChars("sky");
 			ctx.waitTicks(15);
 			shoot("command-bar");
@@ -140,6 +141,69 @@ final class AddonPreviewShots {
 			ctx.runOnClient(mc -> ClientSettings.INSTANCE.homeMenu.reset());
 		}
 		theme(Addons.DEFAULT_LOOK);
+		themeCards();
+	}
+
+	/**
+	 * Since Kairo 0.5.0: each addon theme's card in Look → Themes, the ring screen with its corners and HUD mods in the
+	 * theme, saved in the addon at assets/kairo/pictures/theme/addon/&lt;look id&gt;.jpg (see SPEC.md).
+	 */
+	private void themeCards() {
+		var ctx = tour.ctx();
+		tour.scene();
+		tour.hud(true);
+		for (dev.mordo.kairo.gui.look.Themes.Theme t : ctx.computeOnClient(mc -> dev.mordo.kairo.gui.look.Themes.all())) {
+			if (t.entry() == null) {
+				continue;
+			}
+			String look = t.entry().id();
+			String owner = ctx.computeOnClient(mc -> Addons.ownerOf(look));
+			if (owner == null) {
+				continue;
+			}
+			String folder = owner.startsWith("kairo-addon-") ? owner.substring("kairo-addon-".length()) : owner;
+			ctx.runOnClient(mc -> dev.mordo.kairo.gui.look.Themes.use(t));
+			// A look that repaints Minecraft's images reloads them first: wait for that.
+			// (the reload can start a little after the pick, so wait twice).
+			ctx.waitTicks(40);
+			ctx.waitFor(mc -> mc.gui.overlay() == null);
+			ctx.waitTicks(20);
+			ctx.waitFor(mc -> mc.gui.overlay() == null);
+			// and for a start-up screen to fade out.
+			ctx.waitTicks(40);
+			// Kairo 98's taskbar replaces the ring: its card shows that, as its launcher picture does.
+			boolean start = look.equals("kairo-98");
+			ctx.runOnClient(mc -> {
+				if (start) {
+					ClientSettings.INSTANCE.homeMenu.set("kairo-98-start");
+				}
+				mc.gui.setScreen(new MenuScreen());
+			});
+			ctx.getInput().setCursorPos(2, 2);
+			ctx.waitTicks(60);
+			ctx.runOnClient(mc -> mc.gui.toastManager().clear());
+			Path png = ctx.takeScreenshot("addon_theme_" + look);
+			try {
+				PictureTour.save(ImageIO.read(png.toFile()), out.resolve(folder).resolve("src/main/resources/assets/kairo/pictures/theme/addon")
+					.resolve(look + ".jpg"));
+			} catch (IOException e) {
+				throw new UncheckedIOException(e);
+			}
+			dev.mordo.kairo.Kairo.LOGGER.info("CHECK addon theme picture: {} ({})", look, folder);
+			closeMenu();
+			if (look.equals("glass")) {
+				// A check, not a picture: Look → Ring and corners says the ring comes from the theme.
+				ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(m -> m.look().at(dev.mordo.kairo.gui.menu.LookPage.RING), null)));
+				ctx.waitTicks(30);
+				ctx.takeScreenshot("addon_check_ring_page_" + look);
+				String says = ctx.computeOnClient(mc -> ClientSettings.INSTANCE.ringStyle.descriptionText());
+				dev.mordo.kairo.Kairo.LOGGER.info("CHECK ring style says: {}", says);
+				closeMenu();
+			}
+			ctx.runOnClient(mc -> ClientSettings.INSTANCE.homeMenu.reset());
+		}
+		ctx.runOnClient(mc -> dev.mordo.kairo.gui.look.Themes.use(dev.mordo.kairo.gui.look.Themes.all().getFirst()));
+		tour.hud(false);
 	}
 
 	private boolean has(String id) {

@@ -140,9 +140,15 @@ public final class ClientSettings extends SettingHolder {
 		}
 	}
 
-	public final EnumSetting<RingStyle> ringStyle = add(new EnumSetting<>("ring_style", "Ring style",
-		Edition.isVoid() ? RingStyle.FLAT : RingStyle.GLASS)
-		.description("How the ring's segments are drawn"));
+	public final EnumSetting<RingStyle> ringStyle = add(new EnumSetting<RingStyle>("ring_style", "Ring style",
+		Edition.isVoid() ? RingStyle.FLAT : RingStyle.GLASS) {
+		@Override
+		public String descriptionText() {
+			// An addon's look draws the ring its own way, so this waits until a Kairo theme is back.
+			dev.mordo.kairo.api.MenuLook look = dev.mordo.kairo.api.Addons.activeLook();
+			return look == null ? super.descriptionText() : "Comes from your theme (" + look.name() + ") while you use it";
+		}
+	}.description("How the ring's segments are drawn"));
 	public final BooleanSetting cornerBackgrounds = add(new BooleanSetting("corner_backgrounds", "Backgrounds", true)
 		.description("Off: just text on the world"));
 	public final BooleanSetting cornerIcons = add(new BooleanSetting("corner_icons", "Icons", true)

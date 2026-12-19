@@ -22,7 +22,9 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
   release. `./gradlew build` fails (`checkPictures`) if one is missing. Never draw pictures by hand.
   The addons' launcher pictures (each addon's `preview.jpg` in KairoAddons) come from the same scene: add
   `-PaddonPreviews=<KairoAddons\addons> -Pmusic -Paddons=<the four addon jars>` to the first command. Addons give
-  their own mods a picture with `AddonRegistrar.picture(id)` (see KairoAddons' SPEC.md, "Previews").
+  their own mods a picture with `AddonRegistrar.picture(id)` (see KairoAddons' SPEC.md, "Previews"). The same run
+  shoots each addon theme's card for Look → Themes into the addon (`assets/kairo/pictures/theme/addon/<look id>.jpg`).
+  Kairo 98 needs a run of its own (it doesn't go with the other look addons).
 - Nobody loses settings: keep every setting id; old configs, HUD layouts, favourites and share codes must load.
 - UI text: short, plain English, British spelling. Respect Reduce motion and Fewer flashes.
 - Text files use LF.
