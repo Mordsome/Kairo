@@ -57,6 +57,7 @@ public final class SkyPreview {
 	private @Nullable FogRenderer fog;
 	private @Nullable ProjectionMatrixBuffer projectionBuffer;
 	private net.minecraft.client.renderer.@Nullable SubmitNodeStorage storage;
+	private net.minecraft.client.renderer.@Nullable CloudRenderer clouds;
 	private final VoidSky.Targets fx = new VoidSky.Targets("Kairo sky preview");
 	private final Projection projection = new Projection();
 	private final SkyRenderState state = new SkyRenderState();
@@ -173,11 +174,50 @@ public final class SkyPreview {
 			} finally {
 				VoidSky.previewAtmosphere = null;
 			}
+			clouds(mc, shot, camera.pos);
 			wonders(mc, camera.pos);
 		} finally {
 			modelView.popMatrix();
 			RenderSystem.restoreProjectionMatrix();
 		}
+	}
+
+	/**
+	 * Minecraft's clouds for this camera, with Kairo Void's cloud style (its mixin colours every cloud renderer). The
+	 * preview has a cloud renderer of its own, so the world's clouds aren't disturbed; it borrows the game's texture.
+	 */
+	private void clouds(Minecraft mc, Shot shot, Vec3 cam) {
+		var texture = ((dev.mordo.kairo.voidfx.mixin.CloudTextureAccess) mc.levelRenderer.cloudRenderer()).kairo$texture();
+		if (texture == null || mc.options.cloudStatus().get() == net.minecraft.client.CloudStatus.OFF) {
+			return;
+		}
+		if (clouds == null) {
+			clouds = new net.minecraft.client.renderer.CloudRenderer();
+		}
+		((dev.mordo.kairo.voidfx.mixin.CloudTextureAccess) clouds).kairo$setTexture(texture);
+		// The colour clouds take at this time of day: white by day, dark grey at night.
+		float light = Math.clamp((float) Math.cos(shot.day() * Math.PI * 2) * 2 + 0.5f, 0, 1);
+		int grey = Math.round(255 * (0.1f + 0.9f * light));
+		int color = 0xCC000000 | grey << 16 | grey << 8 | grey;
+		long time = (System.nanoTime() / 50_000_000L);
+		// A fog that leaves the clouds clear out to the horizon ("no fog" would hide them).
+		FogData data = new FogData();
+		data.color = new Vector4f(state.skyColor, 1);
+		data.environmentalStart = 1024;
+		data.environmentalEnd = 2048;
+		data.renderDistanceStart = 1024;
+		data.renderDistanceEnd = 2048;
+		data.skyEnd = 2048;
+		data.cloudEnd = 2048;
+		fog.updateBuffer(data);
+		RenderSystem.setShaderFog(fog.getBuffer(FogRenderer.FogMode.WORLD));
+		clouds.prepare(color, mc.options.cloudStatus().get(), 192.33f, 128, cam, time, 0);
+		try (com.mojang.renderpearl.api.commands.RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+			() -> "Kairo sky preview clouds", target.getColorTextureView(), java.util.Optional.empty(), target.getDepthTextureView(),
+			java.util.OptionalDouble.empty())) {
+			clouds.render(mc.options.cloudStatus().get(), pass);
+		}
+		clouds.endFrame();
 	}
 
 	/** The things high in the sky (crystals, wire shapes, rifts, starfall), drawn by their own code for this camera. */
@@ -244,6 +284,10 @@ public final class SkyPreview {
 		if (projectionBuffer != null) {
 			projectionBuffer.close();
 			projectionBuffer = null;
+		}
+		if (clouds != null) {
+			clouds.close();
+			clouds = null;
 		}
 		fx.close();
 		lastShot = null;

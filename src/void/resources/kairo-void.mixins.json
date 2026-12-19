@@ -7,6 +7,7 @@
 		"BlockBreakFxMixin",
 		"BlockPlaceFxMixin",
 		"CloudRendererMixin",
+		"CloudTextureAccess",
 		"DeathScreenMixin",
 		"EndCrystalRendererMixin",
 		"EndGatewayMixin",

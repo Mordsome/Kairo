@@ -81,7 +81,11 @@ final class LookShots {
 	/** Kairo Void's live sky rows: Sky (a sunset, then the cosmic night), Sky wonders, Atmosphere, Reactive sky. */
 	private void skyRows(String where) {
 		dev.mordo.kairo.core.VoidSettings v = dev.mordo.kairo.core.VoidSettings.INSTANCE;
-		ctx.runOnClient(mc -> v.cosmicSky.set(false));
+		// The game tests start with clouds off; the previews follow your clouds setting.
+		ctx.runOnClient(mc -> {
+			mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.FANCY);
+			v.cosmicSky.set(false);
+		});
 		voidRow("sky_" + where + "_sunset", "Sky");
 		ctx.runOnClient(mc -> {
 			v.cosmicSky.set(true);
