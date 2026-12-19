@@ -72,6 +72,7 @@ public final class SkyPreview {
 	private @Nullable Shot lastShot;
 	/** A still: drawn once for a shot and size, then kept (tiles). */
 	private final boolean still;
+	private final PreviewAir air = new PreviewAir();
 
 	public SkyPreview() {
 		this(false);
@@ -88,6 +89,9 @@ public final class SkyPreview {
 		for (SkyPreview p : ALL) {
 			if (p.target != null && now - p.lastDrawn > 1_000_000_000L) {
 				p.free();
+			} else if (p.target != null && !p.still && p.lastShot != null) {
+				// The air moves with the game's ticks, like the world's.
+				p.air.tick(p.lastShot.atmosphere() != null ? p.lastShot.atmosphere() : Atmospheres.current());
 			}
 		}
 	}
@@ -184,7 +188,7 @@ public final class SkyPreview {
 				VoidSky.previewReact = false;
 			}
 			clouds(mc, shot, camera.pos);
-			wonders(mc, camera.pos);
+			wonders(mc, camera.pos, shot, view, projectionMatrix);
 		} finally {
 			modelView.popMatrix();
 			RenderSystem.restoreProjectionMatrix();
@@ -230,17 +234,24 @@ public final class SkyPreview {
 	}
 
 	/** The things high in the sky (crystals, wire shapes, rifts, starfall), drawn by their own code for this camera. */
-	private void wonders(Minecraft mc, Vec3 cam) {
+	private void wonders(Minecraft mc, Vec3 cam, Shot shot, Matrix4f view, Matrix4f projection) {
 		VoidSettings s = VoidSettings.INSTANCE;
-		if (!Visuals.on() || !(s.starfall.isOn() || s.skyCrystals.isOn() || s.skyShapes.isOn() || s.rift.isOn())) {
+		boolean sky = Visuals.on() && (s.starfall.isOn() || s.skyCrystals.isOn() || s.skyShapes.isOn() || s.rift.isOn());
+		boolean airborne = !still && air.any();
+		if (!sky && !airborne) {
 			return;
 		}
 		if (storage == null) {
 			storage = new net.minecraft.client.renderer.SubmitNodeStorage();
 		}
-		float t = VoidWorldFx.now();
-		storage.submitCustomGeometry(new com.mojang.blaze3d.vertex.PoseStack(), dev.mordo.kairo.cosmetics.Geo.glowType(),
-			(pose, b) -> VoidAmbient.drawSky(pose, b, cam, state, t, s));
+		if (sky) {
+			float t = VoidWorldFx.now();
+			storage.submitCustomGeometry(new com.mojang.blaze3d.vertex.PoseStack(), dev.mordo.kairo.cosmetics.Geo.glowType(),
+				(pose, b) -> VoidAmbient.drawSky(pose, b, cam, state, t, s));
+		}
+		if (airborne) {
+			air.submit(storage, shot.yaw(), shot.pitch(), view, projection);
+		}
 		net.minecraft.client.renderer.feature.FeatureRenderDispatcher dispatcher = mc.gameRenderer.featureRenderDispatcher();
 		try (net.minecraft.client.renderer.feature.FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(storage);
 			 com.mojang.renderpearl.api.commands.RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
@@ -298,6 +309,7 @@ public final class SkyPreview {
 			clouds.close();
 			clouds = null;
 		}
+		air.free();
 		fx.close();
 		lastShot = null;
 	}

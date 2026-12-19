@@ -121,27 +121,51 @@ public final class Atmospheres {
 		if (a == Atmosphere.NONE || !s.atmosphereParticles.isOn()) {
 			return;
 		}
+		air(a, k, new Air() {
+			@Override
+			public void spawn(ParticleOptions type, int count, double radius, double vx, double vy, double vz) {
+				Atmospheres.spawn(level, player, type, count, radius, vx, vy, vz);
+			}
+
+			@Override
+			public void low(ParticleOptions type, int count, double radius, double up) {
+				spawnLow(level, player, type, count, radius, up);
+			}
+		});
+	}
+
+	/** Where an atmosphere's air goes: the world (around you), or a sky preview's own particles. */
+	public interface Air {
+		/** {@code count} particles in the air within {@code radius}, moving at (vx, vy, vz). */
+		void spawn(ParticleOptions type, int count, double radius, double vx, double vy, double vz);
+
+		/** Particles near the ground, rising (embers). */
+		void low(ParticleOptions type, int count, double radius, double up);
+	}
+
+	/** One tick of what fills the air in {@code a} at strength {@code k}: the world and the sky previews both use this. */
+	public static void air(Atmosphere a, float k, Air to) {
 		switch (a) {
-			case BLIZZARD -> spawn(level, player, ParticleTypes.SNOWFLAKE, Math.round(70 * k), 18, 0.32, -0.18, 0.14);
+			case BLIZZARD -> to.spawn(ParticleTypes.SNOWFLAKE, Math.round(70 * k), 18, 0.32, -0.18, 0.14);
 			case GALAXY -> {
-				spawn(level, player, ParticleTypes.REVERSE_PORTAL, Math.round(4 * k), 14, 0, 0.01, 0);
-				spawn(level, player, ParticleTypes.END_ROD, Math.round(2 * k), 16, 0, 0.004, 0);
+				to.spawn(ParticleTypes.REVERSE_PORTAL, Math.round(4 * k), 14, 0, 0.01, 0);
+				to.spawn(ParticleTypes.END_ROD, Math.round(2 * k), 16, 0, 0.004, 0);
 			}
-			case BLOOD_MOON -> spawn(level, player, ParticleTypes.CRIMSON_SPORE, Math.round(14 * k), 16, 0, 0, 0);
+			case BLOOD_MOON -> to.spawn(ParticleTypes.CRIMSON_SPORE, Math.round(14 * k), 16, 0, 0, 0);
 			case INFERNO -> {
-				spawn(level, player, ParticleTypes.WHITE_ASH, Math.round(18 * k), 18, 0.02, -0.02, 0);
-				spawn(level, player, ParticleTypes.ASH, Math.round(14 * k), 18, 0, 0, 0);
-				spawnLow(level, player, ParticleTypes.SMALL_FLAME, Math.round(3 * k), 10, 0.06);
+				to.spawn(ParticleTypes.WHITE_ASH, Math.round(18 * k), 18, 0.02, -0.02, 0);
+				to.spawn(ParticleTypes.ASH, Math.round(14 * k), 18, 0, 0, 0);
+				to.low(ParticleTypes.SMALL_FLAME, Math.round(3 * k), 10, 0.06);
 			}
-			case SAKURA -> spawn(level, player, ParticleTypes.CHERRY_LEAVES, Math.round(10 * k), 16, 0, 0, 0);
+			case SAKURA -> to.spawn(ParticleTypes.CHERRY_LEAVES, Math.round(10 * k), 16, 0, 0, 0);
 			case TOXIC -> {
-				spawn(level, player, new DustParticleOptions(0x8CFF3A, 1.2f), Math.round(10 * k), 14, 0, 0.01, 0);
-				spawn(level, player, ParticleTypes.SPORE_BLOSSOM_AIR, Math.round(6 * k), 14, 0, 0, 0);
+				to.spawn(new DustParticleOptions(0x8CFF3A, 1.2f), Math.round(10 * k), 14, 0, 0.01, 0);
+				to.spawn(ParticleTypes.SPORE_BLOSSOM_AIR, Math.round(6 * k), 14, 0, 0, 0);
 			}
-			case ABYSS -> spawn(level, player, ParticleTypes.UNDERWATER, Math.round(40 * k), 14, 0, 0, 0);
+			case ABYSS -> to.spawn(ParticleTypes.UNDERWATER, Math.round(40 * k), 14, 0, 0, 0);
 			case SYNTHWAVE -> {
-				spawn(level, player, new DustParticleOptions(0xFF3DC8, 1.0f), Math.round(6 * k), 16, 0, 0.02, 0);
-				spawn(level, player, ParticleTypes.END_ROD, Math.round(2 * k), 16, 0, 0.004, 0);
+				to.spawn(new DustParticleOptions(0xFF3DC8, 1.0f), Math.round(6 * k), 16, 0, 0.02, 0);
+				to.spawn(ParticleTypes.END_ROD, Math.round(2 * k), 16, 0, 0.004, 0);
 			}
 			case STORM, NONE -> {
 			}

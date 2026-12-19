@@ -8,6 +8,7 @@
 		"BlockPlaceFxMixin",
 		"CloudRendererMixin",
 		"CloudTextureAccess",
+		"ParticleResourcesAccess",
 		"DeathScreenMixin",
 		"EndCrystalRendererMixin",
 		"EndGatewayMixin",

@@ -147,6 +147,9 @@ final class LookShots {
 		voidRow("sky_" + where + "_wonders", "Sky wonders");
 		ctx.runOnClient(mc -> v.atmosphere.set(dev.mordo.kairo.core.VoidSettings.Atmosphere.BLOOD_MOON));
 		voidRow("sky_" + where + "_atmosphere", "Atmosphere");
+		// The air: snow in a blizzard (only with a world).
+		ctx.runOnClient(mc -> v.atmosphere.set(dev.mordo.kairo.core.VoidSettings.Atmosphere.BLIZZARD));
+		voidRow("sky_" + where + "_air", "Atmosphere");
 		ctx.runOnClient(mc -> {
 			v.atmosphere.reset();
 			v.cosmicSky.reset();
