@@ -78,6 +78,31 @@ public final class SkyReact {
 	}
 
 	/** Four vectors for the sky shader: each ripple's direction and age (0..1, above 1: none), then colour, and the totem. */
+	/**
+	 * A sky preview's own: with {@code demo}, a ripple over where it looks ({@code yaw}), then the gold glow, every 5
+	 * seconds (the parts that are on; both when neither is). Without, nothing. The world's ripples stay the world's.
+	 */
+	static void writePreview(Std140Builder b, boolean demo, float yaw) {
+		VoidSettings s = VoidSettings.INSTANCE;
+		boolean both = !s.skyKillRipple.isOn() && !s.skyTotemGlow.isOn();
+		boolean ripple = demo && (both || s.skyKillRipple.isOn());
+		boolean glow = demo && (both || s.skyTotemGlow.isOn());
+		float t = testAge >= 0 ? testAge : (System.nanoTime() / 1_000_000L % 5000) / 1000f;
+		Vec3 dir = Vec3.directionFromRotation(0, yaw).add(0, 0.12, 0).normalize();
+		for (int i = 0; i < RIPPLES; i++) {
+			float k = i == 0 && ripple ? t / RIPPLE_LIFE : 2;
+			if (k > 1) {
+				b.putVec4(0, 1, 0, 2);
+			} else {
+				b.putVec4((float) dir.x, (float) dir.y, (float) dir.z, k);
+			}
+		}
+		int c = VoidColors.color(s.skyReactColor.get(), 0.3f, (System.nanoTime() / 1_000_000L % 3_600_000L) / 1000f);
+		b.putVec4(((c >> 16) & 0xFF) / 255f, ((c >> 8) & 0xFF) / 255f, (c & 0xFF) / 255f, 1);
+		float g = glow ? (t - (ripple ? 1.6f : 0)) / TOTEM_LIFE : 2;
+		b.putVec4(g < 0 || g > 1 ? -1 : g, VoidComfort.still() ? 1 : 0, 0, 0);
+	}
+
 	static void write(Std140Builder b) {
 		for (Ripple r : ALIVE) {
 			float k = r == null ? 2 : age(r.start()) / RIPPLE_LIFE;

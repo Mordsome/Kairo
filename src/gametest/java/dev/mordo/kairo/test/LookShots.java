@@ -100,7 +100,10 @@ final class LookShots {
 			v.cosmicSky.reset();
 			v.aurora.reset();
 		});
+		// Part way through the ripple, so the picture shows it.
+		ctx.runOnClient(mc -> dev.mordo.kairo.render.SkyReact.testAge = 0.9f);
 		voidRow("sky_" + where + "_reactive", "Reactive sky");
+		ctx.runOnClient(mc -> dev.mordo.kairo.render.SkyReact.testAge = -1);
 		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 	}
 

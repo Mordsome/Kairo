@@ -94,6 +94,9 @@ public final class VoidSky {
 	private static final long START = System.nanoTime();
 	/** A preview's own atmosphere while it draws (null: the one you picked), at full strength. */
 	static VoidSettings.@Nullable Atmosphere previewAtmosphere;
+	/** A preview playing Reactive sky's ripple and glow, and where it looks. */
+	static boolean previewReact;
+	static float previewYaw;
 	/** Automated screenshots can pin the sky's own clock (seconds; negative = real time). */
 	public static float testTime = -1;
 
@@ -278,6 +281,10 @@ public final class VoidSky {
 		if (!preview) {
 			Constellations.sky(sky.starAngle, stars && picture < 0.5f ? night * sky.rainBrightness : 0);
 		}
-		SkyReact.write(b);
+		if (preview) {
+			SkyReact.writePreview(b, previewReact, previewYaw);
+		} else {
+			SkyReact.write(b);
+		}
 	}
 }

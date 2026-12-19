@@ -539,7 +539,9 @@ public final class VoidVisualsPage extends PanelPage {
 			if (key != null && (sv.name().equals("Sky wonders") || sv.name().equals("Reactive sky"))) {
 				String picture = dev.mordo.kairo.gui.pictures.VoidPictures.row(key);
 				dev.mordo.kairo.render.SkyPreview live = new dev.mordo.kairo.render.SkyPreview();
-				sv.art = (g, x, y, w, h, a) -> live.draw(g, dev.mordo.kairo.render.SkyPreview.Shot.NIGHT, x, y, w, h, VisualCard.ART_RADIUS, a, picture);
+				dev.mordo.kairo.render.SkyPreview.Shot shot = sv.name().equals("Reactive sky") ? dev.mordo.kairo.render.SkyPreview.Shot.REACT
+					: dev.mordo.kairo.render.SkyPreview.Shot.NIGHT;
+				sv.art = (g, x, y, w, h, a) -> live.draw(g, shot, x, y, w, h, VisualCard.ART_RADIUS, a, picture);
 			} else if (key != null && sv.scene == null) {
 				String picture = dev.mordo.kairo.gui.pictures.VoidPictures.row(key);
 				sv.art = (g, x, y, w, h, a) -> dev.mordo.kairo.gui.pictures.Pictures.draw(g, picture, x, y, w, h, VisualCard.ART_RADIUS, a);

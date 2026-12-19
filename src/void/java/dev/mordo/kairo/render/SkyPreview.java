@@ -38,12 +38,18 @@ import java.util.List;
  */
 public final class SkyPreview {
 	/** What a preview looks at: time of day (0 noon, 0.25 sunset, 0.5 midnight, 0.75 sunrise), where it looks, its mood. */
-	public record Shot(float day, float yaw, float pitch, VoidSettings.@Nullable Atmosphere atmosphere) {
+	public record Shot(float day, float yaw, float pitch, VoidSettings.@Nullable Atmosphere atmosphere, boolean react) {
 		public static final Shot NIGHT = new Shot(0.5f, 160, -32, null);
 		public static final Shot SUNSET = new Shot(0.235f, 90, -8, null);
+		/** Reactive sky: the night, with a kill ripple and the totem's glow playing on a loop. */
+		public static final Shot REACT = new Shot(0.5f, 160, -24, null, true);
+
+		public Shot(float day, float yaw, float pitch, VoidSettings.@Nullable Atmosphere atmosphere) {
+			this(day, yaw, pitch, atmosphere, false);
+		}
 
 		public Shot with(VoidSettings.@Nullable Atmosphere atmosphere) {
-			return new Shot(day, yaw, pitch, atmosphere);
+			return new Shot(day, yaw, pitch, atmosphere, react);
 		}
 	}
 
@@ -168,11 +174,14 @@ public final class SkyPreview {
 			camera.fogData.color = new Vector4f(skyColor, 1);
 			camera.fogData.renderDistanceEnd = 256;
 			VoidSky.previewAtmosphere = shot.atmosphere();
+			VoidSky.previewReact = shot.react();
+			VoidSky.previewYaw = shot.yaw();
 			try {
 				VoidSky.draw(fx, target.getColorTextureView(), target.getDepthTextureView(), target.getDepthTextureView(), w, h, camera,
 					new Matrix4f(projectionMatrix), state, true);
 			} finally {
 				VoidSky.previewAtmosphere = null;
+				VoidSky.previewReact = false;
 			}
 			clouds(mc, shot, camera.pos);
 			wonders(mc, camera.pos);
