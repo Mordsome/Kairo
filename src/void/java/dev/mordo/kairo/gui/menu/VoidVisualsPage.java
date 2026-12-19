@@ -1060,6 +1060,11 @@ public final class VoidVisualsPage extends PanelPage {
 		presetsView.testNewPreset();
 	}
 
+	/** For the tours: the Presets page's tab and picked card. */
+	public String presetState() {
+		return presetsView.testState();
+	}
+
 	private boolean searching() {
 		return !search.text().isBlank();
 	}
@@ -1664,6 +1669,12 @@ public final class VoidVisualsPage extends PanelPage {
 			return true;
 		}
 		return false;
+	}
+
+	@Override
+	public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		boolean across = searching() || onlyOn;
+		return !across && group == Group.PRESETS && host.focused() == null && presetsView.keyPressed(event);
 	}
 
 	@Override

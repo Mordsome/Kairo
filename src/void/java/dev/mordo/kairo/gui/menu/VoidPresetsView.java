@@ -905,6 +905,88 @@ final class VoidPresetsView {
 		}
 	}
 
+	/**
+	 * Keys: the arrows move between cards, Tab (Shift+Tab back) switches between Effect levels, Moods and Yours,
+	 * Enter uses the picked preset. The narrator says each one.
+	 */
+	boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+		if (renaming) {
+			return false;
+		}
+		List<Preset> list = presets(tab);
+		if (event.isCycleFocus()) {
+			tab = Tab.values()[Math.floorMod(tab.ordinal() + (event.hasShiftDown() ? -1 : 1), Tab.values().length)];
+			cardScroll.reset();
+			detailScroll.reset();
+			deleteArmedUntil = 0;
+			dev.mordo.kairo.sound.UiSounds.hover();
+			Preset p = selected();
+			say(tab.label + " tab" + (p == null ? ", no presets yet" : ", " + spoken(p)));
+			return true;
+		}
+		if (list.isEmpty()) {
+			return false;
+		}
+		int at = Math.clamp(picked.getOrDefault(tab, 0), 0, list.size() - 1);
+		int to = at;
+		switch (event.key()) {
+			case InputConstants.KEY_LEFT -> to = at - 1;
+			case InputConstants.KEY_RIGHT -> to = at + 1;
+			case InputConstants.KEY_UP -> to = at - 2;
+			case InputConstants.KEY_DOWN -> to = at + 2;
+			default -> {
+				if (event.isConfirmation()) {
+					Preset p = list.get(at);
+					p.apply();
+					VoidPresetStore.used(kindId(), p.name());
+					dev.mordo.kairo.sound.UiSounds.click();
+					say("Using " + p.name());
+					return true;
+				}
+				return false;
+			}
+		}
+		to = Math.clamp(to, 0, list.size() - 1);
+		if (to != at) {
+			picked.put(tab, to);
+			deleteArmedUntil = 0;
+			detailScroll.reset();
+			dev.mordo.kairo.sound.UiSounds.hover();
+			// Keep the card in view.
+			if (!cards.isEmpty()) {
+				Card c = cards.get(Math.min(to, cards.size() - 1));
+				float rowH = c.h + 12;
+				float top = (to / 2) * rowH;
+				float view = gridBottom - gridTop;
+				if (top < cardScroll.value()) {
+					cardScroll.jumpTo(top);
+				} else if (top + rowH > cardScroll.value() + view) {
+					cardScroll.jumpTo(top + rowH - view);
+				}
+			}
+		}
+		say(spoken(list.get(to)));
+		return true;
+	}
+
+	/** "Night out, mood, in use: Starfall, aurora..." for the narrator. */
+	private String spoken(Preset p) {
+		return p.name() + ", " + p.kind().toLowerCase(java.util.Locale.ROOT) + (p.inUse() ? ", in use" : "") + ". " + p.line()
+			+ ". Enter uses it.";
+	}
+
+	private static void say(String text) {
+		var narrator = net.minecraft.client.Minecraft.getInstance().getNarrator();
+		if (narrator.isActive()) {
+			narrator.saySystemNow(net.minecraft.network.chat.Component.literal(text));
+		}
+	}
+
+	/** For the tours: "MOODS:1", the tab and the picked card. */
+	String testState() {
+		return tab.name() + ":" + picked.getOrDefault(tab, 0);
+	}
+
 	/** For the tours: which tab and card. */
 	void show(int tabIndex, int card) {
 		tab = Tab.values()[tabIndex];

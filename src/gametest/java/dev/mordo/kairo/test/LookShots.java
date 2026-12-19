@@ -193,6 +193,25 @@ final class LookShots {
 	private void presets() {
 		presetPage("presets_levels", 0, 2);
 		presetPage("presets_moods", 1, 1);
+		// Keys: right and down move between cards, Tab goes to the next tab.
+		ctx.runOnClient(mc -> {
+			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
+			mc.gui.setScreen(screen);
+			((dev.mordo.kairo.gui.menu.VoidVisualsPage) screen.visualsPage()).showPreset(0, 0);
+		});
+		ctx.waitTicks(20);
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RIGHT);
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN);
+		ctx.waitTicks(2);
+		String moved = ctx.computeOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).presetState());
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_TAB);
+		ctx.waitTicks(2);
+		String tabbed = ctx.computeOnClient(mc -> ((dev.mordo.kairo.gui.menu.VoidVisualsPage) ((MenuScreen) mc.gui.screen()).visualsPage()).presetState());
+		Kairo.LOGGER.info("CHECK presets keys: after right and down {}, after Tab {}", moved, tabbed);
+		if (!moved.equals("LEVELS:3") || !tabbed.startsWith("MOODS:")) {
+			throw new AssertionError("Presets keys: " + moved + ", " + tabbed);
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(null));
 		ctx.runOnClient(mc -> {
 			MenuScreen screen = MenuScreen.openOn(MenuScreen::visualsPage, null);
 			mc.gui.setScreen(screen);
