@@ -18,9 +18,9 @@ with one accent colour you pick (violet by default) and no glass; it has the sam
 What it adds is in the game itself, every part of it switchable in Visuals:
 
 - **Visuals panel (since 0.5.0):** a list of compact rows (icon, name, switch, heart) beside the detail of the one you
-  pick: its picture, what it does in full, and its options. Groups: Favourites, Presets (a gallery of pictures, with
-  Copy my look and Paste a look), Combat, Hand, World, Sky, You and Screen, then Client → Interface as one page with
-  sections (Colours or Theme, Ring, HUD, Menus, Size, Motion, and a section for each addon tab). Related visuals share
+  pick: its picture, what it does in full, and its options. Groups: Favourites, Presets (see below), Combat, Hand,
+  World, Sky, You and Screen, then **Colours, ring and menus**, which opens Look (since 0.5.0 the theme, the ring,
+  the HUD's look, menus, size and motion live there, in both editions). Related visuals share
   one row (38 rows): Hit effects, Hit feel, Kills, Crystals, Weapon light, Held item, Ambient lights, Block effects,
   Sky, Sky wonders, Aura, Movement effects, Lens and Motion each have one switch for the whole row (on while any part
   is on; off and on again brings back the same parts) and a switch or style picker per part in the detail. Atmosphere
@@ -63,8 +63,17 @@ What it adds is in the game itself, every part of it switchable in Visuals:
     you. Hidden in first person unless you turn that on.
   - **Comfort:** Fewer flashes turns bursts and the shatter into fades; Reduce motion takes away the screen warp and rolling
     waves; PvP mode hides the companion and afterimages and keeps the rest small.
-- **Presets:** a whole look in one click (accent, atmosphere, HUD style, how round corners are, crystal style):
-  Void, Frostbite, Hellfire, Nebula, Sakura, Retrowave, Abyssal, Venom, Bloodline, Thunder and Clean.
+- **Presets page** (Visuals → Presets, since 0.5.0): three tabs of picture cards.
+  - **Effect levels:** Low, Medium, High and Insane, the same as the buttons at the top of Visuals.
+  - **Moods:** Void, Frostbite, Hellfire, Nebula, Sakura, Retrowave, Abyssal, Venom, Bloodline, Thunder and Clean:
+    the theme (in Look → Themes) with its atmosphere and crystal style.
+  - **Yours:** New preset saves every visual as you have it now, with a picture of your screen. Rename it, update it
+    from what you have on, retake its picture, share it as a code (`KPRESET1-…`; Paste a code takes one, or a look
+    code) or delete it (click twice).
+  - Each preset lists what it changes (on in your colour, off struck through, what it leaves as yours dim). **Use this
+    preset**, **Copy to Yours**, or **Hold to try**: the menu fades, the world shows the preset while you hold, and
+    letting go puts every setting back exactly (even if the game closes while you hold).
+  - Keys: the arrows move between cards, Tab switches tabs, Enter uses one; the narrator reads each card.
 - **Crystals:** end crystals as Prism (glowing glass with orbiting rings), Void core, Plasma or Hologram, and a pop of
   light, a ring and a ripple when one explodes.
 - **Visuals on / off:** the Effects segment on the ring, the J key or the switch at the top of Visuals turns every
@@ -151,8 +160,8 @@ New in 0.3.0, all drawn with Kairo's own geometry and shaders (no vanilla partic
 
 Void keeps its own settings (`config/kairo-void`). Both jars use the mod id `kairo`, so install one or the other.
 
-Mod colours that use the accent (HUD values, hotbar selection, cape) follow it until you pick your own; Visuals →
-Theme → **Accent on every mod** makes every mod colour use it, and each mod's own **Follow theme colours** does the
+Mod colours that use the accent (HUD values, hotbar selection, cape) follow it until you pick your own; Look →
+Colour → **Accent on every mod** makes every mod colour use it, and each mod's own **Follow theme colours** does the
 same for just that mod (both editions). See [Theme and wallpaper colours](#theme-and-wallpaper-colours).
 
 ## Photosensitivity warning
@@ -165,7 +174,7 @@ confusion.
 
 The first-run setup shows this warning and lets you pick **Fewer flashes**, which tones down every flash: explosion
 and hit flashes, lightning (storms and the lightning kill effect), the totem blast, the hologram crystal's flicker and
-the low-health beat. You can change it any time (Visuals → Motion, or Visuals → Interface → Motion in Kairo Void), together
+the low-health beat. You can change it any time (Look → Size and motion; before 0.5.0 Visuals → Motion), together
 with **Reduce motion**.
 
 ## The first start
@@ -201,8 +210,15 @@ section; in Kairo Void, beside the list). Only one runs at a time, only while yo
   turn the scenes that turn.
 - **2D previews**: Hotbar and Saturation show your real HUD, zoomed in. Chat shows a few sample lines in a chat box
   of its own, with your timestamps, stacking and background (your real chat is never touched). Inventory shows your
-  inventory with the glass panel. Kairo Void's Interface shows your whole HUD (HUD, Size) and switches flipping at
-  your animation speed (Motion). The sky and atmosphere pictures move.
+  inventory with the glass panel. Look shows your whole HUD (HUD, Size and motion) and a sample menu (Menus).
+- **Live sky** (Kairo Void, since 0.5.0): Sky, Sky wonders, Reactive sky and Atmosphere show the real sky, drawn by
+  the same code as in the world for a camera of their own: Minecraft's sky and clouds, the Void sky, crystals, shapes,
+  rifts and starfall, at night by default (the Day / Night chip switches). With a world, an atmosphere's air shows too
+  (snow, ash and embers, petals, spores), in a particle list of the preview's own. Reactive sky plays its kill ripple
+  and totem glow on a loop (Try it plays them in the world). A change shows straight away. It draws at most 30 times
+  a second at its own size, follows the quality level, and is freed a second after it leaves the screen; if it ever
+  fails it shows the picture test's sky picture and says so once in the log. Atmosphere tiles are still frames from
+  the same renderer (None, then a 3 × 3 grid).
 - **Peek** (colour filter, bloom, vignette, grain, cinema bars, colour fringes, motion blur, low health, Fullbright,
   Time and Weather Changer; in Kairo Void also Totem blast, Hit feel and Kills): hold it, or drag one of the
   effect's sliders, and the menu fades away to show the real effect on the world. While you hold it, Low health
@@ -287,12 +303,11 @@ a tile grid per category. Cosmetics are drawn only on your own player, on your s
 - **Bloom:** the bright parts of the picture (sky, fire, lava, lamps, glowing effects) are blurred wide and added back,
   so light bleeds softly. **Motion blur** can follow how fast you turn ("Blur only when turning", on by default), so
   standing still stays sharp.
-- **Share look** (Visuals → Share look, or the Presets group in Kairo Void): **Copy my look** puts one code with your
+- **Share look** (Look → Share look): **Copy my look** puts one code with your
   colours, buttons and every visual on the clipboard; **Paste a look** wears a code a friend sent. Keybinds, HUD
   positions and anything personal are never in it.
-- **Living ring and living menus** (both editions, Visuals → Ring and Menus): the ring breathes, lights orbit it and
-  the centre pulses; drifting light moves behind the menus. **Panel edge light** (Visuals → Menus, or Interface in
-  Kairo Void) is the short light running along the top edge of big panels, with its own switch.
+- **Living ring and living menus** (both editions, Look → Ring and corners, and Look → Menus): the ring breathes,
+  lights orbit it and the centre pulses; drifting light moves behind the menus. **Panel edge light** (Look → Menus) is the short light running along the top edge of big panels, with its own switch.
 
 ## Colours
 
@@ -307,7 +322,7 @@ Like Material You on Android, the client can take its colours from your main men
 - **Swatches:** with a custom image, GIF (its first frame) or panorama as the background, Kairo reads 4 to 6 colours
   from it (the picture is shrunk, its colours grouped, and each group scored by how much of the picture it covers and
   how colourful it is; near-greys only count when the whole picture is grey). Minecraft's panorama and Kairo Void's
-  space scene have built-in palettes. They show in Visuals → Theme (Kairo Void: Interface → Colours, or Theme with a theme addon), in
+  space scene have built-in palettes. They show in Look → Colour, in
   the background picker of the main menu settings, and in the first-run colour step. Click one to make it your theme
   colour. Colours are read once per picture in the background, never every frame.
 - **Use wallpaper colours:** the theme colour follows your background: change the wallpaper and the client changes
@@ -324,10 +339,37 @@ Like Material You on Android, the client can take its colours from your main men
   off "Use wallpaper colours" so their colours stay.
 - Profiles from 0.1.0 keep exactly the look they had: the tints start off there (one switch turns them on).
 
+## Look
+
+Since 0.5.0, everything about how Kairo looks is on one page, **Look** (on the ring, where Settings was; Settings moved
+to a corner). In both editions:
+
+- **Themes:** a whole look in one click, from real pictures. Kairo has its own; Kairo Void has 11 (Void, Frostbite,
+  Hellfire and the rest); each pair of a menu look and HUD look from an addon is a theme too. A theme keeps the
+  changes you make to it; **Undo** puts back what you had before a pick, **Reset** takes the theme as it comes, and
+  "Your look right now" says which theme you wear and whether you changed it.
+- **Colour:** your colour, named swatches, wallpaper colours and the tints.
+- **Wallpaper:** the main menu's style and background.
+- **Ring and corners:** the real ring drawn small with the ring screen's corners around it. Drag a section onto the
+  ring (3 to 8, number keys follow the order), into a corner, or to Hidden; or click one (or Tab to it and press
+  Enter) for a menu of where it can go. The ring style (Glass, Flat or Outline; an addon theme draws its own), the
+  living ring, and the corner buttons' backgrounds and icons.
+- **Menus:** a live sample of a menu; panel style, glass, corners and borders; buttons; the **font** (Outfit,
+  Pixelify or Minecraft's); Minecraft's own menus and the pause buttons; menu sounds.
+- **HUD:** how every HUD mod looks, with your whole HUD in small.
+- **Size and motion:** menu, main menu and HUD size, animation speed, Reduce motion and Fewer flashes.
+- **Share look:** Copy my look and Paste a look.
+- A page for each addon's tab (Kairo 98's, say). Search in Mods and the Command Bar find Look's settings too.
+
+**Corner buttons:** the ring screen shows sections in its corners too (Settings and Screenshots top left, Waypoints and
+Emotes top right, Profiles bottom left, by default). They fade in with the ring, Tab moves through them, Enter opens
+one, and the narrator says each. A ring you made yourself before 0.5.0 stays as it was: Look and every section not on
+it go to the corners, so nothing is lost. A profile with "Client fonts" off gets Minecraft's font.
+
 ## Ring menu
 
-Visuals → Ring picks what the Right Shift ring shows: 3 to 8 of Mods, Settings, PvP Mode, Visuals, Layout,
-Cosmetics, Waypoints, Emotes, PvP options and Screenshots, with a live preview. Number keys follow the order.
+Look → Ring and corners picks what the Right Shift ring shows: 3 to 8 of Mods, Look, Settings, PvP Mode, Visuals,
+Layout, Cosmetics, Waypoints, Emotes, PvP options, Profiles and Screenshots. Number keys follow the order.
 
 **Settings → Keybinds** lists every key under headers (Menus, Visuals, Cosmetics, then one per mod). A key used for
 two things is marked on both, saying what else uses it. In Kairo Void the HUD stays hidden behind the ring and
@@ -339,7 +381,7 @@ Minecraft's red Mojang loading screen is replaced by a deep navy one with the Ka
 
 ## Main menu
 
-Kairo replaces the title screen (Visuals → Menus → "Client main menu" turns it off). Styles (gear on the main
+Kairo replaces the title screen (Look → Wallpaper → "Client main menu" turns it off). Styles (gear on the main
 menu, or the welcome setup): Kairo, Dock, Orbit, **Custom** and Minecraft. The settings only show what the chosen style
 uses (button order and cards are Kairo-only). **Custom** is your own home screen made of widgets on a 12x8 grid: clock,
 client name, buttons (any menu entry, as a bar or a square), recent worlds, servers you pick, one big server, your skin in
@@ -354,9 +396,9 @@ the corner to resize, x to remove, the gear for options, **Add widget** for more
 - **Multiplayer** (view as List, Compact or Tiles; the eye hides server addresses, handy when streaming): your servers with their icon, coloured MOTD, signal bars and player count; Join, Edit, Delete,
   Add server, Direct connect and Refresh (F5).
 - Every other Minecraft menu (options, world creation, pause menu...) gets rounded dark-glass buttons, text fields,
-  sliders, checkboxes and scrollbars (Visuals → Menus → "Restyle other menus").
-- Soft menu sounds, generated by the client (Visuals → Menus → "Menu sounds", 0% = off).
-- **Buttons** (Visuals → Buttons, with a live preview you can click): corner radius (0 = square), animated buttons
+  sliders, checkboxes and scrollbars (Look → Menus → "Restyle other menus").
+- Soft menu sounds, generated by the client (Look → Menus → "Menu sounds", 0% = off).
+- **Buttons** (Look → Menus, with a live sample you can click): corner radius (0 = square), animated buttons
   (they fade and slide in when a menu opens, and the hover highlight fades in and out), hover glow, outline, button
   colour, and a click effect: Ripple, Pop, Shine, Rainbow, Sparks, Shockwave or Confetti (the last three fly over
   the screen, so they still play when the click opens another menu).
@@ -367,7 +409,7 @@ the corner to resize, x to remove, the gear for options, **Add widget** for more
     own panorama (a folder with panorama_0 … panorama_5). **+** adds one through the system file/folder dialog;
     files live in `config/kairo/backgrounds`. Darken, Blur and Slow pan (images drift and zoom slowly).
     A custom background starts loading at launch and fades in from black; Minecraft's panorama never flashes first.
-- **Hide extra pause buttons** (Visuals → Menus): removes the small icon row in the pause menu; the top buttons
+- **Hide extra pause buttons** (Look → Menus): removes the small icon row in the pause menu; the top buttons
   move down so Options and Save and Quit stay exactly where they were.
 
 ## Your own totem and sounds
@@ -453,15 +495,15 @@ The official ones live in [Mordsome/KairoAddons](https://github.com/Mordsome/Kai
 [Kairo Launcher](https://github.com/Mordsome/KairoLauncher) (choose for each whether it is for Kairo, Kairo Void or
 both), or by hand: put the addon's jar in `mods` next to Kairo.
 
-- **Themes** (Visuals → Theme; Kairo Void: Visuals → Interface → Theme): with an addon that adds themes, every theme
-  is shown as a picture drawn by the theme itself (a menu panel with a button, part of the ring, a HUD box); click one
+- **Themes** (Look → Themes; before 0.5.0 Visuals → Theme): with an addon that adds themes, every theme is a card
+  with a real picture the addon ships (or, without one, a scene drawn by the theme itself); click one
   and the main menu, the pause menu, the ring, every Kairo menu and control, and the HUD all take it on. Kairo's own
   (glass, or Kairo Void's flat grey) is always the first picture. A theme you have just installed is switched on once;
   after that the choice is yours. The theme's own options follow the pictures. The official **Themes** addon has
   Glass, Minimal, Retro and Neon; Plastic Menus is a theme for the menus only.
-- **Right Shift opens** (Visuals → Ring; Kairo Void: Visuals → Interface → Ring; since 0.4.0): with an addon
-  that adds a home menu, Right Shift opens it instead of the ring, and Back in every page leads there. The official
-  **Command Bar** is a search bar: your ring sections sit under it as big numbered tiles (1-8 open them), and typing
+- **Right Shift opens** (Look → Ring and corners; since 0.4.0): with an addon that adds a home menu, Right Shift
+  opens it instead of the ring, and Back in every page leads there. The official **Command Bar** is a search bar: your
+  ring sections and the corners' sit under it as big numbered tiles (1-9 open them), and typing
   finds pages, mods and their settings as you type. Arrows and Enter open a result, Tab (or a right-click) switches a
   mod on or off, Esc clears the search and then closes. It follows your theme.
 - **Kairo 98** (an addon, since 0.4.0): picked like any theme, it turns everything into a late-90s desktop: grey

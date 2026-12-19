@@ -242,12 +242,36 @@ above count as controls; without a world the Atmosphere preview has no particles
 - [x] L4 Themes: built in (Kairo 1, Void 11), addon pairs, edits kept per theme, Undo, Reset, Your look right now
 - [x] L5 Corner buttons on the ring screen (keys, narrator, fade); HomeMenu.Context.corners()
 - [x] L6 Look → Ring and corners: the real ring drawn small, drag and drop, the Enter menu, Hidden tray
-- [ ] L7 Live sky preview (Void): own camera and target, Day / Night, Try it, fallback, cost; still tiles
-  - Done: Minecraft's sky + Void's sky pass + sky shapes, 30 fps cap, freed after 1 s, still tiles, fallback.
-  - Still to do: clouds and air particles in the preview; Reactive sky's ripple only shows with Try it.
+- [x] L7 Live sky preview (Void): own camera and target, Day / Night, Try it, fallback, cost; still tiles
+  - Minecraft's sky and clouds (a cloud renderer of its own, Void's cloud style), Void's sky pass, sky shapes, 30 fps
+    cap, freed after 1 s, still tiles, fallback. Air from `Atmospheres.air` in a particle engine of its own (with a
+    world). Reactive sky's preview loops its ripple and glow.
+  - Not in the preview: Storm's rain streaks and lightning bolts (they are the world's weather and entities, not
+    particles); the Storm preview shows its sky.
 - [x] L8 Atmosphere: None row + 3 × 3; no lone tile in any Void picker
 - [x] L9 Presets page (Void): one levels list, Moods, Yours (file, picture, codes KPRESET1-), Hold to try
-- [ ] L10 Picture test: theme cards, sky-only views, levels and moods; old pictures deleted
-- [ ] L11 KairoAddons: SPEC.md, catalogue texts, theme pictures, each addon checked with Look and corners
-- [ ] L12 Update050Tour, migration tests, GPU memory over 50 opens, keys and narrator, FEATURES, release notes,
+- [x] L10 Picture test: theme cards, sky-only views, levels and moods; old pictures deleted
+- [x] L11 KairoAddons: SPEC.md, catalogue texts, theme pictures, each addon checked with Look and corners
+- [x] L12 Update050Tour, migration tests, GPU memory over 50 opens, keys and narrator, FEATURES, release notes,
   test matrix
+
+Look test matrix (2026-12-19, both editions unless marked):
+
+| Check | Result |
+|---|---|
+| `./gradlew build` (with checkPictures) | passes |
+| `runClientGameTest`, Kairo and Kairo Void | pass |
+| Update050Tour and LookShots (all parts) | pass, screenshots looked at |
+| Migration: old default ring, own ring, Client fonts off, Look notice, colour, v3 + backup | pass |
+| Sky previews holding textures after 50 opens (Void) | 0 |
+| Hold to try puts every setting back, trying file gone (Void) | pass |
+| Presets keys: arrows, Tab, Enter (Void) | pass |
+| A full corner refuses a seventh section | pass |
+| Addon theme cards shot into the addons (Glass, Minimal, Retro, Neon, Plastic, Kairo 98) | done |
+| Kairo 98: Start menu has the ring's and the corners' sections; no corners on its taskbar | pass |
+| Command Bar: tiles and search find every section, corners too | pass |
+| Themes and Plastic Menus: corner buttons in their style; Ring style says it comes from the theme | pass |
+| KairoAddons `./gradlew catalogue` (7 addons) | passes |
+
+Known: Pixelify's word gaps are small; High and Insane level pictures look alike. Kairo 98 needs a picture run of its
+own (it doesn't go with the other look addons).

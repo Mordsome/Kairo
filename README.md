@@ -43,7 +43,7 @@ Kairo replaces the title screen with one of five styles: **Kairo** (glass rows a
 
 ## ✦ Colours from your wallpaper
 
-Like Material You on Android: pick any image, GIF or panorama as your main menu background and Kairo reads its colours. Click a swatch in *Visuals → Theme* (or switch on **Use wallpaper colours** to follow your background) and the whole client takes it on: buttons, toggles and the ring in the main colour, panels in a dark tone of it, text in a very light tint. Each tint has its own switch and strength, every mod can follow the theme or keep its own colours, and text always stays readable (WCAG 4.5:1). Look codes carry your colours, never your picture.
+Like Material You on Android: pick any image, GIF or panorama as your main menu background and Kairo reads its colours. Click a swatch in *Look → Colour* (or switch on **Use wallpaper colours** to follow your background) and the whole client takes it on: buttons, toggles and the ring in the main colour, panels in a dark tone of it, text in a very light tint. Each tint has its own switch and strength, every mod can follow the theme or keep its own colours, and text always stays readable (WCAG 4.5:1). Look codes carry your colours, never your picture.
 
 ## ✦ Your HUD, your way
 
@@ -63,7 +63,7 @@ Visuals and mods show a **live preview** at the top of their settings, drawn by 
 <p align="center"><img src="docs/effects.png" alt="Hit particles, kill effects, trails and item physics" width="100%"></p>
 
 > [!TIP]
-> **Share your look.** *Visuals → Share look → Copy my look* turns your whole style into one code a friend can paste. Keybinds and HUD positions never go in it.
+> **Share your look.** *Look → Share look → Copy my look* turns your whole style into one code a friend can paste. Keybinds and HUD positions never go in it.
 
 ## ✦ Cosmetics & emotes
 
