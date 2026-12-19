@@ -32,8 +32,11 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("pages", "ring", "map", "sky", "font", "presets") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "presets") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
+		if (parts.contains("migration")) {
+			migration();
+		}
 		if (sky) {
 			skyRows("noworld");
 		}
@@ -70,6 +73,55 @@ final class LookShots {
 				gpuMemory();
 			}
 		}
+	}
+
+	/**
+	 * Profiles from before 0.5.0 (config v2): the old default ring gets the new one with Settings in a corner; a ring
+	 * the player made stays exactly as it was, with Look and the rest in the corners; "Client fonts" off becomes the
+	 * Minecraft font; Look's notice shows once; the colour stays; the old file is kept as a backup.
+	 */
+	private void migration() {
+		ctx.runOnClient(mc -> {
+			try {
+				Path dir = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("kairo").resolve("profiles");
+				Files.createDirectories(dir);
+				ClientSettings s = ClientSettings.INSTANCE;
+				Files.writeString(dir.resolve("mig050a.json"), """
+					{"configVersion": 2, "pvpMode": false, "holders": {
+					  "client": {"settings": {"onboarded": true, "accent": "#FF55AAFF", "ring_segments": "%s", "custom_fonts": false}}}}""".formatted(RingSection.OLD_DEFAULT));
+				dev.mordo.kairo.core.config.ConfigManager.switchProfile("mig050a");
+				boolean ringOk = s.ringSegments.get().equals(RingSection.DEFAULT) && s.ringCorners.get().equals(RingCorners.DEFAULT);
+				boolean fontOk = s.menuFont.get() == ClientSettings.MenuFont.MINECRAFT;
+				boolean noticeOk = !s.lookNoticeShown.isOn();
+				boolean accentOk = s.accent.getNormal() == 0xFF55AAFF;
+				String saved = Files.readString(dir.resolve("mig050a.json"));
+				boolean savedOk = saved.contains("\"configVersion\": 3");
+				boolean backupOk = Files.exists(dir.resolve("mig050a.json.v2-backup"));
+				Kairo.LOGGER.info("CHECK migration 0.5.0 old default ring: ring {} corners {} -> {}, Minecraft font {}, Look notice to show {}, colour kept {}, saved as v3 {}, backup {}",
+					s.ringSegments.get(), s.ringCorners.get(), ringOk, fontOk, noticeOk, accentOk, savedOk, backupOk);
+
+				String own = "MODS,PVP,VISUALS,COSMETICS";
+				Files.writeString(dir.resolve("mig050b.json"), """
+					{"configVersion": 2, "pvpMode": false, "holders": {
+					  "client": {"settings": {"onboarded": true, "ring_segments": "%s"}}}}""".formatted(own));
+				dev.mordo.kairo.core.config.ConfigManager.switchProfile("mig050b");
+				boolean ownOk = s.ringSegments.get().equals(own) && s.ringCorners.get().equals(RingCorners.forOwnRing(own))
+					&& s.ringCorners.get().startsWith("LOOK") && s.ringCorners.get().contains("SETTINGS");
+				boolean fontKept = s.menuFont.get() != ClientSettings.MenuFont.MINECRAFT;
+				Kairo.LOGGER.info("CHECK migration 0.5.0 own ring: ring {} corners {} -> {}, font not changed {}", s.ringSegments.get(), s.ringCorners.get(), ownOk, fontKept);
+
+				dev.mordo.kairo.core.config.ConfigManager.switchProfile("default");
+				for (String name : List.of("mig050a", "mig050b")) {
+					dev.mordo.kairo.core.config.ConfigManager.deleteProfile(name);
+					Files.deleteIfExists(dir.resolve(name + ".json.v2-backup"));
+				}
+				if (!(ringOk && fontOk && noticeOk && accentOk && savedOk && backupOk && ownOk && fontKept)) {
+					throw new AssertionError("0.5.0 migration");
+				}
+			} catch (java.io.IOException ex) {
+				throw new java.io.UncheckedIOException(ex);
+			}
+		});
 	}
 
 	private void shot(String name, java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> screen) {
