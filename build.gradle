@@ -160,6 +160,14 @@ dependencies {
 
 	// Sodium (PolyForm Shield): runtime-only for ./gradlew runClient. Never shaded, never jar-in-jar.
 	runtimeOnly "maven.modrinth:sodium:${project.sodium_version}"
+
+	// Unit tests for code that needs no running game (the updater): ./gradlew test, also part of ./gradlew build.
+	testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+	useJUnitPlatform()
 }
 
 processResources {

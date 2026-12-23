@@ -219,17 +219,17 @@ final class Update020Tour {
 	private void updateChecks(ClientGameTestContext ctx) {
 		ctx.runOnClient(mc -> {
 			String json = """
-				{"tag_name":"v0.3.1","draft":false,"prerelease":false,"html_url":"https://github.com/Mordsome/Kairo/releases/tag/v0.3.1",
+				[{"tag_name":"v0.3.1","draft":false,"prerelease":false,"html_url":"https://github.com/Mordsome/Kairo/releases/tag/v0.3.1",
 				 "body":"# Kairo 0.3.1\\n\\n**Bold** and [a link](https://example.com) and `code`.\\n- one\\n- two",
 				 "assets":[
 				  {"name":"kairo-0.3.1.jar","size":123,"browser_download_url":"https://github.com/Mordsome/Kairo/releases/download/v0.3.1/kairo-0.3.1.jar"},
 				  {"name":"kairo-void-0.3.1.jar","size":124,"browser_download_url":"https://github.com/Mordsome/Kairo/releases/download/v0.3.1/kairo-void-0.3.1.jar"},
 				  {"name":"SHA256SUMS.txt","size":200,"browser_download_url":"https://github.com/Mordsome/Kairo/releases/download/v0.3.1/SHA256SUMS.txt"},
-				  {"name":"kairo-0.3.1.jar","size":1,"browser_download_url":"https://evil.example/kairo-0.3.1.jar"}]}""";
-			var normal = UpdateChecker.parse(json, "0.2.0", false);
-			var voidOne = UpdateChecker.parse(json, "0.2.0", true);
-			var same = UpdateChecker.parse(json, "0.3.1", false);
-			var newer = UpdateChecker.parse(json, "0.10.0", false);
+				  {"name":"kairo-0.3.1.jar","size":1,"browser_download_url":"https://evil.example/kairo-0.3.1.jar"}]}]""";
+			var normal = dev.mordo.kairo.core.update.ReleasePicker.pick(json, "0.2.0", false, "26.3").update();
+			var voidOne = dev.mordo.kairo.core.update.ReleasePicker.pick(json, "0.2.0", true, "26.3").update();
+			var same = dev.mordo.kairo.core.update.ReleasePicker.pick(json, "0.3.1", false, "26.3").update();
+			var newer = dev.mordo.kairo.core.update.ReleasePicker.pick(json, "0.10.0", false, "26.3").update();
 			Kairo.LOGGER.info("CHECK update parse: kairo {} {}, void {}, same version -> {}, older release -> {}",
 				normal == null ? null : normal.jarName(), normal == null ? null : normal.jarUrl(), voidOne == null ? null : voidOne.jarName(), same, newer);
 			Kairo.LOGGER.info("CHECK update notes: {}", normal == null ? null : normal.notes().replace("\n", " / "));

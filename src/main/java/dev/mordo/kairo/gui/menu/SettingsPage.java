@@ -407,12 +407,20 @@ public final class SettingsPage extends PanelPage {
 		String status = !on ? ClientInfo.NAME + " " + ClientInfo.VERSION + ". Not checking (Kairo stays offline)."
 			: switch (state) {
 				case IDLE, CHECKING -> "Checking GitHub…";
-				case UP_TO_DATE -> "You have the latest version (" + ClientInfo.VERSION + ").";
+				case UP_TO_DATE -> {
+					var other = dev.mordo.kairo.core.update.UpdateChecker.elsewhere();
+					yield other == null ? "You have the latest version (" + ClientInfo.VERSION + ")."
+						: "You have the latest version for Minecraft " + ClientInfo.MC_VERSION + " (" + ClientInfo.VERSION + "). "
+						+ ClientInfo.NAME + " " + other.version() + " is out for Minecraft " + other.line() + ".";
+				}
 				case FAILED -> "Couldn't reach GitHub. Kairo tries again next launch.";
 				case AVAILABLE -> "";
 			};
 		if (!on || state != dev.mordo.kairo.core.update.UpdateChecker.State.AVAILABLE || release == null) {
-			Fonts.draw(g, Typeface.OUTFIT_REGULAR, status, x, cy + 6, 12, Theme.text(0.7f, fade));
+			for (String line : wrap(Typeface.OUTFIT_REGULAR, status, 12, w)) {
+				Fonts.draw(g, Typeface.OUTFIT_REGULAR, line, x, cy + 6, 12, Theme.text(0.7f, fade));
+				cy += 17;
+			}
 			return;
 		}
 

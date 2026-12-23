@@ -1,9 +1,5 @@
 package dev.mordo.kairo.core.update;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.ClientSettings;
@@ -23,13 +19,14 @@ import java.util.Locale;
 
 /**
  * Opt-in update check (Settings → About → "Check for updates on GitHub", off by default). At most once per launch,
- * on its own thread, it asks GitHub's public API for the latest release of Mordsome/Kairo. The request carries only a
+ * on its own thread, it asks GitHub's public API for the recent releases of Mordsome/Kairo, and {@link ReleasePicker}
+ * picks the newest one for this edition and this Minecraft version. The request carries only a
  * User-Agent naming the updater (GitHub requires one): nothing about the player, the game or the computer. Any
  * failure is a log line and nothing else. Nothing is downloaded here; see {@link UpdateInstaller} for the Update button.
  */
 public final class UpdateChecker {
 	public static final String REPO = "Mordsome/Kairo";
-	private static final String API = "https://api.github.com/repos/" + REPO + "/releases/latest";
+	private static final String API = "https://api.github.com/repos/" + REPO + "/releases?per_page=30";
 	/** Release pages and downloads must come from this repository. */
 	static final String RELEASE_PAGES = "https://github.com/" + REPO + "/releases/";
 	static final String USER_AGENT = "Kairo-Updater";
@@ -59,6 +56,7 @@ public final class UpdateChecker {
 
 	private static volatile State state = State.IDLE;
 	private static volatile @Nullable Release latest;
+	private static volatile ReleasePicker.@Nullable Elsewhere elsewhere;
 	private static boolean checkedThisLaunch;
 	private static boolean announced;
 
@@ -71,6 +69,24 @@ public final class UpdateChecker {
 
 	public static @Nullable Release latest() {
 		return latest;
+	}
+
+	/** A newer Kairo that only exists for a newer Minecraft, or null. */
+	public static ReleasePicker.@Nullable Elsewhere elsewhere() {
+		return elsewhere;
+	}
+
+	/** Shows {@code other} as out for another Minecraft, without asking GitHub (the visual tour). */
+	public static void showForTest(ReleasePicker.Elsewhere other) {
+		latest = null;
+		elsewhere = other;
+		state = State.UP_TO_DATE;
+	}
+
+	/** The Minecraft version being played. */
+	static String minecraft() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft")
+			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse(ClientInfo.MC_VERSION);
 	}
 
 	/** Shows {@code release} as available without asking GitHub (the visual tour uses it to show the About page). */
@@ -126,13 +142,15 @@ public final class UpdateChecker {
 			if (response.statusCode() != 200) {
 				throw new IllegalStateException("GitHub answered " + response.statusCode());
 			}
-			Release release = parse(response.body(), ClientInfo.VERSION, Edition.isVoid());
+			ReleasePicker.Pick pick = ReleasePicker.pick(response.body(), ClientInfo.VERSION, Edition.isVoid(), minecraft());
+			Release release = pick.update();
+			elsewhere = pick.elsewhere();
 			latest = release;
 			state = release != null ? State.AVAILABLE : State.UP_TO_DATE;
 			if (release != null) {
 				Kairo.LOGGER.info("Update check: {} {} is available (you have {})", ClientInfo.NAME, release.version(), ClientInfo.VERSION);
 			} else {
-				Kairo.LOGGER.info("Update check: {} {} is up to date", ClientInfo.NAME, ClientInfo.VERSION);
+				Kairo.LOGGER.info("Update check: {} {} is up to date for Minecraft {}", ClientInfo.NAME, ClientInfo.VERSION, minecraft());
 			}
 		} catch (Exception e) {
 			state = State.FAILED;
@@ -140,80 +158,9 @@ public final class UpdateChecker {
 		}
 	}
 
-	/**
-	 * Reads GitHub's release JSON. Returns the release if it is newer than {@code current} and has this edition's jar
-	 * and a SHA256SUMS.txt from this repository; null otherwise.
-	 */
-	public static @Nullable Release parse(String json, String current, boolean voidEdition) {
-		JsonObject root = JsonParser.parseString(json).getAsJsonObject();
-		if (root.has("draft") && root.get("draft").getAsBoolean() || root.has("prerelease") && root.get("prerelease").getAsBoolean()) {
-			return null;
-		}
-		String tag = root.get("tag_name").getAsString();
-		String version = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
-		if (compare(version, current) <= 0) {
-			return null;
-		}
-		String page = string(root, "html_url");
-		if (page == null || !page.startsWith(RELEASE_PAGES)) {
-			page = RELEASE_PAGES + "latest";
-		}
-		String jarName = (voidEdition ? "kairo-void-" : "kairo-") + version + ".jar";
-		String jarUrl = null;
-		long jarSize = -1;
-		String sumsUrl = null;
-		java.util.List<Asset> parts = new java.util.ArrayList<>();
-		JsonArray assets = root.has("assets") && root.get("assets").isJsonArray() ? root.getAsJsonArray("assets") : new JsonArray();
-		for (JsonElement element : assets) {
-			JsonObject asset = element.getAsJsonObject();
-			String name = string(asset, "name");
-			String url = string(asset, "browser_download_url");
-			if (name == null || url == null || !url.startsWith(RELEASE_PAGES + "download/")) {
-				continue;
-			}
-			if (name.equals(jarName)) {
-				jarUrl = url;
-				jarSize = asset.has("size") ? asset.get("size").getAsLong() : -1;
-			} else if (name.equals("SHA256SUMS.txt")) {
-				sumsUrl = url;
-			} else if (name.startsWith("kairo-addon-") && name.endsWith(".jar")) {
-				parts.add(new Asset(name, url, asset.has("size") ? asset.get("size").getAsLong() : -1));
-			}
-		}
-		if (jarUrl == null || sumsUrl == null) {
-			Kairo.LOGGER.info("Release {} has no {} or SHA256SUMS.txt; not offering it", tag, jarName);
-			return null;
-		}
-		String body = string(root, "body");
-		return new Release(version, page, plainText(body == null ? "" : body), jarName, jarUrl, jarSize, sumsUrl, parts);
-	}
-
 	/** Compares dotted versions number by number ("0.10.0" > "0.9.2"); anything after a - or + is ignored. */
 	public static int compare(String a, String b) {
-		int[] x = numbers(a);
-		int[] y = numbers(b);
-		for (int i = 0; i < Math.max(x.length, y.length); i++) {
-			int xi = i < x.length ? x[i] : 0;
-			int yi = i < y.length ? y[i] : 0;
-			if (xi != yi) {
-				return Integer.compare(xi, yi);
-			}
-		}
-		return 0;
-	}
-
-	private static int[] numbers(String version) {
-		String core = version.trim().split("[-+ ]", 2)[0];
-		String[] parts = core.split("\\.");
-		int[] out = new int[parts.length];
-		for (int i = 0; i < parts.length; i++) {
-			try {
-				out[i] = Integer.parseInt(parts[i].replaceAll("\\D", "").isEmpty() ? "0" : parts[i].replaceAll("\\D", ""));
-			} catch (NumberFormatException e) {
-				out[i] = 0;
-			}
-		}
-		return out;
+		return ReleasePicker.compare(a, b);
 	}
 
 	/** Release notes (Markdown) as plain text: no headings marks, emphasis, links, images or HTML. */
@@ -233,11 +180,6 @@ public final class UpdateChecker {
 		}
 		String text = out.toString().replaceAll("\n{3,}", "\n\n").strip();
 		return text.length() > MAX_NOTES ? text.substring(0, MAX_NOTES) + "…" : text;
-	}
-
-	private static @Nullable String string(JsonObject obj, String key) {
-		JsonElement e = obj.get(key);
-		return e != null && e.isJsonPrimitive() ? e.getAsString() : null;
 	}
 
 	/** Lower-case hex, for checksums. */

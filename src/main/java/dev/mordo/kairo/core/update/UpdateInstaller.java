@@ -2,6 +2,7 @@ package dev.mordo.kairo.core.update;
 
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientInfo;
+import dev.mordo.kairo.core.Edition;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.loader.api.metadata.ModOrigin;
 import org.jspecify.annotations.Nullable;
@@ -21,28 +22,19 @@ import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * The Update button. Only ever on a click: downloads this edition's jar from the GitHub release over HTTPS, and the
  * part addons (Animations, Combat Effects, Music) that sit in the mods folder from the same release, checks each
- * against the release's SHA256SUMS.txt (a mismatch throws it away), and keeps them in {@code config/kairo/update}.
- * When the game closes, a small helper waits for the game to exit, removes the old jars from the mods folder and
- * moves the new ones in (Windows keeps running jars locked, and Fabric won't start with two jars of the same mod).
+ * against the release's SHA256SUMS.txt and looks inside it ({@link JarCheck}), and keeps them in
+ * {@code config/kairo/update}. Anything that doesn't fit throws the whole update away. When the game closes, a small
+ * helper waits for the game to exit and swaps the jars in the mods folder, all or none ({@link JarSwap}; Windows keeps
+ * running jars locked, and Fabric won't start with two jars of the same mod).
  * Nothing else is downloaded, run or touched.
  */
 public final class UpdateInstaller {
 	private static final long MAX_JAR = 64L * 1024 * 1024;
 	private static final long MAX_SUMS = 64L * 1024;
-	/** What a Kairo jar is called: kairo-0.2.0.jar or kairo-void-0.2.0.jar. */
-	private static final Pattern JAR_NAME = Pattern.compile("kairo(-void)?-[0-9][0-9A-Za-z.+-]*\\.jar");
-	/** What a part addon is called: kairo-addon-music-2.5.0.jar. */
-	private static final Pattern PART_NAME = Pattern.compile("(kairo-addon-[a-z][a-z-]*)-([0-9][0-9A-Za-z.+-]*)\\.jar");
-
-	/** One jar to replace when the game closes. */
-	private record Swap(Path current, Path next) {
-	}
-
 	public enum Stage {
 		NONE,
 		DOWNLOADING,
@@ -54,7 +46,7 @@ public final class UpdateInstaller {
 	private static volatile Stage stage = Stage.NONE;
 	private static volatile String message = "";
 	private static volatile float progress;
-	private static volatile List<Swap> staged = List.of();
+	private static volatile List<JarSwap.Swap> staged = List.of();
 	private static boolean helperStarted;
 
 	private UpdateInstaller() {
@@ -137,37 +129,56 @@ public final class UpdateInstaller {
 		if (!Files.isDirectory(dir)) {
 			return;
 		}
-		List<Swap> swaps = new java.util.ArrayList<>();
 		Path current = currentJar();
 		var parts = installedParts();
+		List<JarSwap.Swap> swaps = new java.util.ArrayList<>();
+		List<Path> jars = new java.util.ArrayList<>();
 		try (var files = Files.list(dir)) {
 			for (Path file : files.toList()) {
-				String name = file.getFileName().toString();
-				var part = PART_NAME.matcher(name);
-				if (JAR_NAME.matcher(name).matches()) {
-					String version = name.replaceFirst("^kairo(-void)?-", "").replaceFirst("\\.jar$", "");
-					if (UpdateChecker.compare(version, ClientInfo.VERSION) > 0 && current != null) {
-						swaps.add(new Swap(current, file));
-						continue;
-					}
-				} else if (part.matches() && parts.containsKey(part.group(1)) && current != null) {
-					String installed = FabricLoader.getInstance().getModContainer(part.group(1))
-						.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("0");
-					if (UpdateChecker.compare(part.group(2), installed) > 0) {
-						swaps.add(new Swap(parts.get(part.group(1)), file));
-						continue;
-					}
-				} else {
-					continue;
+				if (file.getFileName().toString().endsWith(".jar.part")) {
+					Files.deleteIfExists(file); // a download that was cut off
+				} else if (ReleasePicker.name(file.getFileName().toString()) != null) {
+					jars.add(file);
 				}
-				Files.deleteIfExists(file); // already installed
+			}
+			// Still a whole update for the game as it is now? (Another Minecraft or another part since then: no.)
+			String version = null;
+			for (Path jar : jars) {
+				ReleasePicker.Name name = ReleasePicker.name(jar.getFileName().toString());
+				if (current != null && name.what().equals(Edition.isVoid() ? "kairo-void" : "kairo") && UpdateChecker.compare(name.version(), ClientInfo.VERSION) > 0
+					&& JarCheck.kairo(jar, Edition.isVoid(), name.version(), UpdateInstaller::installed) == null) {
+					version = name.version();
+					swaps.add(new JarSwap.Swap(current, jar));
+				}
+			}
+			for (Path jar : version == null ? List.<Path>of() : jars) {
+				ReleasePicker.Name name = ReleasePicker.name(jar.getFileName().toString());
+				if (parts.containsKey(name.what()) && JarCheck.part(jar, name.what(), name.version(), version, UpdateInstaller::installed) == null) {
+					swaps.add(new JarSwap.Swap(parts.get(name.what()), jar));
+				}
+			}
+			if (version != null && swaps.size() == parts.size() + 1) {
+				staged = List.copyOf(swaps);
+				stage = Stage.READY;
+				return;
+			}
+			for (Path jar : jars) {
+				Files.deleteIfExists(jar); // already installed, or it no longer fits
 			}
 		} catch (IOException e) {
 			Kairo.LOGGER.warn("Couldn't look at {}", dir, e);
 		}
-		if (swaps.stream().anyMatch(sw -> sw.current().equals(current))) {
-			staged = List.copyOf(swaps);
-			stage = Stage.READY;
+	}
+
+	/** The version of a mod that's here ("minecraft", "java", "sodium"...), or null. */
+	private static @Nullable String installed(String id) {
+		return FabricLoader.getInstance().getModContainer(id).map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse(null);
+	}
+
+	/** An update that can't be used, with the reason in words for the player. */
+	private static final class NotUsable extends IOException {
+		NotUsable(String message) {
+			super(message);
 		}
 	}
 
@@ -176,7 +187,7 @@ public final class UpdateInstaller {
 		if (stage == Stage.DOWNLOADING || stage == Stage.READY) {
 			return;
 		}
-		if (unavailableReason() != null || !JAR_NAME.matcher(release.jarName()).matches()) {
+		if (unavailableReason() != null || ReleasePicker.name(release.jarName()) == null) {
 			stage = Stage.FAILED;
 			message = unavailableReason() != null ? unavailableReason() : "That release has an unexpected file name";
 			return;
@@ -199,16 +210,28 @@ public final class UpdateInstaller {
 				.followRedirects(HttpClient.Redirect.NORMAL)
 				.build();
 			String sums = new String(get(client, release.sumsUrl(), MAX_SUMS, null, -1), StandardCharsets.UTF_8);
-			List<Swap> swaps = new java.util.ArrayList<>();
+			List<JarSwap.Swap> swaps = new java.util.ArrayList<>();
 			Path current = currentJar();
-			swaps.add(new Swap(current, fetch(client, sums, dir, release.jarName(), release.jarUrl(), release.jarSize(), done)));
-			// The part addons in the mods folder, from the same release (each only works with its own Kairo build).
+			// The part addons in the mods folder come from the same release: each only works with its own Kairo build.
 			var parts = installedParts();
+			java.util.Map<String, UpdateChecker.Asset> offered = new java.util.HashMap<>();
 			for (UpdateChecker.Asset asset : release.parts()) {
-				var name = PART_NAME.matcher(asset.name());
-				if (name.matches() && parts.containsKey(name.group(1))) {
-					swaps.add(new Swap(parts.get(name.group(1)), fetch(client, sums, dir, asset.name(), asset.url(), -1, done)));
+				offered.put(ReleasePicker.name(asset.name()).what(), asset);
+			}
+			for (String id : parts.keySet()) {
+				if (!offered.containsKey(id)) {
+					throw new NotUsable("This release doesn't have your " + FabricLoader.getInstance().getModContainer(id)
+						.map(c -> c.getMetadata().getName()).orElse(id) + " in it, so nothing was changed");
 				}
+			}
+			Path jar = fetch(client, sums, dir, release.jarName(), release.jarUrl(), release.jarSize(), done);
+			usable(JarCheck.kairo(jar, Edition.isVoid(), release.version(), UpdateInstaller::installed));
+			swaps.add(new JarSwap.Swap(current, jar));
+			for (var part : parts.entrySet()) {
+				UpdateChecker.Asset asset = offered.get(part.getKey());
+				Path file = fetch(client, sums, dir, asset.name(), asset.url(), -1, done);
+				usable(JarCheck.part(file, part.getKey(), ReleasePicker.name(asset.name()).version(), release.version(), UpdateInstaller::installed));
+				swaps.add(new JarSwap.Swap(part.getValue(), file));
 			}
 			staged = List.copyOf(swaps);
 			stage = Stage.READY;
@@ -223,10 +246,16 @@ public final class UpdateInstaller {
 				}
 			}
 			stage = Stage.FAILED;
-			message = e.getMessage() != null && e.getMessage().startsWith("checksum")
+			message = e instanceof NotUsable ? e.getMessage() : e.getMessage() != null && e.getMessage().startsWith("checksum")
 				? "The download didn't match its checksum, so it wasn't used"
 				: "The download failed. Check your connection and try again";
 			Kairo.LOGGER.warn("Update download failed: {}", e.toString());
+		}
+	}
+
+	private static void usable(@Nullable String problem) throws NotUsable {
+		if (problem != null) {
+			throw new NotUsable(problem);
 		}
 	}
 
@@ -319,13 +348,13 @@ public final class UpdateInstaller {
 
 	/** Called as the game closes: if an update is ready, hands it to the helper that swaps the jars once the game is gone. */
 	public static synchronized void onExit() {
-		List<Swap> swaps = staged;
+		List<JarSwap.Swap> swaps = staged;
 		if (stage != Stage.READY || swaps.isEmpty() || helperStarted || currentJar() == null) {
 			return;
 		}
-		for (Swap swap : swaps) {
+		for (JarSwap.Swap swap : swaps) {
 			String name = swap.next().getFileName().toString();
-			if (!Files.isRegularFile(swap.next()) || !(JAR_NAME.matcher(name).matches() || PART_NAME.matcher(name).matches())) {
+			if (!Files.isRegularFile(swap.next()) || ReleasePicker.name(name) == null) {
 				return;
 			}
 		}
@@ -333,86 +362,18 @@ public final class UpdateInstaller {
 		Path mods = modsFolder();
 		try {
 			if (System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win")) {
-				startWindowsHelper(swaps, mods);
+				Process helper = new ProcessBuilder(JarSwap.windowsHelper(swaps, mods, updateDir(), ProcessHandle.current().pid()))
+					.redirectOutput(ProcessBuilder.Redirect.DISCARD)
+					.redirectError(ProcessBuilder.Redirect.DISCARD)
+					.start();
+				Kairo.LOGGER.info("Update helper {} started: {} jar(s) are replaced after the game closes", helper.pid(), swaps.size());
 			} else {
 				// Other systems don't lock open files: swap right away.
-				for (Swap swap : swaps) {
-					swap(swap.current(), swap.next(), mods);
-				}
+				JarSwap.now(swaps, mods);
+				Kairo.LOGGER.info("Updated {} jar(s)", swaps.size());
 			}
 		} catch (Exception e) {
 			Kairo.LOGGER.error("Couldn't apply the update; the new jars stay in {}", updateDir(), e);
 		}
 	}
-
-	private static void swap(Path current, Path next, Path mods) throws IOException {
-		Path target = mods.resolve(next.getFileName().toString());
-		Path pending = mods.resolve(next.getFileName() + ".pending");
-		Files.copy(next, pending, StandardCopyOption.REPLACE_EXISTING);
-		Files.deleteIfExists(current);
-		Files.move(pending, target, StandardCopyOption.REPLACE_EXISTING);
-		Files.deleteIfExists(next);
-		Kairo.LOGGER.info("Updated {} -> {}", current.getFileName(), target.getFileName());
-	}
-
-	/**
-	 * Windows: a hidden PowerShell script (written by Kairo into config/kairo/update) that waits for this game process
-	 * to end, then, for each jar: copies the new one into mods under a name Fabric ignores, removes the old one (giving
-	 * up on that jar, and changing nothing, if it stays locked), and renames the new one into place. The jars to swap
-	 * are listed in update-list.txt (old path, a tab, new path per line). It logs to update.log next to itself.
-	 */
-	private static void startWindowsHelper(List<Swap> swaps, Path mods) throws IOException {
-		Path dir = updateDir();
-		Path script = dir.resolve("apply-update.ps1");
-		Path list = dir.resolve("update-list.txt");
-		StringBuilder lines = new StringBuilder();
-		for (Swap swap : swaps) {
-			lines.append(swap.current()).append('\t').append(swap.next()).append('\n');
-		}
-		Files.writeString(list, lines.toString(), StandardCharsets.UTF_8);
-		Files.writeString(script, HELPER, StandardCharsets.UTF_8);
-		new ProcessBuilder("powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-			"-File", script.toString(),
-			"-GamePid", Long.toString(ProcessHandle.current().pid()),
-			"-List", list.toString(),
-			"-ModsDir", mods.toString(),
-			"-Log", dir.resolve("update.log").toString())
-			.redirectOutput(ProcessBuilder.Redirect.DISCARD)
-			.redirectError(ProcessBuilder.Redirect.DISCARD)
-			.start();
-		Kairo.LOGGER.info("Update helper started: {} jar(s) are replaced after the game closes", swaps.size());
-	}
-
-	private static final String HELPER = """
-		# Kairo update helper. Written and started by Kairo when the game closed after you clicked Update.
-		# Waits for the game to exit, then swaps each old jar in the mods folder (Kairo, and the part addons) for its new one.
-		param([int]$GamePid, [string]$List, [string]$ModsDir, [string]$Log)
-		function Write-Log([string]$Text) { Add-Content -LiteralPath $Log -Value ("[{0}] {1}" -f (Get-Date -Format s), $Text) }
-		try {
-		    $game = Get-Process -Id $GamePid -ErrorAction SilentlyContinue
-		    if ($game) { [void]$game.WaitForExit(180000) }
-		    foreach ($line in (Get-Content -LiteralPath $List -Encoding UTF8)) {
-		        if (-not $line) { continue }
-		        $OldJar, $NewJar = $line -split "`t", 2
-		        $name = [IO.Path]::GetFileName($NewJar)
-		        if ($name -notmatch '^kairo(-void|-addon-[a-z][a-z-]*)?-[0-9][0-9A-Za-z.+-]*\\.jar$') { Write-Log "Unexpected file name $name; skipped"; continue }
-		        $target = Join-Path $ModsDir $name
-		        $pending = "$target.pending"
-		        Copy-Item -LiteralPath $NewJar -Destination $pending -Force
-		        $removed = $false
-		        for ($i = 0; $i -lt 30 -and -not $removed; $i++) {
-		            try { if (Test-Path -LiteralPath $OldJar) { Remove-Item -LiteralPath $OldJar -Force -ErrorAction Stop }; $removed = $true }
-		            catch { Start-Sleep -Seconds 1 }
-		        }
-		        if (-not $removed) { Remove-Item -LiteralPath $pending -Force; Write-Log "$OldJar stayed locked; it wasn't changed. Close Minecraft fully and update again."; continue }
-		        Move-Item -LiteralPath $pending -Destination $target -Force
-		        Remove-Item -LiteralPath $NewJar -Force -ErrorAction SilentlyContinue
-		        Write-Log "Updated: $target"
-		    }
-		    Remove-Item -LiteralPath $List -Force -ErrorAction SilentlyContinue
-		} catch {
-		    Write-Log ("Update failed: " + $_)
-		    exit 1
-		}
-		""";
 }
