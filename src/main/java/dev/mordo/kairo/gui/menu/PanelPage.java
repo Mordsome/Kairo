@@ -13,6 +13,7 @@ import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Easing;
 import dev.mordo.kairo.render.Shapes;
+import dev.mordo.kairo.render.background.MenuBackdrop;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -152,6 +153,13 @@ public abstract class PanelPage extends Page {
 			Shapes.shadow(g, px, py + 18, pw, ph, RADIUS, 40, Colors.argb(0.35f * a * (1 - full), 0));
 		}
 		Shapes.glassRect(g, px, py, pw, ph, RADIUS * (1 - full), Theme.glassTint(), full < 1 ? Theme.PANEL_BORDER : 0, 1.25f, a);
+		String behind = MenuBackdrop.page(backdropId());
+		if (behind != null && (filled || !MenuBackdrop.wholeScreen())) {
+			// Inside the border (and a look's own edge).
+			float edge = look == null ? 1.25f * (1 - full) : 4;
+			MenuBackdrop.window(g, behind, px + edge, py + edge, pw - edge * 2, ph - edge * 2,
+				look == null ? Math.max(0, Shapes.panelRadius(RADIUS) - edge) * (1 - full) : 0, a);
+		}
 		if (full > 0 && look == null && Shapes.panelStyle() == ClientSettings.PanelStyle.GLASS) {
 			// The glass covers the dimmed backdrop, so Background dim goes on the page itself.
 			Shapes.rect(g, px, py, pw, ph, RADIUS * (1 - full), Colors.argb(ClientSettings.INSTANCE.backgroundDim.floatValue() * full * a, 0), 0, 0);

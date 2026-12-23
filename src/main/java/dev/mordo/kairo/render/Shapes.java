@@ -73,6 +73,22 @@ public final class Shapes {
 			0, 0, 0, 0, ShapeElement.RECT, hw, hh, radius, flipY ? 1 : 0, 0, alpha, 1);
 	}
 
+	/** Part of a picture as big as the screen: a rounded rect shows what lies at its own place in it. {@code readable} holds bright parts back. */
+	public static void screenImage(GuiGraphicsExtractor g, com.mojang.renderpearl.api.textures.GpuTextureView view, float x, float y, float w, float h,
+								   float radius, float alpha, boolean readable) {
+		if (w <= 0 || h <= 0 || alpha <= 0) {
+			return;
+		}
+		float hw = w / 2;
+		float hh = h / 2;
+		float m = margin();
+		TextureSetup setup = TextureSetup.singleTexture(view, com.mojang.blaze3d.systems.RenderSystem.getSamplerCache().getClampToEdge(
+			com.mojang.renderpearl.api.textures.FilterMode.LINEAR));
+		submit(g, KairoPipelines.IMAGE, setup, x + hw, y + hh, 1, 0,
+			-hw - m, -hh - m, hw + m, hh + m,
+			0, 0, 0, 0, ShapeElement.RECT, hw, hh, radius, readable ? 3 : 2, 0, alpha, 1);
+	}
+
 	public static void outline(GuiGraphicsExtractor g, float x, float y, float w, float h, float radius, int color, float strokeWidth) {
 		rect(g, x, y, w, h, radius, 0, 0, color, strokeWidth);
 	}

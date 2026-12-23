@@ -18,6 +18,11 @@ public abstract class Page {
 		this.host = menu.host();
 	}
 
+	/** What an addon knows this page as when it puts a background on it ({@link dev.mordo.kairo.api.MenuBackdrops}). */
+	public String backdropId() {
+		return "ring";
+	}
+
 	/** Start the intro animation. */
 	public abstract void show();
 

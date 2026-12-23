@@ -17,6 +17,7 @@ abstract class GuiRendererMixin {
 	private void kairo$blurBeforeGui(CallbackInfo ci) {
 		dev.mordo.kairo.render.background.MenuBackground.renderIfRequested(); // custom image/GIF backdrop first
 		dev.mordo.kairo.part.PartHooks.run(dev.mordo.kairo.part.PartHooks.BEFORE_GUI); // or Void's drawn space scene
+		dev.mordo.kairo.render.background.MenuBackdrop.renderIfRequested(); // an addon's background on this menu
 		Blur.renderIfRequested();
 	}
 

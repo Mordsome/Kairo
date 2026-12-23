@@ -523,9 +523,12 @@ both), or by hand: put the addon's jar in `mods` next to Kairo.
   Music waves (moves with what your PC plays, with the Music addon; without it, on its own) and Seasons (by the date).
   Each has options, most can use your colour. **Your pictures** plays your own pictures and GIFs: one of them or all in
   turn, moving with your mouse, with rain, snow, fireflies, petals or dust in front. Look → Backgrounds gives
-  Singleplayer, Multiplayer, Options and Kairo's menu a background of their own. Reduce motion makes them all stand
+  Singleplayer, Multiplayer, Options and Kairo's menu a background of their own. The same page puts one on Kairo's
+  windows (Mods, Cosmetics, Look and the others, all the same or one each), in a world too: on the window itself or over
+  the whole screen, as clear as you like. The ring, the pause menu and your inventory can have one as well. All of that is
+  off until you pick something. Reduce motion makes them all stand
   still; Fewer flashes keeps fireworks calm. In Kairo Void's Stage menu
-  your player and the spotlight stand in front of the background you picked (your own pictures too). They only run while you see them, never in a world.
+  your player and the spotlight stand in front of the background you picked (your own pictures too). They only run while you see them: nothing runs while you play with no menu open.
 - Some addons don't go together (Kairo 98 with Themes, Plastic Menus and Command Bar): the launcher keeps only one
   on, and if both end up in the game the one that names the clash wins.
 - Addons can only add things through the sockets Kairo provides (`dev.mordo.kairo.api`), so any set of them works

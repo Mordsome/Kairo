@@ -38,6 +38,11 @@ import java.util.function.Consumer;
  * items with their colours and options underneath. Everything applies live; only you see it.
  */
 public final class CosmeticsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "cosmetics";
+	}
+
 	private record Category(String name, Icon icon, SettingsList list) {
 	}
 

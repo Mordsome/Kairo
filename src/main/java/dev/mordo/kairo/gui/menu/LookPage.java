@@ -39,6 +39,11 @@ import java.util.Map;
  * tab. Changes apply live.
  */
 public final class LookPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "look";
+	}
+
 	public static final String THEMES = "Themes";
 	public static final String COLOUR = "Colour";
 	public static final String WALLPAPER = "Wallpaper";

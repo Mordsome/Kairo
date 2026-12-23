@@ -66,6 +66,11 @@ import java.util.Set;
  * finds Look's settings too.
  */
 public final class VoidVisualsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "visuals";
+	}
+
 	public enum Group {
 		FAVOURITES("Favourites", Icon.HEART),
 		PRESETS("Presets", Icon.SPARKLE),

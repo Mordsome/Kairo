@@ -337,9 +337,13 @@ public final class MenuBackground {
 		if (target == null) {
 			return;
 		}
-		// Cover fit: fill the screen, crop the overflowing side.
-		float screenAspect = main.width / (float) main.height;
-		float imageAspect = texW / (float) texH;
+		// A very bright picture is darkened a little more, so text on it stays readable.
+		drawPicture(target, main.width / (float) main.height, texture.getTextureView(), texW / (float) texH,
+			darken(Math.max(MainMenuSettings.INSTANCE.backgroundDim.floatValue(), WallpaperColors.readableDim())));
+	}
+
+	/** One picture over a whole target: cover fit (the overflowing side is cropped), with the slow pan, darkened. */
+	static void drawPicture(GpuTextureView target, float screenAspect, GpuTextureView picture, float imageAspect, float dark) {
 		float du = imageAspect > screenAspect ? screenAspect / imageAspect : 1;
 		float dv = imageAspect > screenAspect ? 1 : imageAspect / screenAspect;
 		float cx = 0.5f;
@@ -364,14 +368,13 @@ public final class MenuBackground {
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
 			Std140Builder.intoBuffer(view.data())
 				.putVec4(u0, v0, du, dv)
-				// A very bright picture is darkened a little more, so text on it stays readable.
-				.putVec4(darken(Math.max(s.backgroundDim.floatValue(), WallpaperColors.readableDim())), 0, 0, 0);
+				.putVec4(dark, 0, 0, 0);
 		}
 		var encoder = RenderSystem.getDevice().createCommandEncoder();
 		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo menu background", target, Optional.empty())) {
 			pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.BACKGROUND));
 			RenderSystem.bindDefaultUniforms(pass);
-			pass.setUniform("InSampler", texture.getTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
+			pass.setUniform("InSampler", picture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			pass.setUniform("BackgroundConfig", buffer);
 			pass.draw(3, 1, 0, 0);
 		}

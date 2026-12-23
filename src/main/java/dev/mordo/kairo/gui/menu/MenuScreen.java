@@ -10,6 +10,7 @@ import dev.mordo.kairo.gui.widgets.WidgetHost;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Easing;
 import dev.mordo.kairo.render.Shapes;
+import dev.mordo.kairo.render.background.MenuBackdrop;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -30,6 +31,9 @@ public final class MenuScreen extends KairoScreen {
 
 	private final WidgetHost host = new WidgetHost();
 	private final Animation backdrop = new Animation(0);
+	private final Animation covered = new Animation(0);
+	private boolean covering;
+	private @Nullable String coverId;
 	private final RingPage ring;
 	private @Nullable ModsPage mods;
 	private @Nullable VisualsPage visuals;
@@ -216,7 +220,29 @@ public final class MenuScreen extends KairoScreen {
 	@Override
 	protected void drawBackground(GuiGraphicsExtractor g, float partialTick) {
 		dev.mordo.kairo.gui.preview.Peek.update();
-		Shapes.backdrop(g, backdrop.value() * dev.mordo.kairo.gui.preview.Peek.menuAlpha(), ClientSettings.INSTANCE.backgroundDim.floatValue(), 0.55f);
+		float a = backdrop.value() * dev.mordo.kairo.gui.preview.Peek.menuAlpha();
+		Shapes.backdrop(g, a, ClientSettings.INSTANCE.backgroundDim.floatValue(), 0.55f);
+		// An addon's background behind the ring, or behind every page; it fades when you move on to a page without it.
+		String id = MenuBackdrop.page(current.backdropId());
+		boolean cover = id != null && (!(current instanceof PanelPage) || MenuBackdrop.wholeScreen());
+		if (cover && !id.equals(coverId)) {
+			coverId = id;
+			covered.set(0);
+		}
+		if (coverId == null) {
+			return;
+		}
+		if (cover != covering) {
+			covering = cover;
+			covered.animateTo(cover ? 1 : 0, 240, Easing.OUT_CUBIC);
+		} else if (cover && covered.isDone() && covered.value() < 1) {
+			covered.animateTo(1, 240, Easing.OUT_CUBIC);
+		}
+		if (!cover && (covered.isDone() || id != null && !id.equals(coverId))) {
+			coverId = null; // the window shows another one now
+			return;
+		}
+		MenuBackdrop.whole(g, coverId, covered.value() * a);
 	}
 
 	@Override

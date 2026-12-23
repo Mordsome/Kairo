@@ -237,6 +237,22 @@ public final class Addons {
 		}
 	}
 
+	private static @Nullable MenuBackdrops menuBackdrops;
+
+	/** Asks the addon that puts backgrounds on menus; null without one (or once it has failed). */
+	public static <T> @Nullable T menuBackdrop(java.util.function.Function<MenuBackdrops, @Nullable T> question) {
+		if (menuBackdrops == null) {
+			return null;
+		}
+		try {
+			return question.apply(menuBackdrops);
+		} catch (Throwable t) {
+			menuBackdrops = null;
+			Kairo.LOGGER.error("Backgrounds on menus failed; the menus show the world again", t);
+			return null;
+		}
+	}
+
 	/** An addon with backgrounds was just installed: show its first one, if the player still has Kairo's own. */
 	private static void pickNewBackdrop() {
 		dev.mordo.kairo.core.settings.TextSetting setting = ClientSettings.INSTANCE.knownBackdrops;
@@ -277,6 +293,15 @@ public final class Addons {
 				backgroundChooser = chooser;
 			} else {
 				Kairo.LOGGER.warn("Addon {}: another addon already chooses the menus' backgrounds", addon);
+			}
+		}
+
+		@Override
+		public void menuBackdrops(MenuBackdrops backdrops) {
+			if (menuBackdrops == null) {
+				menuBackdrops = backdrops;
+			} else {
+				Kairo.LOGGER.warn("Addon {}: another addon already puts backgrounds on menus", addon);
 			}
 		}
 

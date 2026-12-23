@@ -31,6 +31,11 @@ import java.util.Map;
 
 /** Client settings: every keybind in one list, config profiles, and an about page. */
 public final class SettingsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "settings";
+	}
+
 	private enum Tab {
 		KEYBINDS("Keybinds", Icon.KEYBOARD),
 		PROFILES("Profiles", Icon.FOLDER),

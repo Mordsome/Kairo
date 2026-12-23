@@ -32,7 +32,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Second round of the owner's test: short corner names are never cut off, "Get more themes" works (the plus opens the
   addons' page on GitHub, "How to get them" shows its steps)
 - [x] Look -> Colour -> Use an accent colour: off makes the menus white and grey, accent-only mod colours white on black
-- [x] Custom Backgrounds, a new addon in addons-2: 14 scenes, your own pictures, a background per menu; Kairo's new `backdrop` socket
+- [x] Custom Backgrounds, a new addon in addons-2: 14 scenes, your own pictures, a background per menu, and on Kairo's windows, the ring, pause menu and inventory; Kairo's new `backdrop` and `menuBackdrops` sockets
 - [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
 - [x] Test matrix below, except the launcher updating itself
 - [x] Release files checked for private details (again once the private word list is filled in)

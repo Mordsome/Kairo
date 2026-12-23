@@ -37,6 +37,11 @@ import java.util.Map;
  * PvP mode. Changing a mod's value here also switches that mod on for PvP mode.
  */
 public final class PvpPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "pvp";
+	}
+
 	private record Row(Setting<?> setting, @Nullable Module module, String label, String description) {
 	}
 

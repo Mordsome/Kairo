@@ -42,6 +42,11 @@ import java.util.Map;
  * A card slides that mod's settings in from the right.
  */
 public final class ModsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "mods";
+	}
+
 	private static final float GAP = 14;
 	private final Button[] layoutButtons = new Button[ClientSettings.ModsLayout.values().length];
 	private static final float GRID_TOP = 92;

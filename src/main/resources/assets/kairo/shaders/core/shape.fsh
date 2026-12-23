@@ -100,12 +100,19 @@ void main() {
 #ifdef GLASS
 #ifdef IMAGE
     // IMAGE: Sampler0 is a picture of the shape's own size (a live preview); params.xy = half size.
-    // params.w = 1: upside down (a render target).
+    // params.w = 1: upside down (a render target); 2: as big as the screen, showing the part at this place;
+    // 3: the same, with bright parts held back so white text on it stays readable.
     vec2 imageUv = localPos / (2.0 * params.xy) + 0.5;
     if (params.w > 0.5) {
         imageUv.y = 1.0 - imageUv.y;
     }
+    if (params.w > 1.5) {
+        imageUv = screenUv;
+    }
     vec3 behind = texture(Sampler0, imageUv).rgb;
+    if (params.w > 2.5) {
+        behind /= 1.0 + max(0.0, dot(behind, vec3(0.299, 0.587, 0.114)) - 0.3) * 2.0;
+    }
 #else
     vec3 behind = texture(Sampler0, screenUv).rgb;
 #endif

@@ -84,6 +84,10 @@ public interface AddonRegistrar {
 	default void backgroundFor(java.util.function.Function<net.minecraft.client.gui.screens.Screen, String> chooser) {
 	}
 
+	/** Puts backgrounds on Kairo's windows, the ring and Minecraft's in-world menus (since Kairo 0.5.0; the first addon that does). */
+	default void menuBackdrops(MenuBackdrops backdrops) {
+	}
+
 	/** Every background there is now, for a chooser: Minecraft's (or Void's), the player's pictures and GIFs, addons'. */
 	default java.util.List<dev.mordo.kairo.core.settings.Choice> backgrounds() {
 		return java.util.List.of();

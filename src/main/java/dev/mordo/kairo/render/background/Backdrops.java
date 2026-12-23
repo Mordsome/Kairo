@@ -51,38 +51,51 @@ public final class Backdrops {
 	}
 
 	private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
-	private static @Nullable MappableRingBuffer config;
 	private static @Nullable DynamicTexture blank;
 
-	private static @Nullable String shown;
-	private static long lastDrawn;
-	private static float time;
-	private static float fade;
-	private static final ArrayDeque<Mark> CLICKED = new ArrayDeque<>();
-	private static final ArrayDeque<Mark> MOVED = new ArrayDeque<>();
-	private static final List<float[]> FRESH = new ArrayList<>();
-	private static float mouseX = 0.5f;
-	private static float mouseY = 0.5f;
-	private static float moving;
+	/** The menus' own background, and the one inside Kairo's windows or over the world ({@link MenuBackdrop}). */
+	static final Backdrops MENU = new Backdrops();
+	static final Backdrops WINDOW = new Backdrops();
 
-	private static @Nullable PictureSlot current;
-	private static @Nullable PictureSlot next;
-	private static @Nullable PictureSlot previous;
-	private static float mix = 1;
-	private static @Nullable Path badPicture;
-	private static long retryAt;
+	private @Nullable MappableRingBuffer config;
+	/** This frame's numbers, to draw the same moment once more into another target. */
+	private @Nullable GpuBuffer lastBuffer;
+	private boolean drawnNow;
+
+	private @Nullable String shown;
+	private long lastDrawn;
+	private float time;
+	private float fade;
+	private final ArrayDeque<Mark> CLICKED = new ArrayDeque<>();
+	private final ArrayDeque<Mark> MOVED = new ArrayDeque<>();
+	private final List<float[]> FRESH = new ArrayList<>();
+	private float mouseX = 0.5f;
+	private float mouseY = 0.5f;
+	private float moving;
+
+	private @Nullable PictureSlot current;
+	private @Nullable PictureSlot next;
+	private @Nullable PictureSlot previous;
+	private float mix = 1;
+	private @Nullable Path badPicture;
+	private long retryAt;
 
 	/** For the tests: time the next draw, waiting for the graphics card (nanoseconds, in {@link #timed}). */
 	public static volatile boolean timeNext;
 	public static volatile long timed;
 
-	private static final FrameData FRAME = new FrameData();
+	private final FrameData FRAME = new FrameData();
 
 	private Backdrops() {
 	}
 
 	/** The mouse went down somewhere on a menu. Costs nothing unless a backdrop was drawn just now. */
 	public static void clicked() {
+		MENU.click();
+		WINDOW.click();
+	}
+
+	private void click() {
 		if (shown == null || System.nanoTime() - lastDrawn > 200_000_000L || Animation.reduceMotion()) {
 			return;
 		}
@@ -94,7 +107,7 @@ public final class Backdrops {
 		}
 	}
 
-	private static void readMouse() {
+	private void readMouse() {
 		Minecraft mc = Minecraft.getInstance();
 		var window = mc.getWindow();
 		float w = Math.max(1, window.getScreenWidth());
@@ -103,7 +116,7 @@ public final class Backdrops {
 		mouseY = Math.clamp((float) mc.mouseHandler.ypos() / h, 0, 1);
 	}
 
-	private static void start(String id) {
+	private void start(String id) {
 		shown = id;
 		time = 0;
 		fade = 0;
@@ -116,20 +129,25 @@ public final class Backdrops {
 
 	/** Every client tick: no backdrop on screen for a while (you're playing) means no pictures in memory. */
 	public static void tick() {
+		MENU.rest();
+		WINDOW.rest();
+	}
+
+	private void rest() {
 		if (shown != null && System.nanoTime() - lastDrawn > 5_000_000_000L) {
 			stop();
 		}
 	}
 
 	/** Another background is on screen: let go of the pictures. */
-	static void stop() {
+	void stop() {
 		if (shown != null) {
 			shown = null;
 			closePictures();
 		}
 	}
 
-	private static void closePictures() {
+	private void closePictures() {
 		for (PictureSlot slot : new PictureSlot[]{current, next, previous}) {
 			if (slot != null) {
 				slot.close();
@@ -145,6 +163,36 @@ public final class Backdrops {
 
 	/** Draws the backdrop with this id into the main frame. One that fails is put away until the next start. */
 	static void render(String id) {
+		RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+		if (main.getColorTextureView() != null) {
+			MENU.show(id, main.getColorTextureView(), main.width, main.height, false);
+		}
+	}
+
+	/** How far the backdrop has faded in, from 0 to 1. */
+	float shownNow() {
+		return fade * fade * (3 - 2 * fade);
+	}
+
+	/** Whether this one drew {@code id} in the frame being made now. */
+	boolean drewNow(String id) {
+		return drawnNow && id.equals(shown);
+	}
+
+	void endFrame() {
+		drawnNow = false;
+	}
+
+	/** Draws the same moment again into another target of the same size (nothing in the backdrop moves twice). */
+	void again(String id, GpuTextureView target) {
+		Backdrop backdrop = Addons.backdrop(id);
+		if (backdrop != null && lastBuffer != null) {
+			pass(id, backdrop, target, lastBuffer);
+		}
+	}
+
+	/** {@code plain}: undimmed and without the fade from black (whoever shows the picture fades it). */
+	void show(String id, GpuTextureView target, int width, int height, boolean plain) {
 		Backdrop backdrop = Addons.backdrop(id);
 		if (backdrop == null || !Minecraft.getInstance().isGameLoadFinished()) {
 			return; // addons' shaders can only be read once the game has loaded
@@ -154,11 +202,11 @@ public final class Backdrops {
 				timeNext = false;
 				org.lwjgl.opengl.GL11.glFinish();
 				long start = System.nanoTime();
-				draw(id, backdrop);
+				draw(id, backdrop, target, width, height, plain);
 				org.lwjgl.opengl.GL11.glFinish();
 				timed = System.nanoTime() - start;
 			} else {
-				draw(id, backdrop);
+				draw(id, backdrop, target, width, height, plain);
 			}
 		} catch (Throwable t) {
 			Addons.backdropFailed(id, t);
@@ -166,12 +214,7 @@ public final class Backdrops {
 		}
 	}
 
-	private static void draw(String id, Backdrop backdrop) {
-		RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
-		GpuTextureView target = main.getColorTextureView();
-		if (target == null) {
-			return;
-		}
+	private void draw(String id, Backdrop backdrop, GpuTextureView target, int width, int height, boolean plain) {
 		if (!id.equals(shown)) {
 			start(id);
 			lastDrawn = System.nanoTime();
@@ -180,7 +223,7 @@ public final class Backdrops {
 		float real = Math.clamp((now - lastDrawn) / 1e9f, 0, 0.1f);
 		lastDrawn = now;
 		boolean still = Animation.reduceMotion();
-		float aspect = main.width / (float) Math.max(1, main.height);
+		float aspect = width / (float) Math.max(1, height);
 		if (still) {
 			time = STILL_AT;
 			CLICKED.clear();
@@ -218,8 +261,15 @@ public final class Backdrops {
 		}
 		GpuBuffer buffer = config.currentBuffer();
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
-			fill(Std140Builder.intoBuffer(view.data()), aspect, main.height, still);
+			fill(Std140Builder.intoBuffer(view.data()), aspect, height, still, plain);
 		}
+		pass(id, backdrop, target, buffer);
+		lastBuffer = buffer;
+		drawnNow = true;
+		config.rotate();
+	}
+
+	private void pass(String id, Backdrop backdrop, GpuTextureView target, GpuBuffer buffer) {
 		RenderPipeline pipeline = PIPELINES.computeIfAbsent(id, key -> KairoPipelines.backdrop(Addons.backdropOwner(key), backdrop.shader()));
 		var sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 		// Before the pass: making a texture isn't allowed inside one.
@@ -233,11 +283,10 @@ public final class Backdrops {
 			pass.setUniform("BackdropConfig", buffer);
 			pass.draw(3, 1, 0, 0);
 		}
-		config.rotate();
 	}
 
 	/** Loads what the backdrop wants to draw with. False while its first picture isn't there yet. */
-	private static boolean pictures(Backdrop backdrop, float real) {
+	private boolean pictures(Backdrop backdrop, float real) {
 		Path want = backdrop.picture();
 		if (want != null) {
 			boolean loading = next != null && want.equals(next.path);
@@ -299,13 +348,13 @@ public final class Backdrops {
 		return blank.getTextureView();
 	}
 
-	private static void fill(Std140Builder out, float aspect, int height, boolean still) {
-		float dim = MainMenuSettings.INSTANCE.backgroundDim.floatValue();
+	private void fill(Std140Builder out, float aspect, int height, boolean still, boolean plain) {
+		float dim = plain ? 0 : MainMenuSettings.INSTANCE.backgroundDim.floatValue();
 		if (current != null) {
 			float before = previous == null ? current.readableDim() : previous.readableDim();
 			dim = Math.max(dim, before + (current.readableDim() - before) * mix);
 		}
-		float shownNow = fade * fade * (3 - 2 * fade);
+		float shownNow = plain ? 1 : shownNow();
 		int accent = Theme.accent();
 		out.putVec4(time, aspect, 1 - (1 - dim) * shownNow, still ? 0 : 1);
 		out.putVec4(mouseX, mouseY, moving, height);
@@ -329,7 +378,7 @@ public final class Backdrops {
 	}
 
 	/** x, y, age in seconds (-1: nothing here), and a number of its own from 0 to 1. */
-	private static void marks(Std140Builder out, ArrayDeque<Mark> marks, int count) {
+	private void marks(Std140Builder out, ArrayDeque<Mark> marks, int count) {
 		int n = 0;
 		for (Mark mark : marks) {
 			out.putVec4(mark.x, mark.y, time - mark.at, Math.abs(mark.at * 7.31f + mark.x * 3.17f) % 1);
@@ -340,7 +389,7 @@ public final class Backdrops {
 		}
 	}
 
-	private static final class FrameData implements Backdrop.Frame {
+	private final class FrameData implements Backdrop.Frame {
 		private final float[] options = new float[4];
 		private final float[] data = new float[Backdrop.DATA * 4];
 		private float delta;

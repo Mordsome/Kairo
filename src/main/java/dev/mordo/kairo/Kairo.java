@@ -75,6 +75,7 @@ public final class Kairo implements ClientModInitializer {
 			dev.mordo.kairo.gui.LookPack.tick();
 			dev.mordo.kairo.render.background.WallpaperColors.tick();
 			dev.mordo.kairo.render.background.Backdrops.tick();
+			dev.mordo.kairo.render.background.MenuBackdrop.tick();
 			dev.mordo.kairo.gui.Theme.refresh();
 			dev.mordo.kairo.core.update.UpdateChecker.tick(client);
 			ConfigManager.tick();

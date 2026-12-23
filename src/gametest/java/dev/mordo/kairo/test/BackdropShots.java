@@ -182,7 +182,7 @@ final class BackdropShots {
 		// A menu with its own background, and Look's page for it.
 		var tab = ctx.computeOnClient(mc -> Addons.visualsTabs().stream().filter(t -> t.name().equals("Backgrounds")).findFirst().orElseThrow());
 		ctx.runOnClient(mc -> {
-			((dev.mordo.kairo.core.settings.ChoiceSetting) tab.settings().get(1)).set("addon:custom-backgrounds/rain");
+			((dev.mordo.kairo.core.settings.ChoiceSetting) tab.settings().stream().filter(s -> s.name().equals("Multiplayer")).findFirst().orElseThrow()).set("addon:custom-backgrounds/rain");
 			mc.gui.setScreen(new net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen(new MainMenuScreen()));
 		});
 		ctx.waitTicks(25);

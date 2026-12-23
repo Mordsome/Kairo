@@ -37,6 +37,10 @@ final class LookShots {
 		if (parts.contains("migration")) {
 			migration();
 		}
+		if (parts.contains("on-menus")) {
+			new MenuBackdropShots(ctx, e).run();
+			return;
+		}
 		if (parts.contains("backdrops")) {
 			new BackdropShots(ctx, e).run();
 			return;

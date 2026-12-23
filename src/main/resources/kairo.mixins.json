@@ -46,6 +46,7 @@
 		"ItemEntityRenderStateMixin",
 		"PauseScreenMixin",
 		"PlayerModelMixin",
+		"ScreenBackdropMixin",
 		"ScreenClickMixin",
 		"ScreenEffectRendererMixin",
 		"ScreenPanoramaMixin",

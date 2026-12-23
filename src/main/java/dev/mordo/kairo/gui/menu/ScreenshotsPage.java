@@ -46,6 +46,11 @@ import java.util.concurrent.Executors;
  * in the settings, so they stay starred across launches.
  */
 public final class ScreenshotsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "screenshots";
+	}
+
 	private static final int THUMB_W = 320;
 	private static final int THUMB_H = 180;
 	/** One loader thread: pictures appear one after another without slowing the game. */

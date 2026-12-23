@@ -18,6 +18,11 @@ import java.util.List;
  * itself looks is in Look (0.5.0). Changes apply live.
  */
 public final class VisualsPage extends PanelPage {
+	@Override
+	public String backdropId() {
+		return "visuals";
+	}
+
 	private record Section(String name, String subtitle, List<Setting<?>> resets, SettingsList list) {
 	}
 
