@@ -516,6 +516,16 @@ both), or by hand: put the addon's jar in `mods` next to Kairo.
   Simple frame), retro animations (hitting, mining and switching items in a few hard steps) and its start-up screen.
   The window buttons on its title bars work: close and minimise close the menu, maximise makes it fill the screen.
   While it repaints Minecraft's menus, Inventory glass and the Hotbar mod step aside.
+- **Custom Backgrounds** (an addon, since 0.5.0): 15 more backgrounds for the main menu, in the same picker as your
+  pictures (the gear on the main menu). Water, Fireflies, Constellations, Block wall (Minecraft's own blocks, read from
+  your game: click to break them, they grow back), Paint, Fireworks, Northern lights, Rainy window (wipe it with the
+  mouse), Day and night (your PC's clock), Aquarium (click to feed the fish), Lava lamp, Deep space (click to speed up),
+  Music waves (moves with what your PC plays, with the Music addon; without it, on its own) and Seasons (by the date).
+  Each has options, most can use your colour. **Your pictures** plays your own pictures and GIFs: one of them or all in
+  turn, moving with your mouse, with rain, snow, fireflies, petals or dust in front. Look → Backgrounds gives
+  Singleplayer, Multiplayer, Options and Kairo's menu a background of their own. Reduce motion makes them all stand
+  still; Fewer flashes keeps fireworks calm. In Kairo Void's Stage menu
+  your player and the spotlight stand in front of the background you picked (your own pictures too). They only run while you see them, never in a world.
 - Some addons don't go together (Kairo 98 with Themes, Plastic Menus and Command Bar): the launcher keeps only one
   on, and if both end up in the game the one that names the clash wins.
 - Addons can only add things through the sockets Kairo provides (`dev.mordo.kairo.api`), so any set of them works

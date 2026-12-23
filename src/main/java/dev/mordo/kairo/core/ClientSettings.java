@@ -286,6 +286,9 @@ public final class ClientSettings extends SettingHolder {
 		dev.mordo.kairo.api.Addons.RING, dev.mordo.kairo.api.Addons::homeMenuChoices)
 		.<dev.mordo.kairo.core.settings.ChoiceSetting>description("The ring, or a different menu from an addon. Back in every page leads there too")
 		.visibleWhen(dev.mordo.kairo.api.Addons::hasHomeMenus));
+	/** Addons with backgrounds seen before, so a newly installed one can be shown once. */
+	public final dev.mordo.kairo.core.settings.TextSetting knownBackdrops = add(new dev.mordo.kairo.core.settings.TextSetting("known_backdrops",
+		"Known backgrounds", "", 4000).hidden());
 	/** Home menus seen before, so a newly installed one can be picked once. */
 	public final dev.mordo.kairo.core.settings.TextSetting knownHomeMenus = add(new dev.mordo.kairo.core.settings.TextSetting("known_home_menus",
 		"Known home menus", "", 1000).hidden());

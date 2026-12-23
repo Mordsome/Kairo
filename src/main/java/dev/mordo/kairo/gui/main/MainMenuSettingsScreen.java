@@ -54,7 +54,9 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 	private final SettingsList cardsList;
 	private final SettingsList minecraftList;
 	private final Button editHome;
-	private final SettingsList backgroundList;
+	private SettingsList backgroundList;
+	/** The background {@link #backgroundList} was made for. */
+	private String listedFor = "";
 	private final ScrollState gridScroll = new ScrollState();
 
 	private final List<String> order = new ArrayList<>();
@@ -96,13 +98,28 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 			MainMenuScreen.startEditing = true;
 			close(new MainMenuScreen());
 		}).textSize(12);
-		List<Setting<?>> bg = List.of(ClientSettings.INSTANCE.wallpaperColors, m.backgroundDim, m.backgroundBlur, m.backgroundMotion);
-		backgroundList = SettingsList.forSettings(host, null, bg, false)
-			.header(new dev.mordo.kairo.gui.widgets.WallpaperSwatches(false).section());
+		listBackgroundSettings();
 		for (String id : MainMenuSettings.BUTTONS) {
 			eyes.put(id, new Button("", Icon.EYE, Button.Style.GHOST, () -> toggleHidden(id)));
 			eyesOff.put(id, new Button("", Icon.EYE_OFF, Button.Style.GHOST, () -> toggleHidden(id)));
 		}
+	}
+
+	/** The options under the pictures: Kairo's own, and those of an addon's background while it is picked. */
+	private void listBackgroundSettings() {
+		MainMenuSettings m = MainMenuSettings.INSTANCE;
+		listedFor = MenuBackground.mainChoice();
+		var backdrop = dev.mordo.kairo.api.Addons.backdrop(listedFor);
+		List<Setting<?>> bg = new ArrayList<>();
+		if (backdrop != null) {
+			bg.addAll(backdrop.settings());
+		}
+		bg.addAll(List.of(ClientSettings.INSTANCE.wallpaperColors, m.backgroundDim, m.backgroundBlur));
+		if (backdrop == null) {
+			bg.add(m.backgroundMotion);
+		}
+		backgroundList = SettingsList.forSettings(host, null, bg, false)
+			.header(new dev.mordo.kairo.gui.widgets.WallpaperSwatches(false).section());
 	}
 
 	@Override
@@ -184,9 +201,9 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 			"Your menu as planets in orbit", "Your own home screen: widgets you place and resize", "Minecraft's own title screen, restyled"};
 		if (isVoid) {
 			// Void: Stage, Simple, Minecraft (drawn with the matching little pictures).
-			titles = new String[]{"Stage", "Simple", "Minecraft", "", "", "Simple"};
-			about = new String[]{"Your player in a spotlight, your buttons beside them", "Just the name and a column of words over space",
-				"Minecraft's own title screen, restyled", "", "", "Just the name and a column of words over space"};
+			titles = new String[]{"Stage", "", "", "", "Minecraft", "Simple"};
+			about = new String[]{"Your player in a spotlight, your buttons beside them", "", "", "",
+				"Minecraft's own title screen, restyled", "Just the name and a column of words over space"};
 		}
 		int hovered = -1;
 		for (int i = 0; i < count; i++) {
@@ -438,6 +455,9 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 		}
 		gridScroll.drawBar(g, x + w + 6, gridTop, a);
 
+		if (!MenuBackground.mainChoice().equals(listedFor)) {
+			listBackgroundSettings();
+		}
 		Shapes.rect(g, x, gridBottom + 8, w, 1, 0, Colors.argb(0.08f * a, 0xFFFFFF));
 		backgroundList.render(g, x, gridBottom + 16, w + 14, settingsH, mx, my, a, live && dragging == null);
 	}
@@ -463,6 +483,7 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 			case PANORAMA -> "PANORAMA";
 			case CUBE -> "PANORAMA";
 			case GIF -> "GIF";
+			case ADDON -> "LIVE";
 			case IMAGE -> "IMAGE";
 		};
 		float tagW = Fonts.width(Typeface.MONO_BOLD, tag, 7, 1) + 10;
@@ -474,7 +495,7 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 		}
 		Fonts.draw(g, Typeface.OUTFIT_MEDIUM, Fonts.ellipsize(Typeface.OUTFIT_MEDIUM, e.label(), 11.5f, tileW - 30), x + 2, y + imgH + 14, 11.5f,
 			selected ? Colors.multiplyAlpha(accent, a) : Theme.text(0.85f, a));
-		if (e.kind() != Backgrounds.Kind.PANORAMA) {
+		if (e.path() != null) {
 			Button del = tileDelete.computeIfAbsent(e.id(), k -> new Button("", Icon.TRASH, Button.Style.GHOST, () -> askRemove(e)));
 			del.bounds(x + tileW - 24, y + imgH + 3, 24, 22);
 			if (hv.value() > 0.05f) {

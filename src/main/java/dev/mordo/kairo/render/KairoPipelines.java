@@ -102,6 +102,24 @@ public final class KairoPipelines {
 		.withColorTargetState(ColorTargetState.DEFAULT)
 		.build();
 
+	private static final BindGroupLayout BACKDROP = BindGroupLayout.builder()
+		.withUniform("PictureA", UniformType.COMBINED_IMAGE_SAMPLER)
+		.withUniform("PictureB", UniformType.COMBINED_IMAGE_SAMPLER)
+		.withUniform("BackdropConfig", UniformType.UNIFORM_BUFFER)
+		.build();
+
+	/** A menu background from an addon: its own fragment shader over the whole screen ({@link dev.mordo.kairo.api.Backdrop}). */
+	public static RenderPipeline backdrop(String modId, String shader) {
+		return RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
+			.withLocation(net.minecraft.resources.Identifier.fromNamespaceAndPath(modId, "pipeline/backdrop/" + shader))
+			.withVertexShader("core/screenquad")
+			.withFragmentShader(net.minecraft.resources.Identifier.fromNamespaceAndPath(modId, "backdrop/" + shader))
+			.withBindGroupLayout(BACKDROP)
+			.withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+			.withColorTargetState(ColorTargetState.DEFAULT)
+			.build();
+	}
+
 	static final BindGroupLayout FX_CONFIG = BindGroupLayout.builder()
 		.withUniform("FxConfig", UniformType.UNIFORM_BUFFER)
 		.build();

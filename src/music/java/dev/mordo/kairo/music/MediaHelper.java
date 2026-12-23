@@ -99,6 +99,14 @@ public final class MediaHelper {
 		return System.nanoTime() - bandsAt < 500_000_000L ? bands : new float[BANDS];
 	}
 
+	private static volatile long wantedAt = System.nanoTime() - 60_000_000_000L;
+
+	/** The sound levels for something else that moves with the music (a menu background), or null while there are none. */
+	public static float @Nullable [] levels() {
+		wantedAt = System.nanoTime();
+		return hearing() ? bands() : null;
+	}
+
 	// ---- the helper's life ----
 
 	/** Every client tick: start the helper when a music mod needs it, stop it when none does. */
@@ -108,8 +116,8 @@ public final class MediaHelper {
 		}
 		NowPlayingHud nowPlaying = ModuleManager.get(NowPlayingHud.class);
 		VisualizerHud visualizer = ModuleManager.get(VisualizerHud.class);
-		boolean audio = visualizer.isEnabled();
-		boolean info = nowPlaying.isEnabled() || (audio && visualizer.source.get() == VisualizerHud.Source.MUSIC_ONLY);
+		boolean audio = visualizer.isEnabled() || System.nanoTime() - wantedAt < 3_000_000_000L;
+		boolean info = nowPlaying.isEnabled() || (visualizer.isEnabled() && visualizer.source.get() == VisualizerHud.Source.MUSIC_ONLY);
 		if (!audio && !info) {
 			stop();
 			return;

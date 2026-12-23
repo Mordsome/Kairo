@@ -37,6 +37,10 @@ final class LookShots {
 		if (parts.contains("migration")) {
 			migration();
 		}
+		if (parts.contains("backdrops")) {
+			new BackdropShots(ctx, e).run();
+			return;
+		}
 		if (sky) {
 			skyRows("noworld");
 		}

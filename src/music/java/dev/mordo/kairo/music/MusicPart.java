@@ -18,6 +18,7 @@ public final class MusicPart implements KairoPart, KairoAddon {
 		ModuleManager.register(new VisualizerHud());
 		Emotes.music = new MusicEmotes();
 		PartHooks.TICK.add(mc -> MediaHelper.tick());
+		PartHooks.musicLevels = MediaHelper::levels;
 		PartHooks.STOPPING.add(MediaHelper::stop);
 	}
 

@@ -160,7 +160,137 @@ public final class Addons {
 		return modId.startsWith("kairo-addon-") ? modId.substring("kairo-addon-".length()) : modId;
 	}
 
+	/** Background ids from addons: "addon:custom-backgrounds/water". */
+	public static final String BACKDROP = "addon:";
+
+	private record OwnedBackdrop(String owner, Backdrop backdrop) {
+	}
+
+	private static final Map<String, OwnedBackdrop> BACKDROPS = new LinkedHashMap<>();
+	private static final Set<String> BROKEN_BACKDROPS = new LinkedHashSet<>();
+	private static java.util.function.@Nullable Function<net.minecraft.client.gui.screens.Screen, String> backgroundChooser;
+
+	/** The backdrop with this background id, or null (its addon is gone, or it broke). */
+	public static @Nullable Backdrop backdrop(String id) {
+		OwnedBackdrop owned = BACKDROPS.get(id);
+		return owned == null || BROKEN_BACKDROPS.contains(id) ? null : owned.backdrop();
+	}
+
+	/** The mod id of the addon a backdrop came with (its shader and picture are in that jar). */
+	public static String backdropOwner(String id) {
+		return BACKDROPS.get(id).owner();
+	}
+
+	/** Where a backdrop's picture for the picker is, in its addon's jar. */
+	public static String backdropPicture(String id) {
+		OwnedBackdrop owned = BACKDROPS.get(id);
+		return owned == null ? "/none" : "/assets/" + owned.owner() + "/backdrops/" + owned.backdrop().id() + ".jpg";
+	}
+
+	/** A backdrop's colours for "Use wallpaper colours" (empty if it has none). */
+	public static List<Integer> backdropColours(String id) {
+		Backdrop backdrop = backdrop(id);
+		List<Integer> colours = new ArrayList<>();
+		if (backdrop != null) {
+			try {
+				for (int colour : backdrop.colours()) {
+					colours.add(colour | 0xFF000000);
+				}
+			} catch (Throwable t) {
+				backdropFailed(id, t);
+			}
+		}
+		return colours;
+	}
+
+	/** A backdrop threw or couldn't be drawn: Kairo's own background takes over until the game is restarted. */
+	public static void backdropFailed(String id, Throwable error) {
+		if (BROKEN_BACKDROPS.add(id)) {
+			Kairo.LOGGER.error("Background '{}' failed; using Kairo's own for now", id, error);
+		}
+	}
+
+	/** What addons add to the background picker. */
+	public static List<dev.mordo.kairo.render.background.Backgrounds.Entry> backdropEntries() {
+		List<dev.mordo.kairo.render.background.Backgrounds.Entry> entries = new ArrayList<>();
+		BACKDROPS.forEach((id, owned) -> {
+			if (!BROKEN_BACKDROPS.contains(id)) {
+				entries.add(new dev.mordo.kairo.render.background.Backgrounds.Entry(id, owned.backdrop().name(),
+					dev.mordo.kairo.render.background.Backgrounds.Kind.ADDON, null));
+			}
+		});
+		return entries;
+	}
+
+	/** The background an addon gives this menu, or null for the main menu's. */
+	public static @Nullable String backgroundFor(net.minecraft.client.gui.screens.Screen screen) {
+		var chooser = backgroundChooser;
+		if (chooser == null) {
+			return null;
+		}
+		try {
+			return chooser.apply(screen);
+		} catch (Throwable t) {
+			backgroundChooser = null;
+			Kairo.LOGGER.error("Choosing a menu's background failed; every menu has the main menu's now", t);
+			return null;
+		}
+	}
+
+	/** An addon with backgrounds was just installed: show its first one, if the player still has Kairo's own. */
+	private static void pickNewBackdrop() {
+		dev.mordo.kairo.core.settings.TextSetting setting = ClientSettings.INSTANCE.knownBackdrops;
+		Set<String> known = new LinkedHashSet<>(Arrays.asList(setting.get().split(",")));
+		known.remove("");
+		var background = dev.mordo.kairo.core.MainMenuSettings.INSTANCE.background;
+		for (Map.Entry<String, OwnedBackdrop> entry : BACKDROPS.entrySet()) {
+			if (known.add(entry.getValue().owner()) && background.get().equals(background.getDefault())) {
+				background.set(entry.getKey());
+				Kairo.LOGGER.info("New background '{}' is now in use (change it in the main menu's settings)", entry.getKey());
+			}
+		}
+		String now = String.join(",", known);
+		if (!now.equals(setting.get())) {
+			setting.set(now);
+		}
+	}
+
 	private record Registrar(String addon) implements AddonRegistrar {
+		@Override
+		public void backdrop(Backdrop backdrop) {
+			String id = backdrop.id();
+			if (!id.matches("[a-z0-9][a-z0-9-]{0,39}") || !backdrop.shader().matches("[a-z0-9_]{1,60}")) {
+				throw new IllegalArgumentException("Bad background id '" + id + "' from " + addon);
+			}
+			String key = BACKDROP + addonId(addon) + "/" + id;
+			if (BACKDROPS.putIfAbsent(key, new OwnedBackdrop(addon, backdrop)) != null) {
+				throw new IllegalStateException("Background '" + id + "' is already registered (" + addon + ")");
+			}
+			if (!backdrop.settings().isEmpty()) {
+				ModuleManager.registerHolder(new LookSettings("addon_backdrop_" + addonId(addon) + "_" + id, backdrop.settings()));
+			}
+		}
+
+		@Override
+		public void backgroundFor(java.util.function.Function<net.minecraft.client.gui.screens.Screen, String> chooser) {
+			if (backgroundChooser == null) {
+				backgroundChooser = chooser;
+			} else {
+				Kairo.LOGGER.warn("Addon {}: another addon already chooses the menus' backgrounds", addon);
+			}
+		}
+
+		@Override
+		public List<Choice> backgrounds() {
+			List<Choice> choices = new ArrayList<>();
+			for (var entry : dev.mordo.kairo.render.background.Backgrounds.list()) {
+				if (entry.kind() != dev.mordo.kairo.render.background.Backgrounds.Kind.CUBE) {
+					choices.add(new Choice(entry.id(), entry.label(), entry.path() != null ? "Your pictures" : entry.id().startsWith(BACKDROP) ? "Addons" : ""));
+				}
+			}
+			return choices;
+		}
+
 		@Override
 		public int apiVersion() {
 			return API_VERSION;
@@ -277,6 +407,7 @@ public final class Addons {
 		pickNew(LOOKS.keySet(), settings.knownMenuLooks, settings.menuLook, "menu look");
 		pickNew(HUD_LOOKS.keySet(), settings.knownHudLooks, settings.hudLook, "HUD look");
 		pickNew(HOMES.keySet(), settings.knownHomeMenus, settings.homeMenu, "home menu");
+		pickNewBackdrop();
 	}
 
 	private static void pickNew(Set<String> ids, dev.mordo.kairo.core.settings.TextSetting knownSetting,

@@ -34,7 +34,7 @@ public final class VoidPanorama {
 
 	/** True when Void draws its own scene in place of the vanilla panorama. */
 	public static boolean replaces() {
-		return Edition.isVoid() && !failed && MainMenuSettings.INSTANCE.background.get().equals(MainMenuSettings.VANILLA_BACKGROUND);
+		return Edition.isVoid() && !failed && MenuBackground.choice().equals(MainMenuSettings.VANILLA_BACKGROUND);
 	}
 
 	public static void request() {

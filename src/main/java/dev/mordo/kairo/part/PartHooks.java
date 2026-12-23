@@ -52,6 +52,9 @@ public final class PartHooks {
 	/** The edge flash of your last hit, 0..1 (Combat Effects). */
 	public static java.util.function.DoubleSupplier hitFlash = () -> 0;
 
+	/** 32 sound levels from 0 to 1, low notes first, or null while nothing is heard (Music). Asking keeps it listening. */
+	public static java.util.function.Supplier<float @org.jspecify.annotations.Nullable []> musicLevels = () -> null;
+
 	/** The inspect key (Animations). */
 	public static Runnable inspect = () -> {
 	};

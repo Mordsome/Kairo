@@ -32,6 +32,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Second round of the owner's test: short corner names are never cut off, "Get more themes" works (the plus opens the
   addons' page on GitHub, "How to get them" shows its steps)
 - [x] Look -> Colour -> Use an accent colour: off makes the menus white and grey, accent-only mod colours white on black
+- [x] Custom Backgrounds, a new addon in addons-2: 14 scenes, your own pictures, a background per menu; Kairo's new `backdrop` socket
 - [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
 - [x] Test matrix below, except the launcher updating itself
 - [x] Release files checked for private details (again once the private word list is filled in)
@@ -59,10 +60,3 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - Outfit at small sizes: some spaces between words are almost gone ("Normal mode").
 - An old Animations or Combat Effects 1.0.0 put into Kairo Void's mods folder by hand hides the built-in one.
 - Insane halves the frame rate compared with High (about 490 and 990 in the test world): see which effect costs most.
-
-## Idea: Custom Backgrounds addon (the owner's, not planned yet)
-
-- Many more menu backgrounds: animated ones, ones that react to the mouse, clicks or music, and your own pictures and GIFs.
-- Kairo already takes a picture, a GIF or a panorama on the main menu. New for this: backgrounds from an addon (Kairo needs
-  a new addon hook), one background per menu, and settings for each.
-- Reduce motion shows a still picture; Fewer flashes tones down lightning and bursts; nothing moves while it can't be seen.

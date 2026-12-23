@@ -47,6 +47,8 @@ public final class MenuBackground {
 	private static final int MAX_IMAGE = 2560;
 
 	private static String loaded = "";
+	/** The player's own panorama that is in the resource pack now (empty: Minecraft's; null: not looked yet). */
+	private static @Nullable String loadedCube;
 	private static @Nullable DynamicTexture texture;
 	private static int texW;
 	private static int texH;
@@ -76,13 +78,35 @@ public final class MenuBackground {
 		return ClientInfo.configDir("backgrounds");
 	}
 
-	private static String choice() {
-		return MainMenuSettings.INSTANCE.background.get();
+	/** The main menu's background: the player's choice, or Minecraft's panorama if its addon isn't there any more. */
+	public static String mainChoice() {
+		return known(MainMenuSettings.INSTANCE.background.get());
+	}
+
+	/** The background of the menu on screen now: the main menu's, unless an addon gives this menu its own. */
+	public static String choice() {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc != null && mc.gui != null && mc.gui.screen() != null) {
+			String own = dev.mordo.kairo.api.Addons.backgroundFor(mc.gui.screen());
+			// The player's own panoramas need a reload of Minecraft's textures, so only the main choice can be one.
+			if (own != null && !own.startsWith("cube:")) {
+				return known(own);
+			}
+		}
+		return mainChoice();
+	}
+
+	private static String known(String id) {
+		return id.startsWith(dev.mordo.kairo.api.Addons.BACKDROP) && dev.mordo.kairo.api.Addons.backdrop(id) == null
+			? MainMenuSettings.VANILLA_BACKGROUND : id;
 	}
 
 	/** True if a custom image/GIF replaces the panorama right now (loading it if the choice changed). */
 	public static boolean replacesPanorama() {
 		sync();
+		if (loaded.startsWith(dev.mordo.kairo.api.Addons.BACKDROP)) {
+			return true;
+		}
 		if (stillFailed) {
 			custom = false; // fall back to the panorama
 			stillFailed = false;
@@ -101,6 +125,12 @@ public final class MenuBackground {
 	// ---- loading ----
 
 	private static void sync() {
+		String main = mainChoice();
+		String cube = main.startsWith("cube:") ? main : "";
+		if (!cube.equals(loadedCube)) {
+			loadedCube = cube;
+			applyPanorama(cube.isEmpty() ? null : folder().resolve(cube.substring(5)));
+		}
 		String want = choice();
 		if (want.equals(loaded)) {
 			return;
@@ -111,7 +141,6 @@ public final class MenuBackground {
 		custom = want.startsWith("image:");
 		stillFailed = false;
 		pendingStill = null;
-		Path cubeTarget = null;
 		if (want.startsWith("image:")) {
 			File file = folder().resolve(want.substring(6)).toFile();
 			if (file.getName().toLowerCase(Locale.ROOT).endsWith(".gif")) {
@@ -119,10 +148,7 @@ public final class MenuBackground {
 			} else {
 				loadStill(file, gen);
 			}
-		} else if (want.startsWith("cube:")) {
-			cubeTarget = folder().resolve(want.substring(5));
 		}
-		applyPanorama(cubeTarget);
 	}
 
 	private static void clearImage() {
@@ -261,6 +287,10 @@ public final class MenuBackground {
 			return;
 		}
 		requested = false;
+		if (loaded.startsWith(dev.mordo.kairo.api.Addons.BACKDROP)) {
+			Backdrops.render(loaded);
+			return;
+		}
 		int[] still = pendingStill;
 		if (still != null && pendingGen == generation) {
 			pendingStill = null;

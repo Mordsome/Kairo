@@ -71,6 +71,25 @@ public interface AddonRegistrar {
 	}
 
 	/**
+	 * Adds a background for the menus without a world (since Kairo 0.5.0; see {@link Backdrop}). The first one of an
+	 * addon that has just been installed is picked once, if the player still has Kairo's own background.
+	 */
+	default void backdrop(Backdrop backdrop) {
+	}
+
+	/**
+	 * Gives menus a background of their own (since Kairo 0.5.0): called with the menu on screen, returns the id of one
+	 * of {@link #backgrounds()}, or null for the main menu's. One addon can do this at a time (the first one).
+	 */
+	default void backgroundFor(java.util.function.Function<net.minecraft.client.gui.screens.Screen, String> chooser) {
+	}
+
+	/** Every background there is now, for a chooser: Minecraft's (or Void's), the player's pictures and GIFs, addons'. */
+	default java.util.List<dev.mordo.kairo.core.settings.Choice> backgrounds() {
+		return java.util.List.of();
+	}
+
+	/**
 	 * Kairo 0.4 only: turned on a part of plain Kairo that came with an addon ("animations" or "combat-effects"). Since
 	 * 0.5.0 the code lives in the addon itself, so this does nothing but ask the player to update the old addon.
 	 */

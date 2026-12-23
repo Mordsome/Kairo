@@ -7,6 +7,8 @@ import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
+import dev.mordo.kairo.render.background.MenuBackground;
+import dev.mordo.kairo.core.MainMenuSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -66,9 +68,13 @@ final class StageMenu {
 		float cx = centreX(w, t);
 		float floorY = h * 0.80f;
 
-		// Room: dark, a touch lighter at the top, and a faint colour glow on the back wall.
-		Shapes.gradientRect(g, 0, 0, w, floorY, 0, Colors.argb(1, BACK_TOP), Colors.argb(1, BACK_BOTTOM));
-		Shapes.rect(g, 0, floorY, w, h - floorY, 0, Colors.argb(1, FLOOR));
+		// Room: dark, a touch lighter at the top, and a faint colour glow on the back wall. With a background of the
+		// player's own there is no room: the light and the player stand in front of what they picked.
+		boolean room = MainMenuSettings.VANILLA_BACKGROUND.equals(MenuBackground.choice());
+		if (room) {
+			Shapes.gradientRect(g, 0, 0, w, floorY, 0, Colors.argb(1, BACK_TOP), Colors.argb(1, BACK_BOTTOM));
+			Shapes.rect(g, 0, floorY, w, h - floorY, 0, Colors.argb(1, FLOOR));
+		}
 		for (int i = 0; i < 16; i++) {
 			float r = h * (0.12f + i * 0.032f);
 			Shapes.circle(g, cx, floorY - h * 0.28f, r, Colors.withAlpha(accent, 0.008f * a));
@@ -92,7 +98,9 @@ final class StageMenu {
 			g.pose().popMatrix();
 		}
 		// The beam fades towards its source.
-		Shapes.gradientRect(g, cx - bottomW, 0, bottomW * 2, floorY * 0.55f, 0, Colors.argb(0.85f, BACK_TOP), Colors.argb(0, BACK_TOP));
+		if (room) {
+			Shapes.gradientRect(g, cx - bottomW, 0, bottomW * 2, floorY * 0.55f, 0, Colors.argb(0.85f, BACK_TOP), Colors.argb(0, BACK_TOP));
+		}
 
 		// The pool of light on the floor (an ellipse built from soft rings).
 		g.pose().pushMatrix();
@@ -111,12 +119,16 @@ final class StageMenu {
 		float size = h * 0.235f * (1 + 0.035f * (float) Math.sin(t * 0.11));
 		float yaw = 20 + 26 * (float) Math.sin(t * 0.17);
 		pickEmote(t);
-		drawPlayer(g, cx, floorY, size, yaw, a, true);
+		if (room) {
+			drawPlayer(g, cx, floorY, size, yaw, a, true);
+		}
 		drawPlayer(g, cx, floorY, size, yaw, a, false);
 
 		// The reflection fades into the floor.
-		Shapes.gradientRect(g, 0, floorY, w, h * 0.22f, 0, Colors.argb(0.6f, FLOOR), Colors.argb(1, FLOOR));
-		Shapes.rect(g, 0, floorY + h * 0.22f, w, h - floorY - h * 0.22f + 1, 0, Colors.argb(1, FLOOR));
+		if (room) {
+			Shapes.gradientRect(g, 0, floorY, w, h * 0.22f, 0, Colors.argb(0.6f, FLOOR), Colors.argb(1, FLOOR));
+			Shapes.rect(g, 0, floorY + h * 0.22f, w, h - floorY - h * 0.22f + 1, 0, Colors.argb(1, FLOOR));
+		}
 		// A thin highlight where the floor meets the light.
 		Shapes.gradientRectH(g, cx - bottomW * 0.55f, floorY, bottomW * 0.55f, 1.2f, 0, Colors.withAlpha(light, 0), Colors.withAlpha(light, 0.22f * a));
 		Shapes.gradientRectH(g, cx, floorY, bottomW * 0.55f, 1.2f, 0, Colors.withAlpha(light, 0.22f * a), Colors.withAlpha(light, 0));

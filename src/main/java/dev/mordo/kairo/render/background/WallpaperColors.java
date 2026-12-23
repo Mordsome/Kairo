@@ -79,7 +79,12 @@ public final class WallpaperColors {
 	public static float readableDim() {
 		double b = brightness();
 		// Only images and GIFs are drawn (and darkened) by Kairo; a custom panorama is Minecraft's own spinning cube.
-		if (b <= READABLE || !syncedChoice.startsWith("image:")) {
+		return syncedChoice.startsWith("image:") ? dimFor(b) : 0;
+	}
+
+	/** The least darkening for a picture this bright (see {@link #brightness}). */
+	static float dimFor(double b) {
+		if (b <= READABLE) {
 			return 0;
 		}
 		// Darkening scales the sRGB values; luminance follows roughly with a power of 2.2.
@@ -88,7 +93,7 @@ public final class WallpaperColors {
 
 	/** True if the background is the player's own picture or panorama (not Minecraft's or the Void scene). */
 	public static boolean isCustom() {
-		return !MainMenuSettings.INSTANCE.background.get().equals(MainMenuSettings.VANILLA_BACKGROUND);
+		return !MenuBackground.mainChoice().equals(MainMenuSettings.VANILLA_BACKGROUND);
 	}
 
 	/** The swatch the accent was last taken from, or -1. */
@@ -155,7 +160,7 @@ public final class WallpaperColors {
 	// ---- reading ----
 
 	private static void sync() {
-		String choice = MainMenuSettings.INSTANCE.background.get();
+		String choice = MenuBackground.mainChoice();
 		if (choice.equals(syncedChoice)) {
 			return;
 		}
@@ -163,6 +168,10 @@ public final class WallpaperColors {
 		int gen = ++generation;
 		if (choice.equals(MainMenuSettings.VANILLA_BACKGROUND)) {
 			publish(gen, choice, new Palette(Edition.isVoid() ? VOID_SCENE : MINECRAFT, -1));
+			return;
+		}
+		if (choice.startsWith(dev.mordo.kairo.api.Addons.BACKDROP)) {
+			publish(gen, choice, new Palette(dev.mordo.kairo.api.Addons.backdropColours(choice), -1));
 			return;
 		}
 		String key = cacheKey(choice);

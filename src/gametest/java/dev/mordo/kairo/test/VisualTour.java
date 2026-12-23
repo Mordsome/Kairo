@@ -1276,7 +1276,7 @@ public class VisualTour implements FabricClientGameTest {
 	}
 
 	/** A test image, a 4-frame animated GIF and a 6-face panorama in config/kairo/backgrounds. */
-	private static void writeTestBackgrounds() throws java.io.IOException {
+	static void writeTestBackgrounds() throws java.io.IOException {
 		java.nio.file.Path dir = dev.mordo.kairo.render.background.MenuBackground.folder();
 		java.nio.file.Files.createDirectories(dir);
 		var sunset = new java.awt.image.BufferedImage(1600, 900, java.awt.image.BufferedImage.TYPE_INT_RGB);

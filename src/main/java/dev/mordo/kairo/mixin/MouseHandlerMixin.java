@@ -29,6 +29,9 @@ abstract class MouseHandlerMixin {
 		}
 		boolean pressed = action == InputConstants.PRESS;
 		dev.mordo.kairo.api.Pointer.onButton(info.button(), pressed);
+		if (pressed) {
+			dev.mordo.kairo.render.background.Backdrops.clicked();
+		}
 		boolean inGame = mc.gui.screen() == null && mc.gui.overlay() == null;
 		InputTracker.onMouseButton(info.button(), pressed, inGame);
 		if (pressed) {

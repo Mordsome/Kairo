@@ -32,7 +32,9 @@ import java.util.stream.Stream;
  */
 public final class Backgrounds {
 	public enum Kind {
-		PANORAMA, IMAGE, GIF, CUBE
+		PANORAMA, IMAGE, GIF, CUBE,
+		/** Added by an addon (see {@link dev.mordo.kairo.api.Backdrop}). */
+		ADDON
 	}
 
 	public record Entry(String id, String label, Kind kind, @Nullable Path path) {
@@ -76,6 +78,7 @@ public final class Backgrounds {
 				Kairo.LOGGER.warn("Couldn't list {}", dir, e);
 			}
 		}
+		list.addAll(dev.mordo.kairo.api.Addons.backdropEntries());
 		cached = list;
 		return list;
 	}
@@ -159,6 +162,11 @@ public final class Backgrounds {
 							}
 						}
 						yield found;
+					}
+					case ADDON -> {
+						try (InputStream in = Backgrounds.class.getResourceAsStream(dev.mordo.kairo.api.Addons.backdropPicture(key))) {
+							yield in == null ? null : ImageIO.read(in);
+						}
 					}
 					case CUBE -> ImageIO.read(PanoramaFolders.face(entry.path(), 0).toFile());
 					default -> ImageIO.read(entry.path().toFile()); // GIF: first frame
