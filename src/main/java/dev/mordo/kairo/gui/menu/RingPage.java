@@ -138,6 +138,74 @@ public final class RingPage extends Page {
 		return this;
 	}
 
+	// ---- the map's own movement: sections glide to their new place, and fade in and out ----
+
+	private static final int KINDS = RingSection.values().length;
+	private final float[] mapMid = new float[KINDS];
+	private final Animation[] mapIn = fades(0);
+	private final Animation[] mapLift = fades(1);
+	private final Animation[] mapCornerIn = fades(0);
+	private final CornerButton[] mapCorner = new CornerButton[KINDS];
+	private float mapHalf;
+	private long mapFrame;
+	/** In the map: the mouse may light sections up (not while dragging, or with the map's menu open). */
+	private boolean pointable;
+
+	private static Animation[] fades(float at) {
+		Animation[] all = new Animation[KINDS];
+		for (int i = 0; i < all.length; i++) {
+			all[i] = new Animation(at);
+		}
+		return all;
+	}
+
+	void pointable(boolean on) {
+		pointable = on;
+	}
+
+	private void glideMap() {
+		long now = System.nanoTime();
+		float dt = (now - mapFrame) / 1e9f;
+		boolean fresh = mapFrame == 0 || dt > 0.25f; // the page just opened: everything is where it belongs
+		mapFrame = now;
+		float k = fresh ? 1 : Animation.motion(1 - (float) Math.exp(-13 * Animation.speed() * dt), 1);
+		mapHalf += (halfAngle() - mapHalf) * k;
+		boolean[] on = new boolean[KINDS];
+		for (int i = 0; i < sections.length; i++) {
+			int o = sections[i].ordinal();
+			on[o] = true;
+			float gap = (float) Math.IEEEremainder(midAngle(i) - mapMid[o], Math.PI * 2);
+			mapMid[o] += gap * (mapIn[o].value() < 0.02f ? 1 : k);
+		}
+		boolean[] inCorner = new boolean[KINDS];
+		for (CornerButton b : corners) {
+			int o = b.section().ordinal();
+			inCorner[o] = true;
+			CornerButton was = mapCorner[o];
+			// Within its corner it slides; to another corner it fades in there.
+			float c = was == null || was.spot() != b.spot() || mapCornerIn[o].value() < 0.02f ? 1 : k;
+			if (was != null && was.spot() != b.spot() && !fresh) {
+				mapCornerIn[o].set(0);
+			}
+			mapCorner[o] = c >= 1 ? b : new CornerButton(b.section(), b.spot(), b.index(), Animation.lerp(was.x(), b.x(), c),
+				Animation.lerp(was.y(), b.y(), c), Animation.lerp(was.w(), b.w(), c), b.h());
+		}
+		for (int o = 0; o < KINDS; o++) {
+			if (fresh) {
+				mapIn[o].set(on[o] ? 1 : 0);
+				mapCornerIn[o].set(inCorner[o] ? 1 : 0);
+			}
+			mapIn[o].animateTo(on[o] ? 1 : 0, on[o] ? 320 : 170);
+			mapCornerIn[o].animateTo(inCorner[o] ? 1 : 0, inCorner[o] ? 260 : 170);
+			mapLift[o].animateTo(lifted != null && lifted.ordinal() == o ? 0.3f : 1, 160);
+		}
+	}
+
+	/** Where segment {@code i} is drawn: its place, or on its way there in the map. */
+	private float shownMid(int i) {
+		return preview ? mapMid[sections[i].ordinal()] : midAngle(i);
+	}
+
 	void lift(@org.jspecify.annotations.Nullable RingSection section) {
 		lifted = section;
 	}
@@ -198,16 +266,21 @@ public final class RingPage extends Page {
 			lastMouseX = Float.NaN; // keep re-checking what's under the cursor while it turns
 		}
 		corners = layoutCorners(chromeShown());
-		updateSelection(mx, my, cx, cy, interactive && !hidden && !preview);
-		if (selected >= 0 && interactive && !hidden) {
+		if (preview) {
+			glideMap();
+			lastMouseX = Float.NaN; // sections move under a still mouse
+			if (!pointable) {
+				selected = -1;
+			}
+		}
+		updateSelection(mx, my, cx, cy, preview ? pointable : interactive && !hidden);
+		if (preview ? pointable && (selected >= 0 || hoveredCorner >= 0) : selected >= 0 && interactive && !hidden) {
 			g.requestCursor(CursorTypes.POINTING_HAND);
 		}
 		if (alive()) {
 			// The living ring: it moves. In Kairo Void it's just the ring; Kairo keeps the mode pill and key hints.
 			drawAliveBehind(g, cx, cy);
-			for (int i = 0; i < sections.length; i++) {
-				drawSegment(g, sections[i], i, cx, cy);
-			}
+			drawSegments(g, cx, cy);
 			drawCenter(g, cx, cy);
 			drawAliveFront(g, cx, cy);
 			if (chromeShown()) {
@@ -217,12 +290,24 @@ public final class RingPage extends Page {
 			return;
 		}
 		drawDots(g, cx, cy);
-		for (int i = 0; i < sections.length; i++) {
-			drawSegment(g, sections[i], i, cx, cy);
-		}
+		drawSegments(g, cx, cy);
 		drawCenter(g, cx, cy);
 		drawChrome(g);
 		drawCorners(g);
+	}
+
+	private void drawSegments(GuiGraphicsExtractor g, float cx, float cy) {
+		if (preview) {
+			// Sections on their way out, under the ones that stay.
+			for (RingSection section : RingSection.values()) {
+				if (mapIn[section.ordinal()].target() == 0) {
+					drawSegment(g, section, -1, cx, cy);
+				}
+			}
+		}
+		for (int i = 0; i < sections.length; i++) {
+			drawSegment(g, sections[i], i, cx, cy);
+		}
 	}
 
 	/** The mode pill, the version and the key hints: always, except round Kairo Void's living ring. */
@@ -299,7 +384,7 @@ public final class RingPage extends Page {
 
 	private void drawCorners(GuiGraphicsExtractor g) {
 		float a = chrome.value();
-		if (a <= 0.002f || corners.isEmpty()) {
+		if (a <= 0.002f || corners.isEmpty() && !preview) {
 			return;
 		}
 		ClientSettings s = ClientSettings.INSTANCE;
@@ -307,12 +392,25 @@ public final class RingPage extends Page {
 		boolean icons = s.cornerIcons.isOn();
 		int accent = s.accent.argb();
 		float slide = Animation.motion((1 - a) * 10, 0);
-		for (int i = 0; i < corners.size(); i++) {
-			CornerButton b = corners.get(i);
+		List<CornerButton> drawn = corners;
+		if (preview) {
+			// The laid out ones where they are on their way, then those fading out (never hovered: past the end).
+			drawn = new java.util.ArrayList<>();
+			for (CornerButton b : corners) {
+				drawn.add(mapCorner[b.section().ordinal()]);
+			}
+			for (int o = 0; o < KINDS; o++) {
+				if (mapCorner[o] != null && mapCornerIn[o].target() == 0 && mapCornerIn[o].value() > 0.002f) {
+					drawn.add(mapCorner[o]);
+				}
+			}
+		}
+		for (int i = 0; i < drawn.size(); i++) {
+			CornerButton b = drawn.get(i);
 			Animation hv = cornerHover.computeIfAbsent(b.section(), k -> new Animation(0));
 			hv.animateTo(i == hoveredCorner || i == focusedCorner ? 1 : 0, 160);
 			float h = hv.value();
-			float alpha = a * (b.section() == lifted ? 0.3f : 1);
+			float alpha = preview ? a * mapCornerIn[b.section().ordinal()].value() * mapLift[b.section().ordinal()].value() : a;
 			float y = b.y() + (b.spot().bottom() ? slide : -slide);
 			int textColor;
 			if (backgrounds) {
@@ -416,7 +514,7 @@ public final class RingPage extends Page {
 			if (h <= 0.01f) {
 				continue;
 			}
-			float mid = midAngle(i) + spin;
+			float mid = shownMid(i) + spin;
 			float push = HOVER_PUSH * h + breathe(i);
 			for (int layer = 0; layer < 5; layer++) {
 				float grow = 6 + layer * 7;
@@ -526,16 +624,19 @@ public final class RingPage extends Page {
 	}
 
 	private void drawSegment(GuiGraphicsExtractor g, RingSection section, int i, float cx, float cy) {
-		float a = appear[i].value();
+		int kind = section.ordinal();
+		float in = preview ? mapIn[kind].value() : appear[i].value();
+		float a = preview ? in * mapLift[kind].value() : in;
 		if (a <= 0.002f) {
 			return;
 		}
 		ClientSettings s = ClientSettings.INSTANCE;
-		float h = hover[i].value();
+		float h = i < 0 ? 0 : hover[i].value();
 		float pvpOn = section == RingSection.PVP ? pvp.value() : 0;
-		float rotation = Animation.motion((float) Math.toRadians(alive() ? -35 : -10) * (1 - a), 0);
-		float scale = Animation.motion((alive() ? 0.6f : 0.8f) + (alive() ? 0.4f : 0.2f) * a, 1);
-		float mid = midAngle(i) + spin;
+		float rotation = Animation.motion((float) Math.toRadians(alive() ? -35 : -10) * (1 - in), 0);
+		float scale = Animation.motion((alive() ? 0.6f : 0.8f) + (alive() ? 0.4f : 0.2f) * in, 1);
+		float mid = (preview ? mapMid[kind] : midAngle(i)) + spin;
+		float half = preview ? mapHalf : halfAngle();
 		float push = HOVER_PUSH * h + breathe(i);
 
 		// Hover fill follows the chosen accent (a little darker so labels stay readable).
@@ -552,7 +653,7 @@ public final class RingPage extends Page {
 		g.pose().rotate(rotation);
 		g.pose().scale(scale, scale);
 		Shapes.glassSector(g, (float) Math.cos(mid) * push, (float) Math.sin(mid) * push,
-			INNER_R, OUTER_R + HOVER_GROW * h, mid, halfAngle(), GAP, CORNER, tint, stroke, 1.25f, a, 1.4f);
+			INNER_R, OUTER_R + HOVER_GROW * h, mid, half, GAP, CORNER, tint, stroke, 1.25f, a, 1.4f);
 		g.pose().popMatrix();
 
 		// The label follows its segment (rotation, push) but stays upright.

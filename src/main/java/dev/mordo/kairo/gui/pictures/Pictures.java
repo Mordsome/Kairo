@@ -124,8 +124,15 @@ public final class Pictures {
 			load(key, variant, aspect, corner / 64f, crop);
 			return;
 		}
-		g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), Math.round(x), Math.round(y), 0, 0, Math.round(w), Math.round(h),
+		// A blit only takes whole numbers: the pose carries the rest, so the picture fills exactly its place.
+		int rw = Math.max(1, Math.round(w));
+		int rh = Math.max(1, Math.round(h));
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(w / rw, h / rh);
+		g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), 0, 0, 0, 0, rw, rh,
 			texture.w(), texture.h(), texture.w(), texture.h(), ARGB.white(alpha));
+		g.pose().popMatrix();
 	}
 
 	private static void load(String key, String variant, float aspect, float cornerOfHeight, float[] focus) {

@@ -75,10 +75,18 @@ public final class PreviewStage {
 		// The scene's span fits the width or the height, whichever is tighter.
 		float scale = Math.min((x1 - x0) / scene.span(), (y1 - y0) / (scene.span() * 0.62f));
 		ScreenRectangle bounds = new ScreenRectangle(x0, y0, x1 - x0, y1 - y0);
+		// Scrolled partly out of its list, only the part inside shows.
+		ScreenRectangle clip = g.scissorStack.peek();
+		if (clip != null) {
+			bounds = bounds.intersection(clip);
+			if (bounds == null) {
+				return;
+			}
+		}
 		g.pose().pushMatrix();
 		g.pose().identity();
 		((GuiGraphicsExtractorAccessor) g).kairo$guiRenderState().addPicturesInPictureState(new PreviewState(scene, yaw, pitch,
-			(now - started) / 1e9f, x0, y0, x1, y1, scale, null, bounds));
+			(now - started) / 1e9f, x0, y0, x1, y1, scale, clip, bounds));
 		g.pose().popMatrix();
 		float time = (now - started) / 1e9f;
 		float cx = (x0 + x1) / 2f;

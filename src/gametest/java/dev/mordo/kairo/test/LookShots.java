@@ -32,7 +32,7 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "full", "presets") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "full", "moves", "presets") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
 		if (parts.contains("migration")) {
 			migration();
@@ -77,6 +77,9 @@ final class LookShots {
 					ClientSettings.INSTANCE.menuFont.reset();
 					mc.gui.setScreen(null);
 				});
+			}
+			if (parts.contains("moves")) {
+				moves();
 			}
 			if (parts.contains("full")) {
 				fullScreen();
@@ -144,6 +147,94 @@ final class LookShots {
 		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Scrolled previews stay in their list, an edited theme's card, and the ring map moving (with the real mouse). */
+	private void moves() {
+		ClientSettings s = ClientSettings.INSTANCE;
+		if (!Edition.isVoid()) {
+			ctx.runOnClient(mc -> {
+				MenuScreen menu = MenuScreen.openOn(MenuScreen::visualsPage, null);
+				mc.gui.setScreen(menu);
+				menu.visuals().select(1);
+			});
+			ctx.waitTicks(30);
+			point(0.6, 0.6);
+			ctx.getInput().scroll(-1);
+			ctx.waitTicks(20);
+			ctx.takeScreenshot("look_" + e + "_moves_scrolled_preview");
+		}
+		ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get("block_outline"), null)));
+		ctx.waitTicks(30);
+		point(0.6, 0.7);
+		ctx.getInput().scroll(-1);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("look_" + e + "_moves_scrolled_mod");
+		ctx.runOnClient(mc -> s.panelRadius.set(20.0));
+		shot("moves_theme_edited", () -> MenuScreen.openOn(m -> m.look().at(LookPage.THEMES), null));
+		ctx.runOnClient(mc -> s.panelRadius.reset());
+
+		ctx.runOnClient(mc -> s.animationSpeed.set(0.5)); // slow enough to catch it on the way
+		shot("moves_map", () -> MenuScreen.openOn(m -> m.look().at(LookPage.RING), null));
+		// Click the top segment: its menu opens; pick Hidden: it closes and the ring closes up.
+		onMap(0, -200);
+		ctx.waitTicks(6);
+		ctx.takeScreenshot("look_" + e + "_moves_hover");
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(1);
+		ctx.takeScreenshot("look_" + e + "_moves_menu_opening");
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("look_" + e + "_moves_menu_open");
+		for (int i = 0; i < 5; i++) {
+			ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_DOWN);
+		}
+		ctx.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_RETURN);
+		ctx.waitTicks(2);
+		ctx.takeScreenshot("look_" + e + "_moves_hiding");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("look_" + e + "_moves_hidden");
+		boolean hid = ctx.computeOnClient(mc -> RingCorners.hidden().size() > 0);
+		// Drag the new top segment to the bottom right corner.
+		onMap(0, -200);
+		ctx.getInput().holdMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		onMap(250, 100);
+		ctx.waitTicks(2);
+		onMap(480, 250);
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("look_" + e + "_moves_dragging");
+		ctx.getInput().releaseMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		ctx.takeScreenshot("look_" + e + "_moves_dropping");
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("look_" + e + "_moves_dropped");
+		int dropped = ctx.computeOnClient(mc -> RingCorners.in(RingCorners.Spot.BOTTOM_RIGHT).size());
+		ctx.runOnClient(mc -> {
+			Kairo.LOGGER.info("CHECK ring map moves: hidden with the menu {}, dragged to the corner {}", hid, dropped == 1);
+			s.animationSpeed.reset();
+			s.ringSegments.reset();
+			s.ringCorners.reset();
+			mc.gui.setScreen(null);
+		});
+	}
+
+	/** The mouse at a part of the window. */
+	private void point(double x, double y) {
+		double[] at = ctx.computeOnClient(mc -> new double[] {mc.getWindow().getScreenWidth() * x, mc.getWindow().getScreenHeight() * y});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		ctx.waitTicks(2);
+	}
+
+	/** The mouse on the ring map, in the ring screen's units from its centre. */
+	private void onMap(float dx, float dy) {
+		double[] at = ctx.computeOnClient(mc -> {
+			MenuScreen menu = (MenuScreen) mc.gui.screen();
+			float[] m = menu.look().ringMap().bounds();
+			double unit = menu.unit() * mc.getWindow().getGuiScale();
+			return new double[] {(m[0] + m[2] / 2 + dx * m[4]) * unit, (m[1] + m[3] / 2 + dy * m[4]) * unit};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		ctx.waitTicks(1);
 	}
 
 	/** Look → Menus → Full screen menus: every page over the whole screen, and the switch flipped with a page open. */

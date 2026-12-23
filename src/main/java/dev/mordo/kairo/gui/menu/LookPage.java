@@ -475,9 +475,11 @@ public final class LookPage extends PanelPage {
 			int accent = Theme.accent();
 			float hv = hover.value();
 			int stroke = on ? Colors.withAlpha(accent, 0.95f) : Colors.argb(0.10f + 0.16f * hv, 0xFFFFFF);
-			Shapes.rect(g, x, y, w, h, 14, Colors.argb((0.05f + 0.03f * hv) * fade, 0xFFFFFF), Colors.multiplyAlpha(stroke, fade), on ? 2 : 1);
+			Shapes.rect(g, x, y, w, h, 14, Colors.argb((0.05f + 0.03f * hv) * fade, 0xFFFFFF), 0, 0);
 			float ph = h - 62;
 			drawPicture(g, theme, x + 1, y + 1, w - 2, ph, fade);
+			// The outline goes over the picture, so it's as thick there as round the rest of the card.
+			Shapes.rect(g, x, y, w, h, 14, 0, Colors.multiplyAlpha(stroke, fade), on ? 2 : 1);
 			String name = on ? Themes.label(theme) : Themes.hasEdits(theme) ? theme.name() + " (edited)" : theme.name();
 			Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, Fonts.ellipsize(Typeface.OUTFIT_SEMIBOLD, name, 14, w - 110), x + 16, y + ph + 20, 14,
 				Theme.text(1, fade));
@@ -502,6 +504,8 @@ public final class LookPage extends PanelPage {
 			if (resetShown()) {
 				float rw = reset.preferredWidth() + 14;
 				reset.bounds(x + 10, y + 10, rw, 24);
+				// On a dark plate, so it reads as a button on any picture.
+				Shapes.rect(g, x + 10, y + 10, rw, 24, 8, Colors.argb(0.6f * fade, 0x0A0C10), Colors.argb(0.18f * fade, 0xFFFFFF), 1);
 			} else {
 				reset.bounds(-1000, -1000, 0, 0);
 			}

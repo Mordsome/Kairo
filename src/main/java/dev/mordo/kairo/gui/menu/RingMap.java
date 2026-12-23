@@ -6,7 +6,9 @@ import dev.mordo.kairo.gui.IconRenderer;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.Toasts;
 import dev.mordo.kairo.gui.widgets.Widget;
+import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
+import dev.mordo.kairo.render.Easing;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
@@ -15,7 +17,9 @@ import net.minecraft.client.input.KeyEvent;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Consumer;
 
 /**
@@ -36,7 +40,10 @@ public final class RingMap {
 	private float k = 0.5f;
 	private float trayY;
 	private float trayH;
-	private final List<Chip> chips = new ArrayList<>();
+	private final Map<RingSection, Chip> chips = new EnumMap<>(RingSection.class);
+	private long lastFrame;
+	/** How far everything that glides moves this frame (1 = all the way). */
+	private float glide = 1;
 
 	// Dragging.
 	private @Nullable RingSection pressed;
@@ -47,9 +54,17 @@ public final class RingMap {
 	private float dragY;
 	private RingCorners.@Nullable Spot dropSpot;
 	private int dropIndex;
+	/** The section last dragged and how much of it (and of the drop zones) shows: they fade out after a drop. */
+	private @Nullable RingSection carried;
+	private final Animation carry = new Animation(0);
+	private final Map<RingCorners.Spot, Animation> zoneOver = new EnumMap<>(RingCorners.Spot.class);
 
 	// The small menu (a click, or Enter on the focused one).
 	private @Nullable RingSection menuFor;
+	/** The menu as drawn: it stays for a moment after it closes, fading out. */
+	private @Nullable RingSection menuShown;
+	private final Animation menuOpen = new Animation(0);
+	private final Animation[] menuRow = new Animation[MENU.length];
 	private float menuX;
 	private float menuY;
 	private int menuHover = -1;
@@ -64,6 +79,12 @@ public final class RingMap {
 	RingMap(MenuScreen menu) {
 		this.menu = menu;
 		this.ring = new RingPage(menu).asPreview();
+		for (int i = 0; i < menuRow.length; i++) {
+			menuRow[i] = new Animation(0);
+		}
+		for (RingCorners.Spot spot : RingCorners.Spot.values()) {
+			zoneOver.put(spot, new Animation(0));
+		}
 	}
 
 	/** As the page's header: the map, the hidden tray and a line on how it works. */
@@ -76,26 +97,42 @@ public final class RingMap {
 		mapH = viewH * k;
 		mapX = x + (w - mapW) / 2;
 		mapY = y;
+		long now = System.nanoTime();
+		float dt = (now - lastFrame) / 1e9f;
+		boolean fresh = lastFrame == 0 || dt > 0.25f;
+		lastFrame = now;
+		glide = fresh ? 1 : Animation.motion(1 - (float) Math.exp(-13 * Animation.speed() * dt), 1);
 		drawMap(g, mx, my, fade);
 
 		// Hidden sections.
 		trayY = y + mapH + 12;
 		trayH = 46;
-		Shapes.rect(g, x, trayY, w, trayH, 12, Colors.argb(0.04f * fade, 0xFFFFFF), dropSpot == RingCorners.Spot.HIDDEN && dragging
-			? Colors.multiplyAlpha(Theme.accent(), fade) : Colors.argb(0.12f * fade, 0xFFFFFF), dragging ? 1.5f : 1);
+		Shapes.rect(g, x, trayY, w, trayH, 12, Colors.argb(0.04f * fade, 0xFFFFFF), 
+			Colors.lerp(Colors.argb(0.12f * fade, 0xFFFFFF), Colors.multiplyAlpha(Theme.accent() | 0xFF000000, fade), over(RingCorners.Spot.HIDDEN)),
+			1 + 0.5f * carry.value());
 		Fonts.draw(g, Typeface.MONO_BOLD, "HIDDEN", x + 16, trayY + trayH / 2, 8.5f, Theme.text(0.45f, fade), Fonts.Align.LEFT, 2f, false);
 		List<RingSection> hidden = RingCorners.hidden();
-		while (chips.size() < hidden.size()) {
-			chips.add(new Chip());
-		}
 		float cx = x + 92;
 		for (int i = 0; i < hidden.size(); i++) {
-			Chip chip = chips.get(i);
-			chip.section = hidden.get(i);
+			Chip chip = chips.computeIfAbsent(hidden.get(i), Chip::new);
 			float cw = Fonts.width(Typeface.OUTFIT_SEMIBOLD, chip.section.title, 12) + 28;
-			chip.bounds(cx, trayY + 8, cw, trayH - 16);
+			if (fresh) {
+				chip.in.set(1);
+			}
+			chip.bounds(chip.in.value() < 0.02f ? cx : chip.x + (cx - chip.x) * glide, trayY + 8, cw, trayH - 16);
+			chip.in.animateTo(1, 260);
 			chip.draw(g, fade, chip.section == pressed && dragging, keyFocus >= 0 && order().indexOf(chip.section) == keyFocus);
 			cx += cw + 8;
+		}
+		for (Chip chip : chips.values()) {
+			if (!hidden.contains(chip.section)) {
+				chip.in.animateTo(0, 160);
+				if (fresh) {
+					chip.in.set(0);
+				}
+				chip.y = trayY + 8;
+				chip.draw(g, fade, false, false);
+			}
 		}
 		if (hidden.isEmpty()) {
 			Fonts.draw(g, Typeface.OUTFIT_REGULAR, "Nothing hidden", x + 92, trayY + trayH / 2, 11.5f, Theme.text(0.4f, fade));
@@ -104,9 +141,21 @@ public final class RingMap {
 			x + w - 16, trayY + trayH / 2, 11, Theme.text(0.5f, fade), Fonts.Align.RIGHT, 0, false);
 
 		if (menuFor != null) {
-			drawMenu(g, mx, my, fade);
+			menuShown = menuFor;
+		}
+		if (fresh && menuFor == null) {
+			menuOpen.set(0);
+		}
+		menuOpen.animateTo(menuFor != null ? 1 : 0, menuFor != null ? 180 : 120, menuFor != null ? Easing.UI : Easing.OUT_CUBIC);
+		if (menuShown != null && menuOpen.value() > 0.002f) {
+			drawMenu(g, mx, my, fade * menuOpen.value());
 		}
 		return mapH + 12 + trayH + 22;
+	}
+
+	/** How lit up a drop place is, 0 to 1. */
+	private float over(RingCorners.Spot spot) {
+		return zoneOver.get(spot).value() * carry.value();
 	}
 
 	private void drawMap(GuiGraphicsExtractor g, float mx, float my, float fade) {
@@ -118,23 +167,38 @@ public final class RingMap {
 			g.pose().scale(k, k);
 			float vw = mapW / k;
 			float vh = mapH / k;
-			ring.lift(dragging ? pressed : null);
-			ring.render(g, (mx - mapX) / k, (my - mapY) / k, vw, vh, false);
 			if (dragging) {
-				drawDropZones(g, vw, vh, fade);
+				carried = pressed;
+			}
+			carry.animateTo(dragging ? 1 : 0, dragging ? 160 : 140);
+			for (RingCorners.Spot spot : RingCorners.Spot.values()) {
+				zoneOver.get(spot).animateTo(dragging && dropSpot == spot ? 1 : 0, 140);
+			}
+			ring.lift(dragging ? pressed : null);
+			ring.pointable(!dragging && menuFor == null && fade > 0.9f && inMap(mx, my));
+			ring.render(g, (mx - mapX) / k, (my - mapY) / k, vw, vh, false);
+			if (carry.value() > 0.002f) {
+				drawDropZones(g, vw, vh, fade * carry.value());
 			}
 			drawKeyFocus(g, fade);
 			g.pose().popMatrix();
 		} finally {
 			g.disableScissor();
 		}
-		if (dragging && pressed != null) {
-			// The section being dragged follows the mouse.
-			String label = pressed.title;
+		if (carried != null && carry.value() > 0.002f) {
+			// The section being dragged follows the mouse, growing out of its place; let go, it fades there.
+			fade *= carry.value();
+			g.pose().pushMatrix();
+			float grow = Animation.motion(0.8f + 0.2f * carry.value(), 1);
+			g.pose().translate(dragX, dragY);
+			g.pose().scale(grow, grow);
+			g.pose().translate(-dragX, -dragY);
+			String label = carried.title;
 			float w = Fonts.width(Typeface.OUTFIT_SEMIBOLD, label, 12) + 40;
 			Shapes.rect(g, dragX - w / 2, dragY - 15, w, 30, 15, Colors.multiplyAlpha(Theme.accent() | 0xFF000000, fade));
-			IconRenderer.draw(g, pressed.icon, dragX - w / 2 + 16, dragY, 14, Colors.multiplyAlpha(Theme.inkOn(Theme.accent()), fade), 1.8f);
+			IconRenderer.draw(g, carried.icon, dragX - w / 2 + 16, dragY, 14, Colors.multiplyAlpha(Theme.inkOn(Theme.accent()), fade), 1.8f);
 			Fonts.draw(g, Typeface.OUTFIT_SEMIBOLD, label, dragX - w / 2 + 28, dragY, 12, Colors.multiplyAlpha(Theme.inkOn(Theme.accent()), fade));
+			g.pose().popMatrix();
 		}
 	}
 
@@ -143,13 +207,13 @@ public final class RingMap {
 		int accent = Theme.accent();
 		float cx = vw / 2;
 		float cy = vh / 2;
-		boolean overRing = dropSpot == RingCorners.Spot.RING;
-		Shapes.ring(g, cx, cy, 300, overRing ? 4 : 2, Colors.withAlpha(accent, (overRing ? 0.9f : 0.4f) * fade));
+		float overRing = zoneOver.get(RingCorners.Spot.RING).value();
+		Shapes.ring(g, cx, cy, 300, 2 + 2 * overRing, Colors.withAlpha(accent, (0.4f + 0.5f * overRing) * fade));
 		for (RingCorners.Spot spot : RingCorners.Spot.CORNERS) {
 			float[] r = zone(spot, vw, vh);
-			boolean over = dropSpot == spot;
-			Shapes.rect(g, r[0], r[1], r[2], r[3], 18, Colors.withAlpha(accent, (over ? 0.14f : 0.05f) * fade),
-				Colors.withAlpha(accent, (over ? 0.9f : 0.35f) * fade), over ? 3 : 2);
+			float over = zoneOver.get(spot).value();
+			Shapes.rect(g, r[0], r[1], r[2], r[3], 18, Colors.withAlpha(accent, (0.05f + 0.09f * over) * fade),
+				Colors.withAlpha(accent, (0.35f + 0.55f * over) * fade), 2 + over);
 			String label = spot.label.toUpperCase(java.util.Locale.ROOT);
 			Fonts.draw(g, Typeface.MONO_BOLD, label, spot.right() ? r[0] + r[2] - 18 : r[0] + 18, spot.bottom() ? r[1] + 22 : r[1] + r[3] - 22, 16,
 				Colors.withAlpha(accent, 0.8f * fade), spot.right() ? Fonts.Align.RIGHT : Fonts.Align.LEFT, 3f, false);
@@ -212,24 +276,28 @@ public final class RingMap {
 		menuX = Math.min(x, mapX + mapW - MENU_W);
 		menuY = Math.min(y, mapY + mapH + 60 - MENU.length * MENU_ROW);
 		menuFocus = 0;
+		menuShown = section;
+		menuOpen.set(0);
 		dev.mordo.kairo.sound.UiSounds.click();
 	}
 
 	private void drawMenu(GuiGraphicsExtractor g, float mx, float my, float fade) {
 		float h = MENU.length * MENU_ROW + 12;
+		float menuY = this.menuY + Animation.motion((1 - menuOpen.value()) * -8, 0);
 		Shapes.shadow(g, menuX, menuY + 6, MENU_W, h, 12, 18, Colors.argb(0.4f * fade, 0));
 		Shapes.glassRect(g, menuX, menuY, MENU_W, h, 12, Theme.glassTint(), Theme.PANEL_BORDER, 1.25f, fade);
-		RingCorners.Spot now = RingCorners.spotOf(menuFor);
+		RingCorners.Spot now = RingCorners.spotOf(menuShown);
 		menuHover = -1;
 		for (int i = 0; i < MENU.length; i++) {
 			float ry = menuY + 6 + i * MENU_ROW;
-			boolean over = mx >= menuX && mx <= menuX + MENU_W && my >= ry && my < ry + MENU_ROW;
+			boolean over = menuFor != null && mx >= menuX && mx <= menuX + MENU_W && my >= ry && my < ry + MENU_ROW;
 			if (over) {
 				menuHover = i;
 			}
 			boolean here = i < 6 && RingCorners.Spot.values()[i] == now;
-			if (over || i == menuFocus) {
-				Shapes.rect(g, menuX + 6, ry, MENU_W - 12, MENU_ROW, 7, Colors.argb(0.10f * fade, 0xFFFFFF));
+			menuRow[i].animateTo(over || i == menuFocus ? 1 : 0, 120);
+			if (menuRow[i].value() > 0.01f) {
+				Shapes.rect(g, menuX + 6, ry, MENU_W - 12, MENU_ROW, 7, Colors.argb(0.10f * menuRow[i].value() * fade, 0xFFFFFF));
 			}
 			Fonts.draw(g, Typeface.OUTFIT_MEDIUM, MENU[i], menuX + 18, ry + MENU_ROW / 2, 12,
 				here ? Colors.multiplyAlpha(Theme.accent(), fade) : Theme.text(i >= 6 ? 0.75f : 0.95f, fade));
@@ -269,8 +337,8 @@ public final class RingMap {
 	}
 
 	private @Nullable RingSection sectionAt(float x, float y) {
-		for (Chip chip : chips) {
-			if (chip.section != null && chip.contains(x, y) && RingCorners.spotOf(chip.section) == RingCorners.Spot.HIDDEN) {
+		for (Chip chip : chips.values()) {
+			if (chip.contains(x, y) && RingCorners.spotOf(chip.section) == RingCorners.Spot.HIDDEN) {
 				return chip.section;
 			}
 		}
@@ -434,11 +502,17 @@ public final class RingMap {
 
 	/** A hidden section in the tray. */
 	private static final class Chip {
-		@Nullable RingSection section;
+		final RingSection section;
+		final Animation in = new Animation(0);
+		final Animation lift = new Animation(1);
 		float x;
 		float y;
 		float w;
 		float h;
+
+		Chip(RingSection section) {
+			this.section = section;
+		}
 
 		void bounds(float x, float y, float w, float h) {
 			this.x = x;
@@ -452,10 +526,11 @@ public final class RingMap {
 		}
 
 		void draw(GuiGraphicsExtractor g, float fade, boolean lifted, boolean focused) {
-			if (section == null) {
+			lift.animateTo(lifted ? 0.3f : 1, 160);
+			float a = fade * in.value() * lift.value();
+			if (a <= 0.002f) {
 				return;
 			}
-			float a = fade * (lifted ? 0.3f : 1);
 			Shapes.rect(g, x, y, w, h, h / 2, Colors.argb(0.08f * a, 0xFFFFFF), focused ? Colors.withAlpha(Theme.accent(), a) : Colors.argb(0.22f * a, 0xFFFFFF),
 				focused ? 2 : 1);
 			Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, section.title, x + w / 2, y + h / 2, 12, Theme.text(0.95f, a));

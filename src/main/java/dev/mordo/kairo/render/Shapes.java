@@ -590,7 +590,9 @@ public final class Shapes {
 		float mid = (x0 + x1) / 2;
 		gradientRectH(g, x0, y, mid - x0, 1.5f, 0, Colors.withAlpha(accent, 0), Colors.withAlpha(accent, 0.9f * opacity));
 		gradientRectH(g, mid, y, x1 - mid, 1.5f, 0, Colors.withAlpha(accent, 0.9f * opacity), Colors.withAlpha(accent, 0));
-		shadow(g, mid - lw * 0.25f, y - 2, lw * 0.5f, 4, 2, 8, Colors.withAlpha(accent, 0.25f * opacity));
+		// The glow shrinks and dims with the light as it slips round a corner, so it never sticks out of the panel.
+		float shown = x1 - x0;
+		shadow(g, mid - shown * 0.25f, y - 2, shown * 0.5f, 4, 2, 8, Colors.withAlpha(accent, 0.25f * opacity * shown / lw));
 	}
 
 	/** Glass edges are bright white lines; Void keeps them as faint hairlines unless they carry a colour. */
