@@ -30,6 +30,8 @@ public final class VoidLevels {
 		SET,
 		/** A style: back to {@code off} when the level doesn't want it; when it does, your own style stays, or {@code on}. */
 		STYLE,
+		/** Insane's own visuals: put on by it, and taken off by another level only if Insane had put them all on. */
+		INSANE_ONLY,
 		/** Only one style is the level's: it's set when wanted and taken away again when not, any other style stays. */
 		OWN_STYLE
 	}
@@ -46,6 +48,7 @@ public final class VoidLevels {
 			return switch (kind) {
 				case SET -> value.apply(q);
 				case STYLE -> !wanted.test(q) ? off : now.equals(off) ? value.apply(q) : null;
+				case INSANE_ONLY -> wanted.test(q) ? value.apply(q) : insaneOn() ? off : null;
 				case OWN_STYLE -> wanted.test(q) ? now.equals(off) ? value.apply(q) : null : now.equals(value.apply(q)) ? off : null;
 			};
 		}
@@ -68,8 +71,31 @@ public final class VoidLevels {
 	}
 
 	private static @Nullable List<Entry<?>> all;
+	/** While a level is being picked: whether Insane's own visuals were on before it. */
+	private static @Nullable Boolean leavingInsane;
 
 	private VoidLevels() {
+	}
+
+	private static Entry<Boolean> insaneOnly(Setting<Boolean> setting) {
+		return new Entry<>(setting, false, Kind.INSANE_ONLY, q -> true, false, VoidLevels::insane);
+	}
+
+	/** At Insane with all of its own visuals on: then they came from the level, not from you. */
+	private static boolean insaneOn() {
+		if (leavingInsane != null) {
+			return leavingInsane;
+		}
+		return VoidSettings.INSTANCE.quality.get() == Quality.INSANE
+			&& entries().stream().filter(e -> e.kind() == Kind.INSANE_ONLY).allMatch(e -> Boolean.TRUE.equals(e.setting().getNormal()));
+	}
+
+	/** Called before the level changes, and after its settings are in. */
+	static void choosing(boolean starts) {
+		leavingInsane = null;
+		if (starts) {
+			leavingInsane = insaneOn();
+		}
 	}
 
 	private static boolean medium(Quality q) {
@@ -136,6 +162,12 @@ public final class VoidLevels {
 			list.add(extra(s.deathShatter, VoidLevels::insane));
 			list.add(extra(s.deathScreen, VoidLevels::insane));
 			list.add(extra(s.respawnBeam, VoidLevels::insane));
+			list.add(insaneOnly(s.worldRibbons));
+			list.add(insaneOnly(s.motes));
+			list.add(insaneOnly(s.starfall));
+			list.add(insaneOnly(s.skyCrystals));
+			list.add(insaneOnly(s.weaponAura));
+			list.add(insaneOnly(s.footsteps));
 			list.add(style(s.companion, CompanionStyle.NONE, CompanionStyle.ORB, VoidLevels::insane));
 			list.add(new Entry<>(s.playerTrail, false, Kind.OWN_STYLE, q -> TrailStyle.AFTERIMAGE, TrailStyle.NONE, VoidLevels::insane));
 			all = List.copyOf(list);

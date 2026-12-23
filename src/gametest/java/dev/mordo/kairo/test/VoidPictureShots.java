@@ -244,6 +244,10 @@ final class VoidPictureShots {
 			newVisuals(); // only these, while working on them
 			return;
 		}
+		if (ShowcaseTour.flag("pictures-levels")) {
+			levels();
+			return;
+		}
 		for (VoidSettings.Atmosphere a : VoidSettings.Atmosphere.values()) {
 			ctx.runOnClient(mc -> vs.atmosphere.set(a));
 			ctx.waitTicks(80);
@@ -390,6 +394,11 @@ final class VoidPictureShots {
 			tour.shoot(SET, VoidPictures.mood(p));
 		}
 		ctx.runOnClient(mc -> VoidPresets.applyMood(VoidPresets.ALL.getFirst()));
+		levels();
+	}
+
+	/** The effect levels, at night; and that picking one after Insane takes Insane's own visuals off again. */
+	private void levels() {
 		tour.world.getServer().runCommand("time set 18000");
 		tour.scene();
 		for (VoidSettings.Quality q : dev.mordo.kairo.core.VoidLevels.LEVELS) {
@@ -397,6 +406,23 @@ final class VoidPictureShots {
 			ctx.waitTicks(80);
 			tour.shoot(SET, VoidPictures.level(q));
 		}
+		ctx.runOnClient(mc -> {
+			boolean on = vs.motes.isOn() && vs.starfall.isOn();
+			vs.chooseQuality(VoidSettings.Quality.HIGH);
+			boolean off = !vs.motes.isOn() && !vs.starfall.isOn() && vs.quality.get() == VoidSettings.Quality.HIGH;
+			vs.motes.set(true); // your own
+			vs.chooseQuality(VoidSettings.Quality.HIGH);
+			boolean kept = vs.motes.isOn();
+			vs.motes.set(false);
+			// A profile saved at Insane before this change: nothing is added until the level is picked again.
+			vs.chooseQuality(VoidSettings.Quality.INSANE);
+			vs.starfall.set(false);
+			boolean custom = vs.quality.get() == VoidSettings.Quality.CUSTOM;
+			vs.quality.set(VoidSettings.Quality.INSANE);
+			boolean untouched = !vs.starfall.isOn();
+			dev.mordo.kairo.Kairo.LOGGER.info("CHECK levels: insane adds {}, high takes off {}, your own kept {}, a change turns Custom {}, a loaded Insane adds nothing {}",
+				on, off, kept, custom, untouched);
+		});
 		ctx.runOnClient(mc -> vs.quality.reset());
 		tour.world.getServer().runCommand("time set 2000");
 	}

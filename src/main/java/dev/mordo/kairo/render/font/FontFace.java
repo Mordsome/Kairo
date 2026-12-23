@@ -94,6 +94,10 @@ final class FontFace {
 		FT_GlyphSlot slot = face.glyph();
 		FT_Bitmap bitmap = slot.bitmap();
 		float advance = slot.linearHoriAdvance() / 65536f;
+		if (codepoint == ' ' && typeface == Typeface.PIXELIFY) {
+			// Pixelify Sans' own space is only 0.2 em (a browser draws the same), too narrow between its wide letters.
+			advance += sized.pixelSize * 0.1f;
+		}
 		int w = bitmap.width();
 		int h = bitmap.rows();
 		if (w == 0 || h == 0 || bitmap.pixel_mode() != FreeType.FT_PIXEL_MODE_GRAY) {

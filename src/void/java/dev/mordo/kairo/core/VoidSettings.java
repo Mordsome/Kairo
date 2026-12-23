@@ -652,10 +652,12 @@ public final class VoidSettings extends SettingHolder {
 	 * never had. A moon, trail or companion you picked yourself stays when the level would turn that visual on.
 	 */
 	public void chooseQuality(Quality q) {
+		VoidLevels.choosing(true);
 		choosing = true;
 		quality.set(q);
 		VoidLevels.applyExtra(q);
 		choosing = false;
+		VoidLevels.choosing(false);
 	}
 
 	/** The effects a level is (VoidLevels' core entries): changing one yourself makes the level Custom. */
