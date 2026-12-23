@@ -76,9 +76,17 @@ public interface MenuLook {
 		return false;
 	}
 
-	/** True while the menus are made to fill the screen (the "maximize" window button). */
+	/** True while the menus fill the screen (Look → Menus → Full screen menus, or the "maximize" window button). */
 	static boolean maximized() {
-		return dev.mordo.kairo.gui.menu.PanelPage.maximized;
+		return dev.mordo.kairo.gui.menu.PanelPage.fillsScreen();
+	}
+
+	/**
+	 * How much room this look needs above a whole menu for something it draws outside the panel, such as a title bar
+	 * (reference units). Kept free when the menus fill the screen. Since Kairo 0.5.0.
+	 */
+	default float roomAbove() {
+		return 0;
 	}
 
 	/**

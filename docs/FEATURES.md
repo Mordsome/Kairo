@@ -354,7 +354,8 @@ to a corner). In both editions:
   ring (3 to 8, number keys follow the order), into a corner, or to Hidden; or click one (or Tab to it and press
   Enter) for a menu of where it can go. The ring style (Glass, Flat or Outline; an addon theme draws its own), the
   living ring, and the corner buttons' backgrounds and icons.
-- **Menus:** a live sample of a menu; panel style, glass, corners and borders; buttons; the **font** (Outfit,
+- **Menus:** a live sample of a menu; **Full screen menus** (off by default: the pages fill the whole screen instead
+  of a window in the middle); panel style, glass, corners and borders; buttons; the **font** (Outfit,
   Pixelify or Minecraft's); Minecraft's own menus and the pause buttons; menu sounds.
 - **HUD:** how every HUD mod looks, with your whole HUD in small.
 - **Size and motion:** menu, main menu and HUD size, animation speed, Reduce motion and Fewer flashes.

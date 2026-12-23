@@ -32,7 +32,7 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "presets") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "full", "presets") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
 		if (parts.contains("migration")) {
 			migration();
@@ -77,6 +77,9 @@ final class LookShots {
 					ClientSettings.INSTANCE.menuFont.reset();
 					mc.gui.setScreen(null);
 				});
+			}
+			if (parts.contains("full")) {
+				fullScreen();
 			}
 			if (parts.contains("presets") && Edition.isVoid()) {
 				presets();
@@ -141,6 +144,35 @@ final class LookShots {
 		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Look → Menus → Full screen menus: every page over the whole screen, and the switch flipped with a page open. */
+	private void fullScreen() {
+		ClientSettings s = ClientSettings.INSTANCE;
+		ctx.runOnClient(mc -> s.fullScreenMenus.set(true));
+		shot("full_mods", () -> MenuScreen.openOn(MenuScreen::mods, null));
+		shot("full_look", () -> MenuScreen.openOn(m -> m.look().at(LookPage.MENUS), null));
+		shot("full_themes", () -> MenuScreen.openOn(m -> m.look().at(LookPage.THEMES), null));
+		shot("full_visuals", () -> MenuScreen.openOn(MenuScreen::visualsPage, null));
+		shot("full_settings", () -> MenuScreen.openOn(MenuScreen::settings, null));
+		shot("full_cosmetics", () -> MenuScreen.openOn(MenuScreen::cosmetics, null));
+		shot("full_pvp", () -> MenuScreen.openOn(MenuScreen::pvp, null));
+		shot("full_screenshots", () -> MenuScreen.openOn(MenuScreen::screenshots, null));
+		shot("full_mod_settings", () -> MenuScreen.forModSettings(dev.mordo.kairo.core.ModuleManager.get("time_changer"), null));
+		ctx.runOnClient(mc -> s.menuScale.set(0.6));
+		shot("full_mods_small", () -> MenuScreen.openOn(MenuScreen::mods, null));
+		ctx.runOnClient(mc -> s.menuScale.set(1.3));
+		shot("full_mods_big", () -> MenuScreen.openOn(MenuScreen::mods, null));
+		ctx.runOnClient(mc -> s.menuScale.reset());
+		shot("full_ring", () -> MenuScreen.openOn(MenuScreen::ring, null));
+		// Off again with the page open: it goes back to a window.
+		ctx.runOnClient(mc -> mc.gui.setScreen(MenuScreen.openOn(m -> m.look().at(LookPage.MENUS), null)));
+		ctx.waitTicks(20);
+		ctx.runOnClient(mc -> s.fullScreenMenus.reset());
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("look_" + e + "_full_off_again");
+		ctx.runOnClient(mc -> Kairo.LOGGER.info("CHECK full screen menus: off by default {}, in themes or look codes {}", !s.fullScreenMenus.isOn(),
+			dev.mordo.kairo.gui.look.Themes.keys().contains("client:full_screen_menus")));
 	}
 
 	/** Kairo Void's live sky rows: Sky (a sunset, then the cosmic night), Sky wonders, Atmosphere, Reactive sky. */

@@ -121,7 +121,7 @@ public final class LookPage extends PanelPage {
 		MenuSample sample = new MenuSample(menu);
 		Segmented shape = new Segmented(List.of("Square", "Rounded", "Pill"), LookPage::buttonShape, LookPage::setButtonShape).width(300);
 		SettingsList menus = section(MENUS, Icon.LAYOUT, "Style every Kairo menu at once: the ring, every page, the main menu, popups and toasts.",
-			List.of(s.panelStyle, s.glassTint, s.blurStrength, s.backgroundDim, s.panelRadius, s.panelBorder, s.panelEdgeLight, s.menuFx),
+			List.of(s.fullScreenMenus, s.panelStyle, s.glassTint, s.blurStrength, s.backgroundDim, s.panelRadius, s.panelBorder, s.panelEdgeLight, s.menuFx),
 			List.of(s.buttonRadius, s.buttonPill, s.buttonOutline, s.buttonGlow, s.buttonColor, s.buttonAnimations, s.buttonClick, s.menuFont,
 				s.restyleMenus, s.pauseKairoButton, s.pauseModsButton, s.pauseVisualsButton, s.pauseCosmeticsButton, s.inventoryCosmeticsButton,
 				s.hidePauseExtras, s.menuSounds)).list();
@@ -723,7 +723,7 @@ public final class LookPage extends PanelPage {
 		for (Setting<?> x : List.of(s.ringStyle, s.livingRing, s.cornerBackgrounds, s.cornerIcons, s.homeMenu)) {
 			all.put(x, RING);
 		}
-		for (Setting<?> x : List.of(s.panelStyle, s.glassTint, s.blurStrength, s.backgroundDim, s.panelRadius, s.panelBorder, s.panelEdgeLight, s.menuFx,
+		for (Setting<?> x : List.of(s.fullScreenMenus, s.panelStyle, s.glassTint, s.blurStrength, s.backgroundDim, s.panelRadius, s.panelBorder, s.panelEdgeLight, s.menuFx,
 			s.buttonRadius, s.buttonOutline, s.buttonGlow, s.buttonColor, s.buttonAnimations, s.buttonClick, s.menuFont, s.restyleMenus, s.pauseKairoButton,
 			s.pauseModsButton, s.pauseVisualsButton, s.pauseCosmeticsButton, s.inventoryCosmeticsButton, s.hidePauseExtras, s.menuSounds)) {
 			all.put(x, MENUS);

@@ -240,6 +240,9 @@ public final class ClientSettings extends SettingHolder {
 		.description("How big the ring menu, its panels and the emote wheel are"));
 	public final BooleanSetting menusFollowGuiScale = add(new BooleanSetting("menus_follow_gui_scale", "Follow GUI Scale", true)
 		.description("Kairo's menus also get smaller when Minecraft's GUI Scale (Video Settings) is set below its biggest, like Minecraft's own menus. They never get too small to read"));
+	/** 0.5.0: Mods, Visuals, Look and the other pages fill the screen instead of being a window in the middle. */
+	public final BooleanSetting fullScreenMenus = add(new BooleanSetting("full_screen_menus", "Full screen menus", false)
+		.description("Mods, Look, Settings and the other pages fill the whole screen instead of a window in the middle"));
 	public final SliderSetting mainMenuScale = add(new SliderSetting("main_menu_scale", "Main menu size", 1.0, 0.6, 1.3, 0.05).percent()
 		.description("How big Kairo's main menu and the worlds and servers screens are"));
 	public final SliderSetting hudScale = add(new SliderSetting("hud_scale", "HUD size", 1.3, 0.5, 2.0, 0.05).percent()

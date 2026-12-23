@@ -147,7 +147,7 @@ public final class VisualsPage extends PanelPage {
 		}));
 
 		// 0.5.0: theme, glass, menus and the ring live in Look; this row takes you there.
-		nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, () -> "In Look", () -> false, () -> menu.navigate(menu.look())));
+		nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, null, () -> false, () -> menu.navigate(menu.look())));
 		reset = new Button("Reset section", null, Button.Style.SUBTLE, () -> {
 			for (Setting<?> setting : sections.get(selected).resets()) {
 				setting.reset();

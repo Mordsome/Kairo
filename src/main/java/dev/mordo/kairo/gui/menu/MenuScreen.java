@@ -258,7 +258,7 @@ public final class MenuScreen extends KairoScreen {
 				dev.mordo.kairo.sound.UiSounds.click();
 				switch (hit) {
 					case "close", "minimize" -> onClose();
-					case "maximize" -> PanelPage.maximized = !PanelPage.maximized;
+					case "maximize" -> PanelPage.toggleMaximized();
 					default -> {
 					}
 				}

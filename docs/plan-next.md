@@ -26,6 +26,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Leaving Insane for another level takes its own effects off, also after changing something (Low stayed at a third of its frame rate)
 - [x] Docs: release notes from 0.4.0, READMEs, KairoVoid README, both websites, launcher docs
 - [x] Builds: both jars, three parts, addons-2, installer
+- [x] Full screen menus (Look → Menus, off by default), both editions, with Kairo 98's title bar kept on screen
 - [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
 - [x] Test matrix below, except the launcher updating itself
 - [x] Release files checked for private details (again once the private word list is filled in)

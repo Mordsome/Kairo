@@ -265,8 +265,8 @@ public final class ModsPage extends PanelPage {
 		gridBottom = py + ph - 20;
 		float viewH = gridBottom - gridTop;
 		int columns = switch (layout) {
-			case CARDS -> 3;
-			case LARGE -> 2;
+			case CARDS -> Math.max(3, (int) ((contentW + GAP) / (370 + GAP)));
+			case LARGE -> Math.max(2, (int) ((contentW + GAP) / (500 + GAP)));
 			case LIST -> 1;
 			case TINY -> Math.max(4, (int) ((contentW + GAP) / (128 + GAP)));
 		};

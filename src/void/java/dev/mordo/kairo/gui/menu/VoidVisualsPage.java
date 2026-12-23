@@ -220,7 +220,7 @@ public final class VoidVisualsPage extends PanelPage {
 		for (Group g : Group.values()) {
 			if (g == Group.INTERFACE) {
 				// Theme, menus, the ring and the HUD's look moved to Look: this row takes you there.
-				nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, () -> "In Look", () -> false, () -> menu.navigate(menu.look())));
+				nav.add(new NavItem("Colours, ring and menus", Icon.PALETTE, null, () -> false, () -> menu.navigate(menu.look())));
 				continue;
 			}
 			nav.add(new NavItem(g.label, g.icon, g == Group.PRESETS ? VoidPresetsView::rowLabel : () -> Long.toString(count(g)),

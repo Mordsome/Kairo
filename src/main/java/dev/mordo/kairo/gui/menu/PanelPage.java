@@ -1,5 +1,8 @@
 package dev.mordo.kairo.gui.menu;
 
+import dev.mordo.kairo.api.Addons;
+import dev.mordo.kairo.api.MenuLook;
+import dev.mordo.kairo.core.ClientSettings;
 import dev.mordo.kairo.gui.Icon;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.widgets.Button;
@@ -38,8 +41,29 @@ public abstract class PanelPage extends Page {
 	protected float contentX;
 	protected float contentW;
 
-	/** The menus fill the screen (a menu look's "maximize" window button). */
+	/** The menus fill the screen until the game closes (a menu look's "maximize" window button). */
 	public static boolean maximized;
+	/** On very wide screens the content stops growing here and sits in the middle, so rows stay readable. */
+	private static final float MAX_CONTENT_W = 1700;
+
+	/** 0 = a window in the middle, 1 = the whole screen; glides when the switch is flipped with the page open. */
+	private final Animation fill = new Animation(0);
+	private boolean filled;
+
+	/** Whether the pages fill the screen: the player's setting, or a look's "maximize" button. */
+	public static boolean fillsScreen() {
+		return maximized || ClientSettings.INSTANCE.fullScreenMenus.isOn();
+	}
+
+	/** A look's "maximize" button: fill the screen, or go back to a window (which also turns the setting off). */
+	static void toggleMaximized() {
+		if (fillsScreen()) {
+			maximized = false;
+			ClientSettings.INSTANCE.fullScreenMenus.set(false);
+		} else {
+			maximized = true;
+		}
+	}
 
 	protected PanelPage(MenuScreen menu) {
 		super(menu);
@@ -62,6 +86,8 @@ public abstract class PanelPage extends Page {
 	@Override
 	public void show() {
 		hidden = false;
+		filled = fillsScreen();
+		fill.set(filled ? 1 : 0);
 		appear.animateTo(1, 340, Easing.UI, 70); // a beat later, so the ring is already on its way out
 	}
 
@@ -98,21 +124,38 @@ public abstract class PanelPage extends Page {
 		float a = appear.value() * dev.mordo.kairo.gui.preview.Peek.menuAlpha();
 		back.setLabel(backLabel());
 		boolean live = canInteract(interactive);
-		pw = maximized ? viewWidth - 40 : Math.clamp(viewWidth * 0.8f, 820, 1500);
-		ph = maximized ? viewHeight - 90 : Math.clamp(viewHeight * 0.8f, 500, 780);
+		if (filled != fillsScreen()) {
+			filled = !filled;
+			fill.animateTo(filled ? 1 : 0, 260, Easing.UI);
+		}
+		float full = Animation.motion(fill.value(), filled ? 1 : 0);
+		MenuLook look = Addons.activeLook();
+		float above = look == null ? 0 : look.roomAbove() * full;
+		float windowW = Math.clamp(viewWidth * 0.8f, 820, 1500);
+		float windowH = Math.clamp(viewHeight * 0.8f, 500, 780);
+		pw = windowW + (viewWidth - windowW) * full;
+		ph = windowH + (viewHeight - windowH) * full - above;
 		px = (viewWidth - pw) / 2;
-		py = (viewHeight - ph) / 2;
-		contentX = px + SIDEBAR_W + CONTENT_PAD;
-		contentW = pw - SIDEBAR_W - CONTENT_PAD * 2;
+		py = (viewHeight - ph + above) / 2;
+		float room = pw - SIDEBAR_W - CONTENT_PAD * 2;
+		contentW = Math.min(room, MAX_CONTENT_W);
+		contentX = px + SIDEBAR_W + CONTENT_PAD + (room - contentW) / 2;
 
-		float scale = Animation.motion(0.94f + 0.06f * a, 1);
+		// A whole-screen page only fades in: growing would show its edges.
+		float scale = Animation.motion(1 - 0.06f * (1 - a) * (1 - full), 1);
 		g.pose().pushMatrix();
 		g.pose().translate(viewWidth / 2, viewHeight / 2);
 		g.pose().scale(scale, scale);
 		g.pose().translate(-viewWidth / 2, -viewHeight / 2);
 
-		Shapes.shadow(g, px, py + 18, pw, ph, RADIUS, 40, Colors.argb(0.35f * a, 0));
-		Shapes.glassRect(g, px, py, pw, ph, RADIUS, Theme.glassTint(), Theme.PANEL_BORDER, 1.25f, a);
+		if (full < 1) {
+			Shapes.shadow(g, px, py + 18, pw, ph, RADIUS, 40, Colors.argb(0.35f * a * (1 - full), 0));
+		}
+		Shapes.glassRect(g, px, py, pw, ph, RADIUS * (1 - full), Theme.glassTint(), full < 1 ? Theme.PANEL_BORDER : 0, 1.25f, a);
+		if (full > 0 && look == null && Shapes.panelStyle() == ClientSettings.PanelStyle.GLASS) {
+			// The glass covers the dimmed backdrop, so Background dim goes on the page itself.
+			Shapes.rect(g, px, py, pw, ph, RADIUS * (1 - full), Colors.argb(ClientSettings.INSTANCE.backgroundDim.floatValue() * full * a, 0), 0, 0);
+		}
 		renderSidebar(g, mx, my, a, live);
 		Shapes.rect(g, px + SIDEBAR_W, py + 18, 1, ph - 36, 0, Colors.argb(0.08f * a, 0xFFFFFF));
 		renderContent(g, mx, my, a, live);
