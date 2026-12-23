@@ -120,6 +120,8 @@ public final class Fonts {
 
 	/** Cuts {@code text} down with an ellipsis so it fits in {@code maxWidth}. */
 	public static String ellipsize(Typeface typeface, String text, float size, float maxWidth) {
+		// A box measured for exactly this text can come back a hair smaller (padding added, then taken off again).
+		maxWidth += 0.05f;
 		if (width(typeface, text, size) <= maxWidth) {
 			return text;
 		}

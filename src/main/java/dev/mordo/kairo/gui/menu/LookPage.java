@@ -20,6 +20,7 @@ import dev.mordo.kairo.gui.widgets.SettingsList;
 import dev.mordo.kairo.gui.widgets.ThemePicker;
 import dev.mordo.kairo.gui.widgets.Widget;
 import dev.mordo.kairo.part.PartHooks;
+import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
@@ -419,9 +420,6 @@ public final class LookPage extends PanelPage {
 				Theme.text(0.45f, fade), Fonts.Align.LEFT, 2f, false);
 			h += 20;
 		}
-		if (explainer != null) {
-			put.accept(explainer);
-		}
 		return h;
 	}
 
@@ -545,16 +543,37 @@ public final class LookPage extends PanelPage {
 	}
 
 	/** The last card: themes come from the Kairo Launcher. */
+	/** For the game tests: the middle of the plus (0), of "How to get them" (1) and of "Got it" (2). */
+	public float[] getMoreSpot(int what) {
+		if (what == 0) {
+			return new float[] {getMore.x + getMore.w / 2, getMore.y + 40};
+		}
+		Button b = what == 1 ? getMore.how : explainer != null ? explainer.ok : getMore.how;
+		return new float[] {b.x + b.w / 2, b.y + b.h / 2};
+	}
+
+	public boolean explaining() {
+		return explainer != null;
+	}
+
 	private final class GetMoreCard extends Widget {
+		private final Animation plus = new Animation(0);
 		private final Button how = new Button("How to get them", Icon.INFO, Button.Style.GHOST, () -> explainer = new Explainer()).textSize(11.5f);
 
 		@Override
 		protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
 			Shapes.rect(g, x, y, w, h, 14, Colors.argb(0.03f * fade, 0xFFFFFF), Colors.argb(0.16f * fade, 0xFFFFFF), 1);
 			float cx = x + w / 2;
-			Shapes.circle(g, cx, y + 40, 20, Colors.argb(0.10f * fade, 0xFFFFFF));
+			// The plus opens the addons' page in the browser; pointing at it says so.
+			plus.animateTo(hover.target() > 0 && onPlus(mx, my) ? 1 : 0, 140);
+			float p = plus.value();
+			if (plus.target() > 0) {
+				g.requestCursor(com.mojang.blaze3d.platform.cursor.CursorTypes.POINTING_HAND);
+			}
+			Shapes.circle(g, cx, y + 40, 20 + Animation.motion(1.5f * p, 0), Colors.argb((0.10f + 0.12f * p) * fade, 0xFFFFFF));
 			IconRenderer.draw(g, Icon.PLUS, cx, y + 40, 18, Colors.multiplyAlpha(Theme.accent(), fade), 2f);
-			Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, "Get more themes", cx, y + 80, 14, Theme.text(1, fade));
+			Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, "Get more themes", cx, y + 80, 14, Theme.text(1, fade * (1 - p)));
+			Fonts.drawCentered(g, Typeface.OUTFIT_SEMIBOLD, "See the addons on GitHub", cx, y + 80, 14, Theme.text(1, fade * p));
 			List<String> lines = Fonts.wrap(Typeface.OUTFIT_REGULAR,
 				"Themes download in the Kairo Launcher, on its Addons page. They show up here next time you start.", 11, w - 40);
 			float ly = y + 102;
@@ -569,13 +588,28 @@ public final class LookPage extends PanelPage {
 
 		@Override
 		public boolean mouseClicked(float mx, float my, int button) {
+			if (button == InputConstants.MOUSE_BUTTON_LEFT && onPlus(mx, my)) {
+				dev.mordo.kairo.sound.UiSounds.click();
+				dev.mordo.kairo.gui.Links.open(dev.mordo.kairo.gui.Links.ADDONS);
+				return true;
+			}
 			return how.contains(mx, my) && how.mouseClicked(mx, my, button);
+		}
+
+		private boolean onPlus(float mx, float my) {
+			return Math.hypot(mx - (x + w / 2), my - (y + 40)) <= 24;
 		}
 	}
 
 	/** How to get themes: a short explainer over the page. Kairo never goes online for this. */
 	private final class Explainer extends Widget {
 		private final Button ok = new Button("Got it", null, Button.Style.PRIMARY, () -> explainer = null).textSize(12);
+		private final Animation in = new Animation(0);
+
+		float in() {
+			in.animateTo(1, 180);
+			return in.value();
+		}
 
 		@Override
 		protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
@@ -583,8 +617,7 @@ public final class LookPage extends PanelPage {
 			float ph = 250;
 			float px = contentX + (contentW - pw) / 2;
 			float py = LookPage.this.py + (LookPage.this.ph - ph) / 2;
-			bounds(LookPage.this.px, LookPage.this.py, LookPage.this.pw, LookPage.this.ph);
-			Shapes.rect(g, x, y, w, h, RADIUS, Colors.argb(0.45f * fade, 0));
+			Shapes.rect(g, x, y, w, h, fillsScreen() ? 0 : Shapes.panelRadius(RADIUS), Colors.argb(0.45f * fade, 0));
 			Shapes.shadow(g, px, py + 10, pw, ph, 18, 30, Colors.argb(0.4f * fade, 0));
 			Shapes.glassRect(g, px, py, pw, ph, 18, Theme.glassTint(), Theme.PANEL_BORDER, 1.25f, fade);
 			Fonts.draw(g, Typeface.OUTFIT_BOLD, "How to get more themes", px + 24, py + 32, 18, Theme.text(1, fade));
@@ -804,6 +837,11 @@ public final class LookPage extends PanelPage {
 			top += 22;
 		}
 		section.list().render(g, contentX, top, contentW + 14, py + ph - 20 - top, mx, my, fade, live);
+		if (explainer != null && section.name().equals(THEMES)) {
+			// Over the whole page, not inside the scrolled list.
+			explainer.bounds(px, py, pw, ph);
+			put(explainer, g, mx, my, fade * explainer.in(), live);
+		}
 	}
 
 	/** When an addon look draws its own panels, the Menus page says so, so nothing silently does nothing. */

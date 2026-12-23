@@ -172,7 +172,32 @@ final class LookShots {
 		ctx.takeScreenshot("look_" + e + "_moves_scrolled_mod");
 		ctx.runOnClient(mc -> s.panelRadius.set(20.0));
 		shot("moves_theme_edited", () -> MenuScreen.openOn(m -> m.look().at(LookPage.THEMES), null));
+		getMore();
 		ctx.runOnClient(mc -> s.panelRadius.reset());
+
+		// Look in a corner: its whole name shows. A box measured for a text always holds it, at any size.
+		ctx.runOnClient(mc -> {
+			RingCorners.move(RingSection.LOOK, RingCorners.Spot.TOP_LEFT, -1);
+			for (RingSection section : RingSection.values()) {
+				RingCorners.move(section, RingCorners.Spot.TOP_LEFT, -1);
+			}
+			int cut = 0;
+			for (float size = 8; size < 24; size += 0.25f) {
+				for (RingSection section : RingSection.values()) {
+					var face = dev.mordo.kairo.render.font.Typeface.OUTFIT_SEMIBOLD;
+					float w = dev.mordo.kairo.render.font.Fonts.width(face, section.title, size) + 14 * 2 + 24;
+					cut += dev.mordo.kairo.render.font.Fonts.ellipsize(face, section.title, size, w - 14 * 2 - 24).equals(section.title) ? 0 : 1;
+				}
+			}
+			Kairo.LOGGER.info("CHECK corner names cut off: {}", cut);
+			mc.gui.setScreen(new MenuScreen());
+		});
+		ctx.waitTicks(30);
+		ctx.takeScreenshot("look_" + e + "_moves_corner_names");
+		ctx.runOnClient(mc -> {
+			s.ringSegments.reset();
+			s.ringCorners.reset();
+		});
 
 		ctx.runOnClient(mc -> s.animationSpeed.set(0.5)); // slow enough to catch it on the way
 		shot("moves_map", () -> MenuScreen.openOn(m -> m.look().at(LookPage.RING), null));
@@ -216,6 +241,39 @@ final class LookShots {
 			s.ringCorners.reset();
 			mc.gui.setScreen(null);
 		});
+	}
+
+	/** Look → Themes → Get more themes: the plus opens the addons' page, "How to get them" its steps. */
+	private void getMore() {
+		List<String> opened = new java.util.ArrayList<>();
+		ctx.runOnClient(mc -> dev.mordo.kairo.gui.Links.opener = opened::add);
+		onGetMore(0);
+		ctx.waitTicks(8);
+		ctx.takeScreenshot("look_" + e + "_moves_plus");
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		onGetMore(1);
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(12);
+		ctx.takeScreenshot("look_" + e + "_moves_how");
+		boolean open = ctx.computeOnClient(mc -> ((MenuScreen) mc.gui.screen()).look().explaining());
+		onGetMore(2);
+		ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+		ctx.waitTicks(2);
+		boolean closed = ctx.computeOnClient(mc -> !((MenuScreen) mc.gui.screen()).look().explaining());
+		Kairo.LOGGER.info("CHECK get more themes: plus opened {}, steps shown {}, closed {}", opened, open, closed);
+		ctx.runOnClient(mc -> dev.mordo.kairo.gui.Links.opener = org.lwjgl.sdl.SDLMisc::SDL_OpenURL);
+	}
+
+	private void onGetMore(int what) {
+		double[] at = ctx.computeOnClient(mc -> {
+			MenuScreen menu = (MenuScreen) mc.gui.screen();
+			float[] p = menu.look().getMoreSpot(what);
+			double unit = menu.unit() * mc.getWindow().getGuiScale();
+			return new double[] {p[0] * unit, p[1] * unit};
+		});
+		ctx.getInput().setCursorPos(at[0], at[1]);
+		ctx.waitTicks(2);
 	}
 
 	/** The mouse at a part of the window. */

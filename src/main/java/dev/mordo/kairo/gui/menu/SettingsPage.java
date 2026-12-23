@@ -130,11 +130,7 @@ public final class SettingsPage extends PanelPage {
 			String url = release != null ? release.pageUrl() : "https://github.com/" + dev.mordo.kairo.core.update.UpdateChecker.REPO + "/releases";
 			// Only ever this repository's pages.
 			if (url.startsWith("https://github.com/" + dev.mordo.kairo.core.update.UpdateChecker.REPO + "/")) {
-				try {
-					org.lwjgl.sdl.SDLMisc.SDL_OpenURL(url); // the system browser, like FilePicker.openFolder
-				} catch (Throwable t) {
-					Toasts.show(url, Theme.accent());
-				}
+				dev.mordo.kairo.gui.Links.open(url);
 			}
 		}).textSize(11.5f);
 	}
