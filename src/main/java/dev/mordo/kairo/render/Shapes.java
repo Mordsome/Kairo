@@ -285,7 +285,7 @@ public final class Shapes {
 			gap, cornerRadius, tint, stroke, strokeWidth, opacity, 1);
 	}
 
-	// ---- liquid glass (since 0.4.1) ----
+	// ---- liquid glass (since 0.5.0) ----
 
 	/**
 	 * How a piece of liquid glass looks. Colours are ARGB; lengths are in the caller's units (before the pose).

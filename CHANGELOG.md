@@ -4,7 +4,7 @@
 
 Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
 
-- **Each jar carries only what it uses:** plain Kairo has less code than 0.4.2 (its jar is 3.2 MB because of the real
+- **Each jar carries only what it uses:** plain Kairo has less code than 0.4.0 (its jar is 3.2 MB because of the real
   pictures; Kairo Void's is 9.3 MB). Animations, Combat Effects and Music are part addons with their own code (`kairo-addon-*-2.5.0.jar`, made for exactly Kairo 0.5.0). Kairo Void has
   Animations and Combat Effects built in; Music is an addon in both editions. A part for another Kairo version is
   skipped with a toast; settings stay where they were, so choices come back with the part. Kairo Void reaches the main
@@ -25,12 +25,18 @@ Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
   addon's mod or Visuals tab a preview. Both are default methods, so older addons are untouched.
 - **Improved Transparency:** see-through Kairo render types have their own pipelines for it (Your look: Hologram stopped the
   game there), and the Void sky keeps the depth of solid things, so it isn't painted over the ground near faint lights.
+- **Updater:** looks through the recent releases for the newest one with a jar for this edition and this Minecraft
+  version (still one request), checks the jar's mod id, version and ranges before using it, and swaps Kairo and its
+  parts together or not at all. A Kairo that is only out for a newer Minecraft is shown as information.
+- **Insane** adds light ribbons, floating motes, starfall, sky crystals, a weapon aura and footstep ripples, so it no
+  longer looks like High. Only when you pick it; picking another level takes them off again.
+- **Pixelify Sans** has wider spaces between words.
 - **Fixes:** no HUD behind Kairo Void's menus; default HUD places stack clear of each other at any size (a game test
   checks 50% to 200%); Crosshair preview fits and is clipped; the full version everywhere; mod cards open settings
   without a gear; the PvP section is folded ("In PvP mode · n changed"); keybinds grouped with duplicate keys marked;
   the HUD layout editor hides switched-off mods behind an "Off (n)" menu; British spelling in setting names.
 
-## 0.4.2
+## 0.4.2 (not released on its own: part of 0.5.0)
 
 - **Click on release for looks:** a menu look can ask for controls to act when the mouse button is let go over them
   instead of when it goes down (`MenuLook.clickOnRelease`), so a held control can stretch before it acts (Liquid
@@ -40,7 +46,7 @@ Lighter jars, live previews, a new Visuals page for Kairo Void, and small fixes.
   text fields, anything dragged, right and middle clicks, keys and addon home menus act on press as before. With
   any other look nothing changes. Sockets version still 1.
 
-## 0.4.1
+## 0.4.1 (not released on its own: part of 0.5.0)
 
 For the new theme addons: more for menu looks, and readable text on them.
 

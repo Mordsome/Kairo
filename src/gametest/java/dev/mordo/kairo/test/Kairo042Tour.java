@@ -17,7 +17,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import java.util.Map;
 
 /**
- * Kairo 0.4.2 (run with build/tour-042): clicks on release while the menu look asks for it. A stand-in look (the
+ * Kairo 0.5.0 (run with build/tour-042): clicks on release while the menu look asks for it. A stand-in look (the
  * 0.4.1 test look, plus clickOnRelease) and the real mouse: a Kairo button, a ring segment and Minecraft's own
  * "Options..." button act only when let go over them, dragging off cancels; with the look saying no, clicks act on
  * press as before.

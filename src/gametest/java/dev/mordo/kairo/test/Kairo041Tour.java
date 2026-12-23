@@ -21,7 +21,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Map;
 
 /**
- * Kairo 0.4.1 (run with build/tour-041): text colour per surface (a stand-in look whose picked items are black blocks
+ * Kairo 0.5.0 (run with build/tour-041): text colour per surface (a stand-in look whose picked items are black blocks
  * with yellow text), accent text on light looks, the Pointer, and liquid glass (a test screen over the world).
  */
 final class Kairo041Tour {

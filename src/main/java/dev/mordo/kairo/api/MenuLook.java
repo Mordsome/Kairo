@@ -68,7 +68,7 @@ public interface MenuLook {
 
 	/**
 	 * True if, while this look is in use, controls should act when the left mouse button is released over them rather
-	 * than when it goes down (since Kairo 0.4.2). Lets a look stretch a held control before it acts. Asked every
+	 * than when it goes down (since Kairo 0.5.0). Lets a look stretch a held control before it acts. Asked every
 	 * time, so a look can let the player switch it. Controls that need the press itself (sliders, text fields,
 	 * anything dragged) and home menus keep acting on press.
 	 */
@@ -84,7 +84,7 @@ public interface MenuLook {
 	/**
 	 * The colour for text drawn on a surface this look drew with {@code tint} and {@code stroke} (the same values
 	 * Kairo passed to panel() or sector() for it), opaque ARGB; 0 means textColor(). Lets a look that inverts some
-	 * surfaces (a black picked item on light cards, say) keep the text on them readable. Since Kairo 0.4.1.
+	 * surfaces (a black picked item on light cards, say) keep the text on them readable. Since Kairo 0.5.0.
 	 */
 	default int textColorOn(int tint, int stroke) {
 		return 0;

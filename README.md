@@ -113,9 +113,11 @@ Every mod has its own settings and an **In PvP mode** section. The [feature guid
 
 <a href="https://github.com/Mordsome/KairoVoid"><b>Kairo Void</b></a> is the second edition, built from this same code: flat dark menus, and over-the-top combat and sky visuals (energy blades, impact shockwaves, nine atmospheres, crystal styles, a cosmic night sky). Since 0.3.0 it also has your own picture as the sky, a living aurora, auras and line glyphs around you, light trails, an outline / glow / hologram look for yourself, custom hit impacts, animated damage markers, a cinematic kill effect, an animated block overlay and styled nametags. All of it is drawn with its own geometry and shaders, not vanilla particles. Install **one** of the two, not both.
 
-Since 0.5.0 its Visuals page is a list beside a detail with a live preview: 31 rows instead of 99 cards.
+Since 0.5.0 its Visuals page is a list beside a detail with a live preview: 38 rows instead of 99 cards, 14 of the visuals new.
 
 With the **Music** addon, both editions also have **music emotes**: bring your own song, set its BPM, and dance on the beat (only you hear it).
+
+Since 0.5.0 everything about how both editions look is on one page, **Look**: themes, colour, the ring and its corner buttons, fonts and HUD style.
 
 ## ✦ Addons
 

@@ -22,7 +22,7 @@ layout(location = 0) out vec4 fragColor;
 #define SHAPE_SEGMENT 2
 #define SHAPE_BACKDROP 3
 #define SHAPE_TRIANGLE 4
-// Liquid glass (since 0.4.1): the glass itself (refraction, colour fringe, gradient tint) and its light (rim, glow).
+// Liquid glass (since 0.5.0): the glass itself (refraction, colour fringe, gradient tint) and its light (rim, glow).
 #define SHAPE_LIQUID_RECT 5
 #define SHAPE_LIQUID_SECTOR 6
 #define SHAPE_LIGHT_RECT 7

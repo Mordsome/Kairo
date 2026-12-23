@@ -104,7 +104,7 @@ final class LiquidGlassTour {
 			ctx.waitTicks(30);
 			ctx.takeScreenshot(P + "7_pause");
 
-			// Click on release (Kairo 0.4.2): holding "Options..." keeps the pause menu; letting go over it opens Options;
+			// Click on release (Kairo 0.5.0): holding "Options..." keeps the pause menu; letting go over it opens Options;
 			// dragging off and letting go elsewhere does nothing.
 			ctx.getInput().setCursorPos(480, 449);
 			ctx.waitTicks(3);

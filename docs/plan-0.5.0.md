@@ -132,16 +132,16 @@ share codes load unchanged.
 
 # 0.5.0 part 2: the polish (all three repos)
 
-The prompt is `Kairo-0.5.0-polish-prompt.md` (the owner's Downloads). Plan approved 2026-12-11. This session works all
+The prompt is `Kairo-0.5.0-polish-prompt.md` (kept by the owner). Plan approved 2026-12-11. This session works all
 three repos. Release order: Kairo v0.5.0, then KairoAddons `addons-2`, then Kairo Launcher v0.3.0, all published, only
 after the owner's OK on both client jars, the three addon jars, the launcher's installer and AppImage, and the test
 matrix below.
 
 | Repo | Folder | Branch | Notes |
 |---|---|---|---|
-| Mordsome/Kairo | Desktop\Kairo-repo | `update-0.5.0` | not pushed yet |
-| Mordsome/KairoLauncher | Desktop\KairoLauncher | `update-0.3.0` | from `main` (0.2.0), nothing local was missing from GitHub |
-| Mordsome/KairoAddons | Desktop\KairoAddons | `update-addons-2` | the folder was not a git repo: committed as it was on `addons-wip`, merged into `update-addons-2`; Liquid Glass and Overload stay on `addons-wip` (later release) |
+| Mordsome/Kairo | the Kairo repo | `update-0.5.0` | not pushed yet |
+| Mordsome/KairoLauncher | the launcher repo | `update-0.3.0` | from `main` (0.2.0), nothing local was missing from GitHub |
+| Mordsome/KairoAddons | the addons repo | `update-addons-2` | the folder was not a git repo: committed as it was on `addons-wip`, merged into `update-addons-2`; Liquid Glass and Overload stay on `addons-wip` (later release) |
 
 Local addons builds need `libs/kairo-0.5.0.jar` and `libs/parts/` (the three part jars + `SHA256SUMS.txt`) from
 Kairo's build or release.
@@ -206,7 +206,7 @@ picture with `AddonRegistrar.picture(id)`; Kairo 98 (now 1.1.0) uses it for its 
 
 # 0.5.0 part 3: a shorter Void intro and 14 new Void visuals
 
-The prompt is `Kairo-Void-new-visuals-prompt.md` (the owner's Downloads); plan approved 2026-12-13. Before P7.
+The prompt is `Kairo-Void-new-visuals-prompt.md` (kept by the owner); plan approved 2026-12-13. Before P7.
 All Void only, off by default. A quality level changes them only when the player clicks a level
 (`VoidSettings.chooseQuality`), never when a saved level loads.
 
@@ -229,7 +229,7 @@ preview, and Part 5 / P7 (versions are set; the KairoVoid README, websites, test
 
 # 0.5.0 part 4: the Look tab, corner buttons and live sky previews
 
-The prompt is `Kairo-0.5.0-Look-tab-prompt.md` (the owner's Downloads); plan approved 2026-12-16
+The prompt is `Kairo-0.5.0-Look-tab-prompt.md` (kept by the owner); plan approved 2026-12-16
 (`Kairo-0.5.0-look-tab-plan.md` in the owner's work folder). Before P7. Both editions, plus KairoAddons.
 Decisions: an addon theme keeps your colour (it becomes part of that theme's edits); icon tiles with a live preview
 above count as controls; without a world the Atmosphere preview has no particles in the air.

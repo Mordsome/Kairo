@@ -130,7 +130,7 @@ final class OverloadTour {
 				setEnum("overload_accent", "ACID");
 			});
 			ctx.waitTicks(40);
-			// The black picked block (Kairo 0.4.1 asks for text per surface): Visuals, the ring and the pause menu.
+			// The black picked block (Kairo 0.5.0 asks for text per surface): Visuals, the ring and the pause menu.
 			ctx.runOnClient(mc -> {
 				setEnum("overload_selected", "BLACK");
 				MenuScreen menu = MenuScreen.openOn(MenuScreen::visualsPage, null);

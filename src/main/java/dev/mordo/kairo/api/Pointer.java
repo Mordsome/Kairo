@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 
 /**
- * Where the mouse is and whether the left button is held (since Kairo 0.4.1), for a look that reacts to the cursor
+ * Where the mouse is and whether the left button is held (since Kairo 0.5.0), for a look that reacts to the cursor
  * (glass lit from under it, a held control stretching). GUI pixels (as GuiGraphicsExtractor's guiWidth/guiHeight),
  * on any screen: Kairo's and Minecraft's own. A look turns them into its own units with the inverse of g.pose().
  *
