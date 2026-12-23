@@ -52,6 +52,10 @@ public class ColorSetting extends Setting<Integer> {
 	/** Set by the client settings: the accent right now, and whether "Accent on every mod" is on. */
 	public static java.util.function.IntSupplier accentSource = () -> 0xFF7FD8FF;
 	public static java.util.function.BooleanSupplier accentEverywhere = () -> false;
+	/** Set by the client settings: the accent colour is switched off (Look → Colour → Accent colour). */
+	public static java.util.function.BooleanSupplier accentOff = () -> false;
+	/** Set by the theme: the grey the menus use for the accent while it's off. */
+	public static java.util.function.IntSupplier noAccent = () -> 0xFFE6E6E6;
 	/** Set by the theme: turns a background colour into its tinted version (or returns it unchanged when tints are off). */
 	public static java.util.function.IntUnaryOperator backgroundTinter = c -> c;
 	/** Set by the theme: the main text colour right now. */
@@ -62,6 +66,10 @@ public class ColorSetting extends Setting<Integer> {
 	/** The owning mod's "Follow theme colours" and "Tinted background" switches (always on for client colours). */
 	private java.util.function.BooleanSupplier followTheme = () -> false;
 	private java.util.function.BooleanSupplier tintBackground = () -> true;
+
+	/** One of Kairo's two accents: grey while the accent is off (the colour itself is kept for when it's back on). */
+	private boolean isAccent;
+	private boolean ofMod;
 
 	private final boolean alpha;
 	private Mode mode = Mode.STATIC;
@@ -79,6 +87,12 @@ public class ColorSetting extends Setting<Integer> {
 
 	public boolean hasAlpha() {
 		return alpha;
+	}
+
+	/** This is an accent itself, so "Accent colour" off turns it grey. */
+	public ColorSetting asAccent() {
+		isAccent = true;
+		return this;
 	}
 
 	/** This colour follows the accent until the player picks one (see {@link AccentRole#FOLLOW}). */
@@ -117,6 +131,7 @@ public class ColorSetting extends Setting<Integer> {
 	public void bindTheme(java.util.function.BooleanSupplier follow, java.util.function.BooleanSupplier tinted) {
 		this.followTheme = follow;
 		this.tintBackground = tinted;
+		this.ofMod = true;
 	}
 
 	/** True when this colour is showing the accent instead of its own value right now. */
@@ -124,7 +139,8 @@ public class ColorSetting extends Setting<Integer> {
 		if (accentRole == AccentRole.NONE) {
 			return false;
 		}
-		if (accentEverywhere.getAsBoolean() || followTheme.getAsBoolean()) {
+		// With the accent off there's no colour to spread: a colour you picked shows, whatever those switches say.
+		if (!accentOff.getAsBoolean() && (accentEverywhere.getAsBoolean() || followTheme.getAsBoolean())) {
 			return true;
 		}
 		return accentRole == AccentRole.FOLLOW && mode == Mode.STATIC && getNormal().equals(getDefault()) && !hasPvpOverride();
@@ -135,13 +151,17 @@ public class ColorSetting extends Setting<Integer> {
 		if (following() instanceof ColorSetting source) {
 			return source.argb();
 		}
+		boolean off = accentOff.getAsBoolean();
+		if (isAccent && off) {
+			return noAccent.getAsInt();
+		}
 		if (usesAccent()) {
 			// Keep this colour's own transparency.
 			int keepAlpha = alpha ? (get() & 0xFF000000) : 0xFF000000;
 			return keepAlpha | (accentSource.getAsInt() & 0xFFFFFF);
 		}
 		int base = get();
-		if (themeRole == ThemeRole.TEXT && mode == Mode.STATIC && base == getDefault() && followTheme.getAsBoolean()) {
+		if (themeRole == ThemeRole.TEXT && mode == Mode.STATIC && base == getDefault() && !off && followTheme.getAsBoolean()) {
 			return (base & 0xFF000000) | (themeText.getAsInt() & 0xFFFFFF);
 		}
 		int c = switch (mode) {
@@ -149,7 +169,9 @@ public class ColorSetting extends Setting<Integer> {
 			case CHROMA -> chroma(base, speed);
 			case GRADIENT -> gradient(base, stops, speed);
 		};
-		if (themeRole == ThemeRole.BACKGROUND && tintBackground.getAsBoolean()) {
+		// Accent off: a mod's own black background stays black, and one you coloured keeps its colour.
+		boolean tinted = off && ofMod ? mode == Mode.STATIC && base == getDefault() : tintBackground.getAsBoolean();
+		if (themeRole == ThemeRole.BACKGROUND && tinted) {
 			return backgroundTinter.applyAsInt(c);
 		}
 		return c;

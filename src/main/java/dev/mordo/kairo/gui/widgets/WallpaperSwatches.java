@@ -126,6 +126,7 @@ public final class WallpaperSwatches {
 			}
 			dev.mordo.kairo.sound.UiSounds.click();
 			WallpaperColors.pick(index);
+			dev.mordo.kairo.core.ClientSettings.INSTANCE.accentOn.set(true); // picking a colour turns colour back on
 			return true;
 		}
 	}

@@ -45,7 +45,7 @@ public final class ToggleSwitch extends Widget {
 		float knobX = Animation.lerp(x + h / 2, x + w - h / 2, t);
 		float squash = 1 + press.value() * 0.18f;
 		Shapes.shadow(g, knobX - r, y + h / 2 - r + 1, r * 2, r * 2, r, 3, Colors.argb(0.25f * alpha, 0));
-		Shapes.rect(g, knobX - r * squash, y + h / 2 - r, r * 2 * squash, r * 2, r, Colors.withAlpha(0xFFFFFF, alpha));
+		Shapes.rect(g, knobX - r * squash, y + h / 2 - r, r * 2 * squash, r * 2, r, Colors.withAlpha(Colors.lerp(0xFFFFFFFF, Theme.knobOn(accent.getAsInt()), t), alpha));
 	}
 
 	@Override

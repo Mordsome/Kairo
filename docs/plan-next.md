@@ -31,6 +31,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
   the ring map and its menu move smoothly
 - [x] Second round of the owner's test: short corner names are never cut off, "Get more themes" works (the plus opens the
   addons' page on GitHub, "How to get them" shows its steps)
+- [x] Look -> Colour -> Use an accent colour: off makes the menus white and grey, accent-only mod colours white on black
 - [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
 - [x] Test matrix below, except the launcher updating itself
 - [x] Release files checked for private details (again once the private word list is filled in)

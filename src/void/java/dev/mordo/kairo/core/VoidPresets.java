@@ -69,6 +69,7 @@ public final class VoidPresets {
 		ColorSetting accent = ClientSettings.INSTANCE.accent;
 		accent.setMode(ColorSetting.Mode.STATIC);
 		accent.set(p.accent());
+		ClientSettings.INSTANCE.accentOn.set(true);
 		VoidSettings s = VoidSettings.INSTANCE;
 		s.hudStyle.set(p.hud());
 		ClientSettings.INSTANCE.buttonRadius.set((double) Math.min(10, p.radius() + 1));

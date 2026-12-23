@@ -161,7 +161,8 @@ New in 0.3.0, all drawn with Kairo's own geometry and shaders (no vanilla partic
 Void keeps its own settings (`config/kairo-void`). Both jars use the mod id `kairo`, so install one or the other.
 
 Mod colours that use the accent (HUD values, hotbar selection, cape) follow it until you pick your own; Look →
-Colour → **Accent on every mod** makes every mod colour use it, and each mod's own **Follow theme colours** does the
+Colour → **Use an accent colour** off makes the menus plain white and grey and those mod colours white on black (colours
+you picked for a mod stay, and your accent is kept for when it's back on); **Accent on every mod** makes every mod colour use it, and each mod's own **Follow theme colours** does the
 same for just that mod (both editions). See [Theme and wallpaper colours](#theme-and-wallpaper-colours).
 
 ## Photosensitivity warning

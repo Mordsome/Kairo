@@ -658,6 +658,7 @@ public final class SetupScreen extends MainMenuBase {
 			}
 			UiSounds.click();
 			ClientSettings.INSTANCE.accent.set(color);
+			ClientSettings.INSTANCE.accentOn.set(true);
 			return true;
 		}
 	}

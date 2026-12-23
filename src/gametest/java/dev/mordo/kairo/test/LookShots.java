@@ -32,7 +32,7 @@ final class LookShots {
 		} catch (java.io.IOException ex) {
 			wanted = "";
 		}
-		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "full", "moves", "presets") : List.of(wanted.split("\\s+"));
+		List<String> parts = wanted.isEmpty() ? List.of("migration", "pages", "ring", "map", "sky", "font", "full", "moves", "accent", "presets") : List.of(wanted.split("\\s+"));
 		boolean sky = parts.contains("sky") && Edition.isVoid();
 		if (parts.contains("migration")) {
 			migration();
@@ -77,6 +77,9 @@ final class LookShots {
 					ClientSettings.INSTANCE.menuFont.reset();
 					mc.gui.setScreen(null);
 				});
+			}
+			if (parts.contains("accent")) {
+				accentOff();
 			}
 			if (parts.contains("moves")) {
 				moves();
@@ -147,6 +150,56 @@ final class LookShots {
 		ctx.runOnClient(mc -> mc.gui.setScreen(screen.get()));
 		ctx.waitTicks(40);
 		ctx.takeScreenshot("look_" + e + "_" + name);
+	}
+
+	/** Accent colour off: grey menus, white accent-only mod colours, picked ones kept, and all of it back when it's on. */
+	private void accentOff() {
+		ClientSettings s = ClientSettings.INSTANCE;
+		var hud = (java.util.function.Function<String, dev.mordo.kairo.hud.HudElement>) id -> (dev.mordo.kairo.hud.HudElement)
+			dev.mordo.kairo.core.ModuleManager.get(id);
+		boolean shared = ctx.computeOnClient(mc -> dev.mordo.kairo.hud.SharedHudStyle.on());
+		int before = ctx.computeOnClient(mc -> {
+			dev.mordo.kairo.hud.SharedHudStyle.get().enabled.set(false);
+			for (String id : new String[] {"fps", "cps", "coordinates"}) {
+				dev.mordo.kairo.core.ModuleManager.get(id).enabled.set(true);
+			}
+			hud.apply("fps").valueColor.set(0xFFFF4040);
+			hud.apply("fps").backgroundColor.set(0x90302010);
+			int accent = s.accent.argb();
+			s.accentOn.set(false);
+			s.accentEverywhere.set(true); // no colour to spread: the picked red stays
+			var fps = hud.apply("fps");
+			var cps = hud.apply("cps");
+			Kairo.LOGGER.info("CHECK accent off: menus grey {}, untouched mod {} on {}, picked mod {} on {}",
+				grey(dev.mordo.kairo.gui.Theme.accent()) && grey(dev.mordo.kairo.gui.Theme.glassTint()) && grey(dev.mordo.kairo.gui.Theme.POPUP)
+					&& grey(dev.mordo.kairo.gui.Theme.TEXT) && grey(dev.mordo.kairo.gui.Theme.pvpAccent()),
+				Integer.toHexString(cps.valueColor.argb()), Integer.toHexString(cps.backgroundColor.argb()),
+				Integer.toHexString(fps.valueColor.argb()), Integer.toHexString(fps.backgroundColor.argb()));
+			return accent;
+		});
+		ctx.waitTicks(20);
+		ctx.takeScreenshot("look_" + e + "_accent_off_hud");
+		shot("accent_off_colour", () -> MenuScreen.openOn(m -> m.look().at(LookPage.COLOUR), null));
+		shot("accent_off_ring", MenuScreen::new);
+		shot("accent_off_mods", () -> MenuScreen.openOn(MenuScreen::mods, null));
+		shot("accent_off_themes", () -> MenuScreen.openOn(m -> m.look().at(LookPage.THEMES), null));
+		shot("accent_off_visuals", () -> MenuScreen.openOn(MenuScreen::visualsPage, null));
+		shot("accent_off_pause", () -> new net.minecraft.client.gui.screens.PauseScreen(true));
+		ctx.runOnClient(mc -> {
+			s.accentOn.set(true);
+			s.accentEverywhere.reset();
+			var cps = hud.apply("cps");
+			Kairo.LOGGER.info("CHECK accent back on: accent back {}, mod follows it {}, picked kept {}", s.accent.argb() == before,
+				(cps.valueColor.argb() & 0xFFFFFF) == (before & 0xFFFFFF), hud.apply("fps").valueColor.argb() == 0xFFFF4040);
+			hud.apply("fps").valueColor.reset();
+			hud.apply("fps").backgroundColor.reset();
+			dev.mordo.kairo.hud.SharedHudStyle.get().enabled.set(shared);
+			mc.gui.setScreen(null);
+		});
+	}
+
+	private static boolean grey(int c) {
+		return (c >> 16 & 0xFF) == (c >> 8 & 0xFF) && (c >> 8 & 0xFF) == (c & 0xFF);
 	}
 
 	/** Scrolled previews stay in their list, an edited theme's card, and the ring map moving (with the real mouse). */

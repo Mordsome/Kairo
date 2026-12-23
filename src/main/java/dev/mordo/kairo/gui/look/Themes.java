@@ -51,7 +51,7 @@ public final class Themes {
 	}
 
 	/** The client settings every theme sets. */
-	private static final List<String> CLIENT_KEYS = List.of("accent", "menu_look", "hud_look", "ring_style", "panel_style", "glass_tint",
+	private static final List<String> CLIENT_KEYS = List.of("accent", "accent_on", "menu_look", "hud_look", "ring_style", "panel_style", "glass_tint",
 		"blur_strength", "background_dim", "panel_radius", "panel_border", "panel_edge_light", "menu_fx", "button_radius", "button_pill",
 		"button_outline", "button_glow", "button_color", "button_animations", "button_click", "menu_font");
 	/** The HUD's corners (through the shared HUD style when it's on, else every HUD mod). */
@@ -84,6 +84,7 @@ public final class Themes {
 			Map<String, String> values = defaults();
 			// An addon look has no colour of its own: picking it keeps yours.
 			values.remove("client:accent");
+			values.remove("client:accent_on");
 			values.put("client:menu_look", json(new JsonPrimitive(entry.menu() != null ? entry.id() : Addons.DEFAULT_LOOK)));
 			values.put("client:hud_look", json(new JsonPrimitive(entry.hud() != null ? entry.id() : Addons.DEFAULT_LOOK)));
 			all.add(new Theme("addon:" + entry.id(), entry.name(), Addons.sourceOf(entry.id()), values, null, entry));

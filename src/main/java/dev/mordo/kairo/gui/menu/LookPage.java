@@ -72,7 +72,7 @@ public final class LookPage extends PanelPage {
 		section(THEMES, Icon.PALETTE, "Pick a whole look in one click. Every part can still be changed on the pages on the left.",
 			List.of(), List.of(s.lookTheme, s.themeEdits)).list().header(this::themesHeader);
 
-		List<Setting<?>> colour = new ArrayList<>(List.of(s.accent, s.wallpaperColors, s.tintBackgrounds, s.backgroundTint, s.tintText,
+		List<Setting<?>> colour = new ArrayList<>(List.of(s.accentOn, s.accent, s.wallpaperColors, s.tintBackgrounds, s.backgroundTint, s.tintText,
 			s.textTint, s.accentEverywhere, s.pvpAccent));
 		colour.addAll(PartHooks.style.lookColourSettings());
 		SettingsList.Section wallpaperSwatches = new dev.mordo.kairo.gui.widgets.WallpaperSwatches(true).section();
@@ -345,7 +345,8 @@ public final class LookPage extends PanelPage {
 		protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
 			var accent = ClientSettings.INSTANCE.accent;
 			boolean on = accent.mode() == dev.mordo.kairo.core.settings.ColorSetting.Mode.STATIC
-				&& (accent.getNormal() & 0xFFFFFF) == (colour & 0xFFFFFF) && !ClientSettings.INSTANCE.wallpaperColors.isOn();
+				&& (accent.getNormal() & 0xFFFFFF) == (colour & 0xFFFFFF) && !ClientSettings.INSTANCE.wallpaperColors.isOn()
+				&& ClientSettings.INSTANCE.accentOn.isOn();
 			float r = Math.min(w, h - 16) / 2 - 4 + hover.value() * 1.5f;
 			float cx = x + w / 2;
 			float cy = y + (h - 16) / 2;
@@ -365,6 +366,7 @@ public final class LookPage extends PanelPage {
 			s.wallpaperColors.set(false);
 			s.accent.setMode(dev.mordo.kairo.core.settings.ColorSetting.Mode.STATIC);
 			s.accent.set(colour);
+			s.accentOn.set(true); // picking a colour turns colour back on
 			dev.mordo.kairo.sound.UiSounds.click();
 			return true;
 		}
@@ -699,6 +701,9 @@ public final class LookPage extends PanelPage {
 	/** The name of your colour: a named swatch's, or "Your colour". */
 	private static String colourName() {
 		var accent = ClientSettings.INSTANCE.accent;
+		if (!ClientSettings.INSTANCE.accentOn.isOn()) {
+			return "Off";
+		}
 		if (ClientSettings.INSTANCE.wallpaperColors.isOn()) {
 			return "From your wallpaper";
 		}
@@ -750,7 +755,7 @@ public final class LookPage extends PanelPage {
 	public static Map<Setting<?>, String> searchable() {
 		Map<Setting<?>, String> all = new java.util.LinkedHashMap<>();
 		ClientSettings s = ClientSettings.INSTANCE;
-		for (Setting<?> x : List.of(s.accent, s.wallpaperColors, s.tintBackgrounds, s.backgroundTint, s.tintText, s.textTint, s.accentEverywhere, s.pvpAccent)) {
+		for (Setting<?> x : List.of(s.accentOn, s.accent, s.wallpaperColors, s.tintBackgrounds, s.backgroundTint, s.tintText, s.textTint, s.accentEverywhere, s.pvpAccent)) {
 			all.put(x, COLOUR);
 		}
 		for (Setting<?> x : PartHooks.style.lookColourSettings()) {

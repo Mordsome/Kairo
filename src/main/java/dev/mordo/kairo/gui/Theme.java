@@ -42,6 +42,8 @@ public final class Theme {
 
 	private static long key = Long.MIN_VALUE;
 	private static float bgStrength;
+	/** The accent is off: backgrounds and text are pure greys, not even Kairo's own hint of blue. */
+	private static boolean grey;
 	private static double toneChroma;
 	private static double toneHue;
 	/** {tinted rgb, 1 if it's a dark near-grey background colour} per input colour. */
@@ -155,6 +157,27 @@ public final class Theme {
 		return ColorScience.contrast(dark, fill | 0xFF000000) >= ColorScience.contrast(0xFFFFFFFF, fill | 0xFF000000) ? dark : 0xFFFFFFFF;
 	}
 
+	private static boolean askingLook;
+
+	/** The accent while it's switched off: a light grey, or a darker one on a menu look with light surfaces (dark text). */
+	public static int greyAccent() {
+		if (askingLook) {
+			return 0xFFE6E6E6; // the look itself wants the accent to answer
+		}
+		askingLook = true;
+		try {
+			int look = lookText();
+			return look != 0 && ColorScience.luminance(look | 0xFF000000) <= 0.2 ? 0xFF5E5E5E : 0xFFE6E6E6;
+		} finally {
+			askingLook = false;
+		}
+	}
+
+	/** The knob of a switch or slider: white, or dark on a track so light (no accent, a white one) that white would vanish. */
+	public static int knobOn(int track) {
+		return ColorScience.luminance(track | 0xFF000000) > 0.75 ? 0xFF24262A : 0xFFFFFFFF;
+	}
+
 	public static int text(float alpha) {
 		refresh();
 		int look = onSurface ? lookTextOn(surfaceTint, surfaceStroke) : lookText();
@@ -195,7 +218,7 @@ public final class Theme {
 	 */
 	public static int tintBackground(int argb) {
 		refresh();
-		if (bgStrength <= 0 && glassFloor <= 0) {
+		if (bgStrength <= 0 && glassFloor <= 0 && !grey) {
 			return argb;
 		}
 		int rgb = argb | 0xFF000000;
@@ -218,6 +241,9 @@ public final class Theme {
 		if (lch[0] > 40 || lch[1] > 14) {
 			return new int[]{rgb, 0};
 		}
+		if (grey) {
+			return new int[]{ColorScience.fromLch(lch[0], 0, 0), 1};
+		}
 		return new int[]{bgStrength > 0 ? tone(lch[0]) : rgb, 1};
 	}
 
@@ -238,20 +264,22 @@ public final class Theme {
 			return; // still starting up
 		}
 		int accent = s.accent.argb() | 0xFF000000;
-		float bg = s.tintBackgrounds.isOn() ? s.backgroundTint.floatValue() : 0;
-		float tx = s.tintText.isOn() ? s.textTint.floatValue() : 0;
+		boolean off = !s.accentOn.isOn();
+		float bg = off ? 0 : s.tintBackgrounds.isOn() ? s.backgroundTint.floatValue() : 0;
+		float tx = off ? 0 : s.tintText.isOn() ? s.textTint.floatValue() : 0;
 		int glass = s.glassTint.getNormal();
 		// In the menus (no world), glass shows the menu background: a bright wallpaper needs more opaque glass.
 		boolean menus = net.minecraft.client.Minecraft.getInstance() != null && net.minecraft.client.Minecraft.getInstance().level == null;
 		double wall = menus && dev.mordo.kairo.render.Shapes.panelStyle() == ClientSettings.PanelStyle.GLASS ? dev.mordo.kairo.render.background.WallpaperColors.brightness() : -1;
 		float dim = dev.mordo.kairo.core.MainMenuSettings.INSTANCE == null ? 0 : dev.mordo.kairo.core.MainMenuSettings.INSTANCE.backgroundDim.floatValue();
 		long k = ((long) accent << 32) ^ ((long) Float.floatToIntBits(bg) * 31 + Float.floatToIntBits(tx)) * 1_000_003L ^ glass * 7919L
-			^ Double.doubleToLongBits(wall) * 131L ^ (long) Float.floatToIntBits(dim) << 7;
+			^ Double.doubleToLongBits(wall) * 131L ^ (long) Float.floatToIntBits(dim) << 7 ^ (off ? 0x5A5A5A5A5AL : 0);
 		if (k == key) {
 			return;
 		}
 		key = k;
 		TINTED.clear();
+		grey = off;
 		double[] lch = ColorScience.lch(accent);
 		bgStrength = bg;
 		toneHue = lch[2];
@@ -292,8 +320,8 @@ public final class Theme {
 			main = BASE_TEXT;
 			soft = BASE_TEXT;
 		}
-		TEXT = main;
-		TEXT_SOFT = soft;
+		TEXT = off ? 0xFFF7F7F7 : main;
+		TEXT_SOFT = off ? 0xFFF7F7F7 : soft;
 		mainContrast = ColorScience.contrast(TEXT | 0xFF000000, panel);
 		softContrast = ColorScience.contrast(Colors.lerp(panel, TEXT_SOFT | 0xFF000000, 0.6f), panel);
 	}

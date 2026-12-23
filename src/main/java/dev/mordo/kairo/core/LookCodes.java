@@ -30,7 +30,7 @@ public final class LookCodes {
 	 * The client settings a look carries (only looks, nothing personal). The theme colour travels as "accent"; the
 	 * wallpaper it may have come from (and whether colours follow it) never does.
 	 */
-	private static final Set<String> CLIENT_KEYS = Set.of("accent", "pvp_accent", "accent_everywhere", "glass_tint", "button_radius", "button_glow",
+	private static final Set<String> CLIENT_KEYS = Set.of("accent", "accent_on", "pvp_accent", "accent_everywhere", "glass_tint", "button_radius", "button_glow",
 		"button_outline", "button_color", "button_click", "living_ring", "menu_fx", "panel_edge_light",
 		"tint_backgrounds", "background_tint", "tint_text", "text_tint");
 
@@ -96,6 +96,12 @@ public final class LookCodes {
 		if (root.get(ClientSettings.INSTANCE.id()) instanceof JsonObject client && client.has("accent")
 			&& ClientSettings.INSTANCE.wallpaperColors.isOn()) {
 			ClientSettings.INSTANCE.wallpaperColors.set(false);
+			changed++;
+		}
+		// A code from before the accent could be switched off: it was on.
+		if (root.get(ClientSettings.INSTANCE.id()) instanceof JsonObject client && client.has("accent") && !client.has("accent_on")
+			&& !ClientSettings.INSTANCE.accentOn.getNormal()) {
+			ClientSettings.INSTANCE.accentOn.set(true);
 			changed++;
 		}
 		for (SettingHolder holder : holders()) {

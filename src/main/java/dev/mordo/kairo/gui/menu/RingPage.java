@@ -693,7 +693,7 @@ public final class RingPage extends Page {
 		int bg = Colors.lerp(0x29FFFFFF, color | 0xFF000000, on);
 		Shapes.rect(g, -w / 2, -h / 2, w, h, h / 2, Colors.multiplyAlpha(bg, alpha));
 		Fonts.draw(g, Typeface.MONO_BOLD, "OFF", 0, 0, 9, Colors.withAlpha(ink, alpha * (1 - on)), Fonts.Align.CENTER, 1.2f, false);
-		Fonts.draw(g, Typeface.MONO_BOLD, "ON", 0, 0, 9, Colors.withAlpha(0xFFFFFFFF, alpha * on), Fonts.Align.CENTER, 1.2f, false);
+		Fonts.draw(g, Typeface.MONO_BOLD, "ON", 0, 0, 9, Colors.withAlpha(dev.mordo.kairo.gui.Theme.knobOn(color), alpha * on), Fonts.Align.CENTER, 1.2f, false);
 		g.pose().popMatrix();
 	}
 

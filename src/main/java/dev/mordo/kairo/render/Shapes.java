@@ -548,7 +548,7 @@ public final class Shapes {
 		float h = g.guiHeight();
 		double t = System.nanoTime() / 1e9;
 		int accent = dev.mordo.kairo.gui.Theme.accent();
-		int second = Colors.lerp(accent | 0xFF000000, 0xFF2EC5FF, 0.55f);
+		int second = dev.mordo.kairo.core.ClientSettings.INSTANCE.accentOn.isOn() ? Colors.lerp(accent | 0xFF000000, 0xFF2EC5FF, 0.55f) : accent;
 		float a = opacity * (dev.mordo.kairo.core.ClientSettings.INSTANCE.reduceMotion.isOn() ? 0.6f : 1f);
 		float r = h * 0.55f;
 		float x1 = w * (0.25f + 0.12f * (float) Math.sin(t * 0.11));
@@ -606,6 +606,9 @@ public final class Shapes {
 							   float ox, float oy, float cos, float sin, float lx0, float ly0, float lx1, float ly1,
 							   int fillTop, int fillBottom, int stroke, float strokeWidth, int typeFlags,
 							   float p0, float p1, float p2, float p3, float cornerRadius, float opacity, float saturation) {
+		if (pipeline == KairoPipelines.GLASS && !dev.mordo.kairo.core.ClientSettings.INSTANCE.accentOn.isOn()) {
+			saturation = 0; // no accent: grey glass, whatever is behind it
+		}
 		if (GlobalFade.value < 1) {
 			fillTop = GlobalFade.apply(fillTop);
 			fillBottom = GlobalFade.apply(fillBottom);

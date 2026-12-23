@@ -9,16 +9,23 @@ import dev.mordo.kairo.core.settings.SliderSetting;
 public final class ClientSettings extends SettingHolder {
 	public static final ClientSettings INSTANCE = new ClientSettings();
 
-	public final ColorSetting accent = add(new ColorSetting("accent", "Accent colour", Edition.isVoid() ? 0xFFB07BFF : 0xFF7FD8FF, false));
-	public final ColorSetting pvpAccent = add(new ColorSetting("pvp_accent", "PvP accent colour", 0xFFFF9A52, false));
+	public final ColorSetting accent = add(new ColorSetting("accent", "Accent colour", Edition.isVoid() ? 0xFFB07BFF : 0xFF7FD8FF, false).asAccent()
+		.<ColorSetting>visibleWhen(this::accentShown));
+	public final ColorSetting pvpAccent = add(new ColorSetting("pvp_accent", "PvP accent colour", 0xFFFF9A52, false).asAccent()
+		.<ColorSetting>visibleWhen(this::accentShown));
+	/** Off: menus are white and grey, and mod colours that were only the accent are white. Your colours are kept. */
+	public final BooleanSetting accentOn = add(new BooleanSetting("accent_on", "Use an accent colour", true)
+		.description("Off: the menus are plain white and grey, and mods that only used your accent turn white on black. Colours you gave a mod yourself stay"));
 	public final BooleanSetting accentEverywhere = add(new BooleanSetting("accent_everywhere", "Accent on every mod", false)
-		.description("Every mod colour (crosshair, outlines, keystrokes...) uses your accent, even ones you picked yourself"));
+		.description("Every mod colour (crosshair, outlines, keystrokes...) uses your accent, even ones you picked yourself")
+		.visibleWhen(this::accentShown));
 
 	// ---- wallpaper colours and theme tints (Look → Colour) ----
 
 	/** The accent follows the main menu background's colours (see WallpaperColors). */
 	public final BooleanSetting wallpaperColors = add(new BooleanSetting("wallpaper_colors", "Use wallpaper colours", false)
-		.description("Your theme colour comes from your main menu background and changes with it. The swatches above pick which one"));
+		.description("Your theme colour comes from your main menu background and changes with it. The swatches above pick which one")
+		.visibleWhen(this::accentShown));
 	/** Which swatch the theme follows (0 = the wallpaper's main colour). */
 	public final SliderSetting wallpaperSwatch = add(new SliderSetting("wallpaper_swatch", "Wallpaper swatch", 0, 0, 5, 1)
 		.<SliderSetting>hidden());
@@ -26,15 +33,17 @@ public final class ClientSettings extends SettingHolder {
 	public final dev.mordo.kairo.core.settings.TextSetting wallpaperSource = add(new dev.mordo.kairo.core.settings.TextSetting(
 		"wallpaper_source", "Wallpaper colours taken from", "", 200).<dev.mordo.kairo.core.settings.TextSetting>hidden());
 	public final BooleanSetting tintBackgrounds = add(new BooleanSetting("tint_backgrounds", "Tint backgrounds", true)
-		.description("Panels, menus and popups take a dark tone of your theme colour instead of neutral grey"));
+		.description("Panels, menus and popups take a dark tone of your theme colour instead of neutral grey")
+		.visibleWhen(this::accentShown));
 	public final SliderSetting backgroundTint = add(new SliderSetting("background_tint", "Background tint", 0.6, 0.1, 1.0, 0.05).percent()
 		.description("How much of your colour the dark backgrounds take")
-		.visibleWhen(tintBackgrounds::isOn));
+		.visibleWhen(() -> accentShown() && tintBackgrounds.isOn()));
 	public final BooleanSetting tintText = add(new BooleanSetting("tint_text", "Tint text", true)
-		.description("Text takes a very light tint of your colour, secondary text a softer one. It always stays readable"));
+		.description("Text takes a very light tint of your colour, secondary text a softer one. It always stays readable")
+		.visibleWhen(this::accentShown));
 	public final SliderSetting textTint = add(new SliderSetting("text_tint", "Text tint", 0.5, 0.1, 1.0, 0.05).percent()
 		.description("How much of your colour the text takes")
-		.visibleWhen(tintText::isOn));
+		.visibleWhen(() -> accentShown() && tintText.isOn()));
 
 	/** rgba(12,16,24,0.44) */
 	public final ColorSetting glassTint = add(new ColorSetting("glass_tint", "Glass tint", 0x700C1018).themeBackground());
@@ -329,10 +338,16 @@ public final class ClientSettings extends SettingHolder {
 	public final BooleanSetting ringSpin = add(new BooleanSetting("ring_spin", "Spinning ring", false)
 		.<BooleanSetting>description("Drag, flick or scroll the ring menu to spin it").<BooleanSetting>hidden());
 
+	private boolean accentShown() {
+		return accentOn.isOn();
+	}
+
 	private ClientSettings() {
 		super("client");
+		ColorSetting.noAccent = dev.mordo.kairo.gui.Theme::greyAccent;
+		ColorSetting.accentOff = () -> !accentOn.isOn();
 		// Mod colours that follow the accent read it from here.
-		ColorSetting.accentSource = () -> accent.argb();
+		ColorSetting.accentSource = () -> accentOn.isOn() ? accent.argb() : 0xFFFFFFFF;
 		ColorSetting.accentEverywhere = accentEverywhere::isOn;
 		// Background and text tints come from the theme.
 		ColorSetting.backgroundTinter = dev.mordo.kairo.gui.Theme::tintBackground;
