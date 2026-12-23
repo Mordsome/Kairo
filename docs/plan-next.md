@@ -30,6 +30,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Test matrix below, except the launcher updating itself
 - [x] Release files checked for private details (again once the private word list is filled in)
 - [ ] The owner's OK, then publish: Kairo, KairoAddons, launcher; then test on the real releases
+- [ ] New launcher pictures for its README and website (they are from before the Addons page), taken once 0.5.0's notes are out
 
 ### Test matrix
 
