@@ -4,6 +4,7 @@ import dev.mordo.kairo.core.settings.BooleanSetting;
 import dev.mordo.kairo.core.settings.EnumSetting;
 import dev.mordo.kairo.core.settings.Setting;
 import dev.mordo.kairo.core.settings.SliderSetting;
+import dev.mordo.kairo.core.settings.TextSetting;
 
 import java.util.List;
 
@@ -645,6 +646,8 @@ public final class VoidSettings extends SettingHolder {
 	public final EnumSetting<FxColor> companionColor = add(new EnumSetting<>("companion_color", "Colour", FxColor.ACCENT));
 	public final SliderSetting companionSize = add(new SliderSetting("companion_size", "Size", 1.0, 0.5, 2.0, 0.05).multiplier());
 	public final BooleanSetting companionFirstPerson = add(new BooleanSetting("companion_first_person", "Show in first person", false));
+	/** Ids of the visuals the Insane level switched on by itself, so picking another level takes back exactly those. */
+	public final TextSetting insaneAdded = add(new TextSetting("insane_added", "Switched on by Insane", "", 400).hidden());
 
 	/**
 	 * A click on a level (Visuals or the setup): the level's own effects, then the visuals 0.5.0 added. Those only ever
@@ -652,12 +655,10 @@ public final class VoidSettings extends SettingHolder {
 	 * never had. A moon, trail or companion you picked yourself stays when the level would turn that visual on.
 	 */
 	public void chooseQuality(Quality q) {
-		VoidLevels.choosing(true);
 		choosing = true;
 		quality.set(q);
 		VoidLevels.applyExtra(q);
 		choosing = false;
-		VoidLevels.choosing(false);
 	}
 
 	/** The effects a level is (VoidLevels' core entries): changing one yourself makes the level Custom. */
@@ -684,6 +685,9 @@ public final class VoidSettings extends SettingHolder {
 			s.onChange(value -> {
 				boolean changed = !s.getNormal().equals(last[0]);
 				last[0] = s.getNormal();
+				if (changed && !choosing && !applying && !dev.mordo.kairo.core.config.ConfigManager.isNotifyingLoad()) {
+					VoidLevels.changedByPlayer(s);
+				}
 				if (changed && !choosing && !applying && quality.get() != Quality.CUSTOM && !dev.mordo.kairo.core.config.ConfigManager.isNotifyingLoad()) {
 					applying = true;
 					quality.set(Quality.CUSTOM);

@@ -420,8 +420,18 @@ final class VoidPictureShots {
 			boolean custom = vs.quality.get() == VoidSettings.Quality.CUSTOM;
 			vs.quality.set(VoidSettings.Quality.INSANE);
 			boolean untouched = !vs.starfall.isOn();
-			dev.mordo.kairo.Kairo.LOGGER.info("CHECK levels: insane adds {}, high takes off {}, your own kept {}, a change turns Custom {}, a loaded Insane adds nothing {}",
-				on, off, kept, custom, untouched);
+			// Insane, then something changed (Custom), then Low: Insane's own go, one you switched on yourself stays.
+			vs.chooseQuality(VoidSettings.Quality.LOW);
+			vs.footsteps.set(true);
+			vs.chooseQuality(VoidSettings.Quality.INSANE);
+			vs.shieldFlare.set(false);
+			boolean wasCustom = vs.quality.get() == VoidSettings.Quality.CUSTOM;
+			vs.chooseQuality(VoidSettings.Quality.LOW);
+			boolean clean = wasCustom && !vs.worldRibbons.isOn() && !vs.motes.isOn() && !vs.starfall.isOn() && !vs.skyCrystals.isOn()
+				&& !vs.weaponAura.isOn() && vs.footsteps.isOn() && vs.insaneAdded.get().isEmpty();
+			vs.footsteps.set(false);
+			dev.mordo.kairo.Kairo.LOGGER.info("CHECK levels: insane adds {}, high takes off {}, your own kept {}, a change turns Custom {}, a loaded Insane adds nothing {}, Custom then Low takes off {}",
+				on, off, kept, custom, untouched, clean);
 		});
 		ctx.runOnClient(mc -> vs.quality.reset());
 		tour.world.getServer().runCommand("time set 2000");

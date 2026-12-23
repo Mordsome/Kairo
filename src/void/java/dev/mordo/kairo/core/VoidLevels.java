@@ -11,7 +11,9 @@ import dev.mordo.kairo.core.settings.Setting;
 import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 
 /**
@@ -30,7 +32,7 @@ public final class VoidLevels {
 		SET,
 		/** A style: back to {@code off} when the level doesn't want it; when it does, your own style stays, or {@code on}. */
 		STYLE,
-		/** Insane's own visuals: put on by it, and taken off by another level only if Insane had put them all on. */
+		/** Insane's own visuals: put on by it, and taken off by another level if Insane had put them on (yours stay). */
 		INSANE_ONLY,
 		/** Only one style is the level's: it's set when wanted and taken away again when not, any other style stays. */
 		OWN_STYLE
@@ -48,7 +50,7 @@ public final class VoidLevels {
 			return switch (kind) {
 				case SET -> value.apply(q);
 				case STYLE -> !wanted.test(q) ? off : now.equals(off) ? value.apply(q) : null;
-				case INSANE_ONLY -> wanted.test(q) ? value.apply(q) : insaneOn() ? off : null;
+				case INSANE_ONLY -> wanted.test(q) ? value.apply(q) : fromInsane().contains(setting.id()) ? off : null;
 				case OWN_STYLE -> wanted.test(q) ? now.equals(off) ? value.apply(q) : null : now.equals(value.apply(q)) ? off : null;
 			};
 		}
@@ -71,9 +73,6 @@ public final class VoidLevels {
 	}
 
 	private static @Nullable List<Entry<?>> all;
-	/** While a level is being picked: whether Insane's own visuals were on before it. */
-	private static @Nullable Boolean leavingInsane;
-
 	private VoidLevels() {
 	}
 
@@ -81,20 +80,21 @@ public final class VoidLevels {
 		return new Entry<>(setting, false, Kind.INSANE_ONLY, q -> true, false, VoidLevels::insane);
 	}
 
-	/** At Insane with all of its own visuals on: then they came from the level, not from you. */
-	private static boolean insaneOn() {
-		if (leavingInsane != null) {
-			return leavingInsane;
-		}
-		return VoidSettings.INSTANCE.quality.get() == Quality.INSANE
-			&& entries().stream().filter(e -> e.kind() == Kind.INSANE_ONLY).allMatch(e -> Boolean.TRUE.equals(e.setting().getNormal()));
+	/** The visuals Insane put on that weren't on before, remembered with the settings (also once the level is Custom). */
+	private static Set<String> fromInsane() {
+		return new LinkedHashSet<>(List.of(VoidSettings.INSTANCE.insaneAdded.get().split(",")));
 	}
 
-	/** Called before the level changes, and after its settings are in. */
-	static void choosing(boolean starts) {
-		leavingInsane = null;
-		if (starts) {
-			leavingInsane = insaneOn();
+	private static void remember(Set<String> ids) {
+		ids.remove("");
+		VoidSettings.INSTANCE.insaneAdded.set(String.join(",", ids));
+	}
+
+	/** You changed this one yourself: it's yours now, and no level takes it off. */
+	static void changedByPlayer(Setting<?> setting) {
+		Set<String> ids = fromInsane();
+		if (ids.remove(setting.id())) {
+			remember(ids);
 		}
 	}
 
@@ -200,9 +200,17 @@ public final class VoidLevels {
 	}
 
 	static void applyExtra(Quality q) {
+		Set<String> ids = fromInsane();
 		for (Entry<?> e : extra()) {
+			if (e.kind() == Kind.INSANE_ONLY && insane(q) && Boolean.FALSE.equals(e.setting().getNormal())) {
+				ids.add(e.setting().id());
+			}
 			e.apply(q);
 		}
+		if (!insane(q)) {
+			ids.clear();
+		}
+		remember(ids);
 	}
 
 	/** Whether your settings still are this level (its core entries). */

@@ -60,6 +60,19 @@ final class LookShots {
 				ctx.runOnClient(mc -> ClientSettings.INSTANCE.menuFont.set(ClientSettings.MenuFont.PIXELIFY));
 				shot("font_pixelify_menus", () -> MenuScreen.openOn(m -> m.look().at(LookPage.MENUS), null));
 				shot("font_pixelify_ring", () -> MenuScreen.openOn(MenuScreen::ring, null));
+				shot("font_pixelify_sizes", FontSample::new);
+				// A newer Kairo that's only out for a newer Minecraft: information, no Update button.
+				ctx.runOnClient(mc -> dev.mordo.kairo.core.update.UpdateChecker.showForTest(
+					new dev.mordo.kairo.core.update.ReleasePicker.Elsewhere("0.6.0", "26.4", "https://github.com/Mordsome/Kairo/releases/tag/v0.6.0")));
+				java.util.function.Supplier<net.minecraft.client.gui.screens.Screen> about = () -> {
+					ClientSettings.INSTANCE.checkUpdates.set(true);
+					MenuScreen menu = MenuScreen.openOn(MenuScreen::settings, null);
+					menu.settings().showAbout();
+					return menu;
+				};
+				shot("about_newer_minecraft_pixelify", about);
+				ctx.runOnClient(mc -> ClientSettings.INSTANCE.menuFont.reset());
+				shot("about_newer_minecraft", about);
 				ctx.runOnClient(mc -> {
 					ClientSettings.INSTANCE.menuFont.reset();
 					mc.gui.setScreen(null);
@@ -341,5 +354,24 @@ final class LookShots {
 			ClientSettings.INSTANCE.ringCorners.reset();
 			mc.gui.setScreen(null);
 		});
+	}
+
+	/** English and Polish sentences in the menu font, at the sizes the menus use and bigger. */
+	private static final class FontSample extends net.minecraft.client.gui.screens.Screen {
+		FontSample() {
+			super(net.minecraft.network.chat.Component.empty());
+		}
+
+		@Override
+		public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+			g.fill(0, 0, width, height, 0xFF101420);
+			float y = 16;
+			for (float size : new float[] {7, 9, 12, 16}) {
+				for (String text : new String[] {"The quick brown fox jumps over the lazy dog", "Zażółć gęślą jaźń. Pchnąć w tę łódź jeża"}) {
+					dev.mordo.kairo.render.font.Fonts.draw(g, dev.mordo.kairo.render.font.Typeface.OUTFIT_REGULAR, text, 12, y, size, 0xFFFFFFFF);
+					y += size * 1.7f;
+				}
+			}
+		}
 	}
 }

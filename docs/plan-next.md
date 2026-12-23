@@ -23,27 +23,32 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Launcher picks jars by edition and Minecraft version; one list of versions; never changes an install's Minecraft
 - [x] Jar names fixed in SPEC.md and every CLAUDE.md, old rules tested against the new names
 - [x] Pixelify Sans spaces, Insane different from High, Kairo Lite gone
-- [ ] Docs: release notes from 0.4.0, READMEs, KairoVoid README, both websites, launcher docs
-- [ ] Builds: both jars, three parts, addons-2, installer, AppImage
-- [ ] Test matrix below
-- [ ] Release files checked for private details
+- [x] Leaving Insane for another level takes its own effects off, also after changing something (Low stayed at a third of its frame rate)
+- [x] Docs: release notes from 0.4.0, READMEs, KairoVoid README, both websites, launcher docs
+- [x] Builds: both jars, three parts, addons-2, installer
+- [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
+- [x] Test matrix below, except the launcher updating itself
+- [x] Release files checked for private details (again once the private word list is filled in)
 - [ ] The owner's OK, then publish: Kairo, KairoAddons, launcher; then test on the real releases
 
 ### Test matrix
 
 | # | Case | Result |
 |---|---|---|
-| 1 | Fresh start: the launcher installs both editions, first start, each addon on each edition, play | |
-| 2 | Updating from Kairo 0.4.0, launcher 0.2.0, addons-1 | |
-| 3 | Kairo 0.4.0 updates itself to 0.5.0, both editions; its addons too | |
-| 4 | Launcher 0.2.0 updates a Kairo install to 0.5.0, then itself to 0.3.0 | |
-| 5 | Mismatched addon: the game starts, the addon is off, a toast says so | |
-| 6 | Old launcher 0.2.0 reads the new addons list | |
-| 7 | A pretend release with 26.3 and 26.4 jars: Kairo 0.4.0 and 0.5.0, launcher 0.2.0 and 0.3.0 | |
-| 8 | A pretend release with only 26.4 jars: the same four | |
-| 9 | An update cut off halfway: the old version still starts | |
-| 10 | Release files: no private details | |
+| 1 | Fresh start: the launcher installs both editions, first start, each addon on each edition, play | Pass. Both editions with every addon (Kairo 98 on its own, as it clashes with the other looks), by hand and through launcher 0.3.0 |
+| 2 | Updating from Kairo 0.4.0, launcher 0.2.0, addons-1 | Pass. An install really played on 0.4.0 with launcher 0.2.0 and addons-1, taken over by launcher 0.3.0 |
+| 3 | Kairo 0.4.0 updates itself to 0.5.0, both editions; its addons too | Pass. The published 0.4.0 jars, both editions. 0.4.0 updates only Kairo itself: its look addons keep working, the old Animations and Combat Effects ask to be updated |
+| 4 | Launcher 0.2.0 updates a Kairo install to 0.5.0, then itself to 0.3.0 | Kairo and addons: pass, both editions. The launcher updating itself: **not tested**, it needs the signed release |
+| 5 | Mismatched addon: the game starts, the addon is off, a toast says so | Pass. The game starts, the addon is skipped and named |
+| 6 | Old launcher 0.2.0 reads the new addons list | Pass. All 7 listed, installed and updated |
+| 7 | A pretend release with 26.3 and 26.4 jars: Kairo 0.4.0 and 0.5.0, launcher 0.2.0 and 0.3.0 | Pass. All four take the 26.3 jar |
+| 8 | A pretend release with only 26.4 jars: the same four | Pass. All four stay on what they have; 0.5.0 says 0.6.0 is out for Minecraft 26.4 |
+| 9 | An update cut off halfway: the old version still starts | Pass. Cut-off download: nothing changed. Game killed before the swap: finished the next time it closed. Locked jar: nothing changed (unit test) |
+| 10 | Release files: no private details | Pass for the jars, addons and installer. The AppImage is built on GitHub, so it is checked there |
 
 ## Later
 
 - Storm sky preview without rain and lightning, no preview for the kill-streak crown, icons for Nametags and Sound pack.
+- Outfit at small sizes: some spaces between words are almost gone ("Normal mode").
+- An old Animations or Combat Effects 1.0.0 put into Kairo Void's mods folder by hand hides the built-in one.
+- Insane halves the frame rate compared with High (about 490 and 990 in the test world): see which effect costs most.
