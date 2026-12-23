@@ -59,3 +59,10 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - Outfit at small sizes: some spaces between words are almost gone ("Normal mode").
 - An old Animations or Combat Effects 1.0.0 put into Kairo Void's mods folder by hand hides the built-in one.
 - Insane halves the frame rate compared with High (about 490 and 990 in the test world): see which effect costs most.
+
+## Idea: Custom Backgrounds addon (the owner's, not planned yet)
+
+- Many more menu backgrounds: animated ones, ones that react to the mouse, clicks or music, and your own pictures and GIFs.
+- Kairo already takes a picture, a GIF or a panorama on the main menu. New for this: backgrounds from an addon (Kairo needs
+  a new addon hook), one background per menu, and settings for each.
+- Reduce motion shows a still picture; Fewer flashes tones down lightning and bursts; nothing moves while it can't be seen.
