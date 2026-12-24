@@ -15,6 +15,7 @@ import dev.mordo.kairo.api.Addons;
 import dev.mordo.kairo.api.MenuBackdrops;
 import dev.mordo.kairo.core.ClientSettings;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.KairoPipelines;
 import dev.mordo.kairo.render.Shapes;
@@ -24,7 +25,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * A background on a menu that normally shows the world: drawn once a frame into a picture the size of the screen, which a
@@ -178,8 +178,8 @@ public final class MenuBackdrop {
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
 			Std140Builder.intoBuffer(view.data()).putVec4(opacity, 0, 0, 0);
 		}
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Kairo menu backdrop", main, Optional.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.FX_BLEND));
+		try (RenderPass pass = Passes.open(() -> "Kairo menu backdrop", main)) {
+			Passes.use(pass, KairoPipelines.FX_BLEND);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("InSampler", sheet.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			pass.setUniform("BlendConfig", buffer);

@@ -311,6 +311,7 @@ jar {
 tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = 'UTF-8'
+	it.options.compilerArgs += ['-Xmaxerrs', '1000']
 }
 
 // MixinCheckTest: every mixin against this Minecraft's own classes, without starting the game.
@@ -320,6 +321,7 @@ tasks.named('test', Test) {
 	def dirs = mixinClasses
 	doFirst {
 		systemProperty 'kairo.mixinclasses', dirs.files.findAll { it.exists() }.join(File.pathSeparator)
+		systemProperty 'kairo.mixinspots', new File(temporaryDir, 'mixin-spots.txt').absolutePath
 	}
 	testLogging {
 		showStandardStreams = true
@@ -327,8 +329,44 @@ tasks.named('test', Test) {
 	}
 }
 
-// The classes and resources of this Minecraft line only, next to the shared ones.
+// The classes and resources of this Minecraft line only, next to the shared ones. If the line has a .renames file, the
+// shared code is compiled from a copy with those class names swapped (see versions/26.4.renames).
+def renamesFile = file("versions/${mcLine}.renames")
+def renames = []
+if (renamesFile.exists()) {
+	renamesFile.eachLine('UTF-8') { line ->
+		if (!line.isBlank() && !line.startsWith('#')) {
+			// "old=new" everywhere, or "old=new in A,B" only in those classes.
+			def (rule, only) = line.trim().split(' in ') as List
+			def (from, to) = rule.split('=')
+			[[from, to], [from.replace('.', '/'), to.replace('.', '/')]].unique().each {
+				renames << [from: it[0], to: it[1], only: only ? only.split(',').collect { it.trim() + '.java' } : []]
+			}
+		}
+	}
+}
 sourceSets.configureEach { set ->
+	if (!renames.isEmpty()) {
+		def swaps = renames.collect { rule ->
+			def name = java.util.regex.Pattern.quote(rule.from)
+			[pattern: java.util.regex.Pattern.compile("(?<![\\w./])" + name + "(?!\\w)|(?<=L)" + name + "(?!\\w)"), to: rule.to, only: rule.only]
+		}
+		def port = tasks.register(set.getTaskName('port', 'java'), Sync) {
+			description = "Copies the shared ${set.name} code with Minecraft ${mcLine}'s class names."
+			from("src/${set.name}/java")
+			into(layout.buildDirectory.dir("ported/${set.name}/java"))
+			inputs.property('renames', renames.toString())
+			filteringCharset = 'UTF-8'
+			eachFile { details ->
+				def here = swaps.findAll { it.only.isEmpty() || details.name in it.only }
+				details.filter { String line ->
+					here.each { line = it.pattern.matcher(line).replaceAll(it.to) }
+					line
+				}
+			}
+		}
+		set.java.srcDirs = [port]
+	}
 	set.java.srcDir("src/mc${mcLine}/${set.name}/java")
 	set.resources.srcDir("src/mc${mcLine}/${set.name}/resources")
 }

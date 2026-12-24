@@ -15,12 +15,12 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.VoidSettings;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * Your death in Kairo Void: the last picture of the world holds for a moment, cracks in your colour and breaks into
@@ -108,8 +108,8 @@ public final class DeathFx {
 			}
 			target(main.width, main.height);
 			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-			try (RenderPass pass = encoder.createRenderPass(() -> "Kairo last picture", view, Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.FX_COPY));
+			try (RenderPass pass = Passes.open(encoder, () -> "Kairo last picture", view)) {
+				Passes.use(pass, KairoPipelines.FX_COPY);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("InSampler", main.getColorTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 				pass.draw(3, 1, 0, 0);
@@ -147,8 +147,8 @@ public final class DeathFx {
 			}
 			GpuSampler linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
-			try (RenderPass pass = encoder.createRenderPass(() -> "Kairo shatter", main.getColorTextureView(), Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(VoidPipelines.SHATTER));
+			try (RenderPass pass = Passes.open(encoder, () -> "Kairo shatter", main.getColorTextureView())) {
+				Passes.use(pass, VoidPipelines.SHATTER);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("InSampler", view, linear);
 				pass.setUniform("ShatterConfig", buffer);

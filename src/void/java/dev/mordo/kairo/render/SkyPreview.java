@@ -7,11 +7,11 @@ import com.mojang.renderpearl.api.GpuFormat;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.pictures.Pictures;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
-import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -59,7 +59,7 @@ public final class SkyPreview {
 	private static boolean failed;
 
 	private @Nullable TextureTarget target;
-	private @Nullable SkyRenderer sky;
+	private @Nullable GameSky sky;
 	private @Nullable FogRenderer fog;
 	private @Nullable ProjectionMatrixBuffer projectionBuffer;
 	private net.minecraft.client.renderer.@Nullable SubmitNodeStorage storage;
@@ -143,7 +143,7 @@ public final class SkyPreview {
 	private void render(Minecraft mc, Shot shot, int w, int h) {
 		if (target == null) {
 			target = new TextureTarget("Kairo sky preview", w, h, GpuFormat.RGBA8_UNORM, GpuFormat.D32_FLOAT);
-			sky = new SkyRenderer(mc.getTextureManager(), mc.getAtlasManager(), target);
+			sky = new GameSky(mc, target);
 			fog = new FogRenderer();
 			projectionBuffer = new ProjectionMatrixBuffer("Kairo sky preview");
 		} else if (target.width != w || target.height != h) {
@@ -166,7 +166,7 @@ public final class SkyPreview {
 			RenderSystem.setProjectionMatrix(projectionBuffer.getBuffer(projection), ProjectionType.PERSPECTIVE);
 			modelView.identity();
 			modelView.mul(view);
-			sky.render(fog.getBuffer(FogRenderer.FogMode.NONE), state);
+			sky.render(state, fog.getBuffer(FogRenderer.FogMode.NONE));
 
 			CameraRenderState camera = new CameraRenderState();
 			camera.fogType = FogType.NONE;
@@ -225,9 +225,8 @@ public final class SkyPreview {
 		fog.updateBuffer(data);
 		RenderSystem.setShaderFog(fog.getBuffer(FogRenderer.FogMode.WORLD));
 		clouds.prepare(color, mc.options.cloudStatus().get(), 192.33f, 128, cam, time, 0);
-		try (com.mojang.renderpearl.api.commands.RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-			() -> "Kairo sky preview clouds", target.getColorTextureView(), java.util.Optional.empty(), target.getDepthTextureView(),
-			java.util.OptionalDouble.empty())) {
+		try (com.mojang.renderpearl.api.commands.RenderPass pass = Passes.open(
+				() -> "Kairo sky preview clouds", target.getColorTextureView(), target.getDepthTextureView())) {
 			clouds.render(mc.options.cloudStatus().get(), pass);
 		}
 		clouds.endFrame();
@@ -254,9 +253,8 @@ public final class SkyPreview {
 		}
 		net.minecraft.client.renderer.feature.FeatureRenderDispatcher dispatcher = mc.gameRenderer.featureRenderDispatcher();
 		try (net.minecraft.client.renderer.feature.FeatureRenderDispatcher.PreparedFrame frame = dispatcher.prepareFrame(storage);
-			 com.mojang.renderpearl.api.commands.RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
-				 () -> "Kairo sky preview wonders", target.getColorTextureView(), java.util.Optional.empty(), target.getDepthTextureView(),
-				 java.util.OptionalDouble.empty())) {
+			 com.mojang.renderpearl.api.commands.RenderPass pass = Passes.open(
+				() -> "Kairo sky preview wonders", target.getColorTextureView(), target.getDepthTextureView())) {
 			RenderSystem.bindDefaultUniforms(pass);
 			net.minecraft.client.renderer.feature.FeatureRenderDispatcher.renderAllFeatures(pass, frame);
 		}
@@ -267,7 +265,7 @@ public final class SkyPreview {
 		float angle = (float) (shot.day() * Math.PI * 2);
 		float cos = (float) Math.cos(angle);
 		s.skybox = DimensionType.Skybox.OVERWORLD;
-		s.shouldRenderDarkDisc = false;
+		GameSky.clearBelow(s);
 		s.sunAngle = angle;
 		s.moonAngle = angle;
 		s.starAngle = angle;

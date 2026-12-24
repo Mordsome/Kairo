@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.mordo.kairo.core.ModuleManager;
 import dev.mordo.kairo.mods.HurtEffects;
 import dev.mordo.kairo.mods.TotemPops;
+import dev.mordo.kairo.port.Targets;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.particles.ParticleOptions;
@@ -39,7 +40,7 @@ abstract class ClientPacketListenerMixin {
 	}
 
 	/** The big explosion emitter (white puff): hidden, or skipped with a chance matching the reduction. */
-	@WrapWithCondition(method = "handleExplosion", at = @At(value = "INVOKE",
+	@WrapWithCondition(method = Targets.EXPLOSION_PUFF, at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/multiplayer/ClientLevel;addParticle(Lnet/minecraft/core/particles/ParticleOptions;DDDDDD)V"))
 	private boolean kairo$explosionEmitter(ClientLevel level, ParticleOptions particle, double x, double y, double z, double xa, double ya, double za) {
 		HurtEffects effects = ModuleManager.get(HurtEffects.class);

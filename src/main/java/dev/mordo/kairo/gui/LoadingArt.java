@@ -1,18 +1,14 @@
 package dev.mordo.kairo.gui;
 
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.renderpearl.api.textures.FilterMode;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.ClientSettings;
-import net.minecraft.client.Minecraft;
+import dev.mordo.kairo.port.Gui;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 
 import java.io.InputStream;
 
@@ -59,13 +55,9 @@ public final class LoadingArt {
 				return false;
 			}
 			NativeImage image = NativeImage.read(in);
-			DynamicTexture texture = new DynamicTexture(() -> "kairo loading wordmark", image) {
-				{
-					// Smooth scaling: it's drawn much smaller than the image.
-					this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
-				}
-			};
-			Minecraft.getInstance().getTextureManager().register(WORDMARK, texture);
+			KairoTexture texture = new KairoTexture(() -> "kairo loading wordmark", image)
+				.smooth(); // it's drawn much smaller than the image
+			texture.register(WORDMARK);
 			ready = true;
 		} catch (Exception e) {
 			Kairo.LOGGER.warn("Couldn't load the loading screen wordmark", e);
@@ -87,19 +79,19 @@ public final class LoadingArt {
 		int r = (a >> 16 & 255) + ((255 - (a >> 16 & 255)) / 5);
 		int gr = (a >> 8 & 255) + ((255 - (a >> 8 & 255)) / 5);
 		int b = (a & 255) + ((255 - (a & 255)) / 5);
-		g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, cx - w / 2, cy - h / 2, 0, 0, w, h, 1024, 256, 1024, 256,
-			ARGB.color(Math.round(Mth.clamp(alpha * breathe, 0, 1) * 255), r, gr, b));
+		g.blit(Gui.TEXTURED, WORDMARK, cx - w / 2, cy - h / 2, 0, 0, w, h, 1024, 256, 1024, 256,
+			ARGB.color(Math.round(Math.clamp(alpha * breathe, 0, 1) * 255), r, gr, b));
 	}
 
 	/** Slim progress line: dim track, accent fill with a soft bright head. */
 	public static void drawProgress(GuiGraphicsExtractor g, int x0, int x1, int cy, float progress, float fade) {
-		int alpha = Math.round(Mth.clamp(fade, 0, 1) * 255);
+		int alpha = Math.round(Math.clamp(fade, 0, 1) * 255);
 		if (alpha <= 0) {
 			return;
 		}
 		int accent = ClientSettings.INSTANCE.accent.argb() & 0xFFFFFF;
 		int width = x1 - x0;
-		int filled = Math.round(width * Mth.clamp(progress, 0, 1));
+		int filled = Math.round(width * Math.clamp(progress, 0, 1));
 		g.fill(x0, cy - 1, x1, cy + 1, ARGB.color(Math.round(alpha * 0.14f), 255, 255, 255));
 		if (filled > 0) {
 			g.fill(x0, cy - 1, x0 + filled, cy + 1, ARGB.color(alpha, accent >> 16 & 255, accent >> 8 & 255, accent & 255));

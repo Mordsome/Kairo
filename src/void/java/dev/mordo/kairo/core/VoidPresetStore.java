@@ -11,8 +11,8 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.settings.ColorSetting;
 import dev.mordo.kairo.core.settings.Setting;
 import dev.mordo.kairo.core.settings.SliderSetting;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.jspecify.annotations.Nullable;
 
 import java.io.ByteArrayOutputStream;
@@ -47,7 +47,7 @@ public final class VoidPresetStore {
 		public String name;
 		public Map<String, JsonElement> values;
 		public String picture;
-		private @Nullable DynamicTexture texture;
+		private @Nullable KairoTexture texture;
 		private boolean textureTried;
 
 		Mine(String name, Map<String, JsonElement> values, String picture) {
@@ -69,13 +69,13 @@ public final class VoidPresetStore {
 		}
 
 		/** Its picture as a texture, or null (none yet, or a sky one). */
-		public @Nullable DynamicTexture texture() {
+		public @Nullable KairoTexture texture() {
 			if (!textureTried && !picture.isEmpty()) {
 				textureTried = true;
 				Path file = pictures().resolve(picture);
 				if (Files.isRegularFile(file)) {
 					try (var in = Files.newInputStream(file)) {
-						texture = new DynamicTexture(() -> "Kairo preset " + name, NativeImage.read(in));
+						texture = new KairoTexture(() -> "Kairo preset " + name, NativeImage.read(in));
 					} catch (Exception e) {
 						Kairo.LOGGER.warn("Couldn't read the picture of preset '{}'", name, e);
 					}

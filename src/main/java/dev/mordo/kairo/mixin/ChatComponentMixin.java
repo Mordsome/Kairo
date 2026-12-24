@@ -1,8 +1,9 @@
 package dev.mordo.kairo.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.mordo.kairo.core.ModuleManager;
 import dev.mordo.kairo.mods.ChatTweaks;
-import net.minecraft.client.Minecraft;
+import dev.mordo.kairo.port.Targets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
@@ -11,8 +12,6 @@ import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
-import org.spongepowered.asm.mixin.gen.Accessor;
-import org.spongepowered.asm.mixin.gen.Invoker;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +20,6 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import java.util.List;
-import java.util.function.Predicate;
 
 /** Chat tweaks on your own chat display: history length, timestamps, stacking repeats, slide-in, background. */
 @Mixin(ChatComponent.class)
@@ -64,10 +62,8 @@ abstract class ChatComponentMixin {
 		return chat.withTimestamp(contents);
 	}
 
-	@Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V",
-		at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
-	private void kairo$slideIn(GuiGraphicsExtractor graphics, net.minecraft.client.gui.Font font, int ticks, int mouseX, int mouseY,
-								 ChatComponent.DisplayMode mode, boolean changeCursor, CallbackInfo ci) {
+	@Inject(method = Targets.CHAT_DRAW, at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2fStack;pushMatrix()Lorg/joml/Matrix3x2fStack;", shift = At.Shift.AFTER))
+	private void kairo$slideIn(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
 		float offset = ModuleManager.get(ChatTweaks.class).slideOffset();
 		if (offset > 0) {
 			graphics.pose().translate(0, offset);

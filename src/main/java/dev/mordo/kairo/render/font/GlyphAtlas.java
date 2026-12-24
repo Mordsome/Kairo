@@ -7,6 +7,7 @@ import com.mojang.renderpearl.api.device.GpuDevice;
 import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.gui.render.TextureSetup;
 
 /**
@@ -54,7 +55,7 @@ final class GlyphAtlas {
 		}
 		int x = shelfX;
 		int y = shelfY;
-		RenderSystem.getDevice().createCommandEncoder().writeToTexture(texture, image, 0, 0, x, y);
+		KairoTexture.write(image, texture, x, y);
 		shelfX += w;
 		shelfHeight = Math.max(shelfHeight, h);
 		return x | y << 16;

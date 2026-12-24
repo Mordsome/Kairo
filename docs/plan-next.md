@@ -71,14 +71,15 @@ How: one codebase, built once per Minecraft version (`-Pmc=26.4`), with the few 
 - [x] The build fails if a jar's name and its range disagree
 - [x] Mixin check without starting the game (90 classes, 405 targets; all fit 26.3)
 - [x] CI builds both and makes one release with all ten jars
-- [ ] Fabric Loader, Loom, Fabric API and Sodium versions for 26.4.1 in `versions/26.4.properties`
-- [ ] Compile against 26.4.1 and fix what the compiler and the mixin check find
-- [ ] By hand: which local each `@ModifyVariable` takes, `@ModifyConstant`, shaders, Kairo 98's repainted images
+- [x] Fabric Loader, Loom, Fabric API and Sodium versions for 26.4.1 in `versions/26.4.properties`
+- [x] Compile against 26.4.1 and fix what the compiler and the mixin check find
+- [x] By hand: which local each `@ModifyVariable` takes, `@ModifyConstant`, shaders, Kairo 98's repainted images
 - [ ] Game tests and pictures on both versions, and the test matrix
 - [x] Addons: optional jar per Minecraft version in the catalogue (`SPEC.md`), launcher 0.2.0 still reads the 26.3 one
 - [ ] Addons: each one tested on 26.4 before its range says so
 - [x] Launcher 0.4.0: pick the Minecraft version for a new Kairo install; "Make a 26.4 copy"
 - [ ] Launcher 0.4.0: screens looked at, played for real on both versions
 - [ ] Launcher launch tests: a new player's Kairo installs are on 26.4 now, the tests still expect 26.3
+- [ ] Later: Minecraft's Friends and Other Players screens in Kairo's look (they keep Minecraft's own frame on both versions)
 - [ ] Release notes, READMEs, websites
 - [ ] Release order: Kairo 0.6.0 first, then the addons, then launcher 0.4.0 (it offers 26.4, so that jar must be out)

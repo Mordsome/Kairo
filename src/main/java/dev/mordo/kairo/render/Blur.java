@@ -16,11 +16,11 @@ import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientSettings;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.render.TextureSetup;
 import net.minecraft.client.renderer.MappableRingBuffer;
 
-import java.util.Optional;
 
 /**
  * Dual Kawase blur of the rendered world, for menu backdrops and frosted glass.
@@ -197,8 +197,8 @@ public final class Blur {
 				.putVec2(0.5f / inW, 0.5f / inH)
 				.putFloat(offset);
 		}
-		try (RenderPass renderPass = encoder.createRenderPass(() -> "Kairo blur", output.view(), Optional.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		try (RenderPass renderPass = Passes.open(encoder, () -> "Kairo blur", output.view())) {
+			Passes.use(renderPass, pipeline);
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("InSampler", input, sampler);
 			renderPass.setUniform("BlurConfig", buffer);

@@ -41,6 +41,6 @@ public final class InventoryPreview extends HudSlice {
 			AbstractContainerScreenAccessor c = (AbstractContainerScreenAccessor) screen;
 			glass.drawPanel(g, c.kairo$leftPos(), c.kairo$topPos(), c.kairo$imageWidth(), c.kairo$imageHeight());
 		}
-		screen.extractRenderState(g, -1000, -1000, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		dev.mordo.kairo.port.Gui.screen(g, screen);
 	}
 }

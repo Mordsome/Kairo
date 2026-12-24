@@ -8,7 +8,7 @@ import dev.mordo.kairo.core.settings.EnumSetting;
 import dev.mordo.kairo.core.settings.SliderSetting;
 import dev.mordo.kairo.gui.Icon;
 import dev.mordo.kairo.mods.hotbar.HotbarRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import dev.mordo.kairo.port.Hud;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.level.GameType;
@@ -116,46 +116,46 @@ public final class Hotbar extends Module {
 
 	@Override
 	public void init() {
-		HudElementRegistry.replaceElement(VanillaHudElements.HOTBAR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.HOTBAR, vanilla -> (g, delta) -> {
 			if (styledHotbar()) {
 				renderer.hotbar(g, delta);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.HEALTH_BAR, vanilla -> (g, delta) -> {
 			if (styledHealth()) {
 				renderer.health(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.ARMOR_BAR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.ARMOR_BAR, vanilla -> (g, delta) -> {
 			if (styledOthers()) {
 				renderer.armor(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.FOOD_BAR, vanilla -> (g, delta) -> {
 			if (styledOthers()) {
 				renderer.food(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.AIR_BAR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.AIR_BAR, vanilla -> (g, delta) -> {
 			if (styledOthers()) {
 				renderer.air(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.EXPERIENCE_LEVEL, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.EXPERIENCE_LEVEL, vanilla -> (g, delta) -> {
 			if (styledXp()) {
 				renderer.xpLevel(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
 	}

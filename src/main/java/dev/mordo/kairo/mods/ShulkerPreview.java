@@ -8,8 +8,8 @@ import dev.mordo.kairo.core.settings.BooleanSetting;
 import dev.mordo.kairo.gui.Icon;
 import dev.mordo.kairo.mods.shulker.ShulkerContents;
 import dev.mordo.kairo.mods.shulker.ShulkerTooltip;
+import dev.mordo.kairo.port.Hud;
 import net.fabricmc.fabric.api.client.rendering.v1.ClientTooltipComponentCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
@@ -28,7 +28,7 @@ public final class ShulkerPreview extends Module {
 	@Override
 	public void init() {
 		ClientTooltipComponentCallback.EVENT.register(data -> data instanceof ShulkerContents contents ? new ShulkerTooltip(contents) : null);
-		HudElementRegistry.addLast(ClientInfo.id("shulker_hotbar"), (g, delta) -> drawHotbarPreview(g));
+		Hud.addLast(ClientInfo.id("shulker_hotbar"), (g, delta) -> drawHotbarPreview(g));
 	}
 
 	/** Tooltip data for a stack, or null to leave the tooltip alone. */

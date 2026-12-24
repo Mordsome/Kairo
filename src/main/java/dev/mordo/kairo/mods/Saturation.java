@@ -10,18 +10,18 @@ import dev.mordo.kairo.core.settings.BooleanSetting;
 import dev.mordo.kairo.core.settings.ColorSetting;
 import dev.mordo.kairo.core.settings.EnumSetting;
 import dev.mordo.kairo.gui.Icon;
+import dev.mordo.kairo.port.Gui;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Colors;
+import dev.mordo.kairo.render.KairoTexture;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -92,20 +92,20 @@ public final class Saturation extends Module {
 	@Override
 	public void init() {
 		// Registered after the Hotbar mod, so these wrap whichever bars are in use.
-		HudElementRegistry.replaceElement(VanillaHudElements.FOOD_BAR, previous -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.FOOD_BAR, previous -> (g, delta) -> {
 			Player player = player();
 			boolean on = isEnabled() && player != null;
 			if (on && style.get() == Style.GLOW) {
 				drawSaturation(g, player, true);
 			}
-			previous.extractRenderState(g, delta);
+			previous.draw(g, delta);
 			if (on) {
 				drawSaturation(g, player, false);
 				drawFoodPreview(g, player);
 			}
 		});
-		HudElementRegistry.replaceElement(VanillaHudElements.HEALTH_BAR, previous -> (g, delta) -> {
-			previous.extractRenderState(g, delta);
+		Hud.replace(VanillaHudElements.HEALTH_BAR, previous -> (g, delta) -> {
+			previous.draw(g, delta);
 			Player player = player();
 			if (isEnabled() && player != null) {
 				drawHealthPreview(g, player);
@@ -210,7 +210,7 @@ public final class Saturation extends Module {
 			} else if (ensureOutline()) {
 				// The rim, cut to the covered part (icons empty from the left, so it grows from the right).
 				int w = Mth.ceil(9 * f);
-				g.blit(RenderPipelines.GUI_TEXTURED, OUTLINE_TEXTURE, xo + 9 - w, yo, 9 - w, 0, w, 9, w, 9, 9, 9,
+				g.blit(Gui.TEXTURED, OUTLINE_TEXTURE, xo + 9 - w, yo, 9 - w, 0, w, 9, w, 9, 9, 9,
 					ARGB.multiply(gold, ARGB.white(alpha)));
 			}
 		}
@@ -236,7 +236,7 @@ public final class Saturation extends Module {
 				}
 			}
 			icon.close();
-			Minecraft.getInstance().getTextureManager().register(OUTLINE_TEXTURE, new DynamicTexture(() -> "kairo saturation rim", rim));
+			new KairoTexture(() -> "kairo saturation rim", rim).register(OUTLINE_TEXTURE);
 			outlineReady = true;
 		} catch (Exception e) {
 			Kairo.LOGGER.warn("Couldn't build the saturation outline", e);
@@ -290,7 +290,7 @@ public final class Saturation extends Module {
 					Shapes.rect(g, xo + 1, yo + 1, 7, 7, 2, c);
 				}
 			} else {
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, isHalf ? FOOD_HALF : FOOD_FULL, xo, yo, 9, 9, ARGB.white(flash));
+				g.blitSprite(Gui.TEXTURED, isHalf ? FOOD_HALF : FOOD_FULL, xo, yo, 9, 9, ARGB.white(flash));
 			}
 			if (full <= current) {
 				break;
@@ -319,7 +319,7 @@ public final class Saturation extends Module {
 			Shapes.outline(g, xo + 0.5f + 8 - w, yo + 0.5f, w, 8, Math.min(2.5f, w / 2), Colors.withAlpha(gold, 0.9f * alpha), 0.8f);
 		} else if (ensureOutline()) {
 			int w = Mth.ceil(9 * f);
-			g.blit(RenderPipelines.GUI_TEXTURED, OUTLINE_TEXTURE, xo + 9 - w, yo, 9 - w, 0, w, 9, w, 9, 9, 9, ARGB.multiply(gold, ARGB.white(alpha)));
+			g.blit(Gui.TEXTURED, OUTLINE_TEXTURE, xo + 9 - w, yo, 9 - w, 0, w, 9, w, 9, 9, 9, ARGB.multiply(gold, ARGB.white(alpha)));
 		}
 	}
 
@@ -329,7 +329,7 @@ public final class Saturation extends Module {
 	 */
 	private void drawHealthPreview(GuiGraphicsExtractor g, Player player) {
 		FoodProperties food = healthPreview.isOn() ? heldFood(player) : null;
-		if (food == null || !player.isHurt()) {
+		if (food == null || player.getHealth() <= 0 || player.getHealth() >= player.getMaxHealth()) {
 			return;
 		}
 		int foodAfter = Math.min(20, player.getFoodData().getFoodLevel() + food.nutrition());
@@ -369,7 +369,7 @@ public final class Saturation extends Module {
 				int c = Colors.withAlpha(ModuleManager.get(Hotbar.class).healthColor.argb(), flash);
 				Shapes.rect(g, xo + 1, yo + 1, isHalf ? 3.5f : 7, 7, 2, c);
 			} else {
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, isHalf ? HEART_HALF : HEART_FULL, xo, yo, 9, 9, ARGB.white(flash));
+				g.blitSprite(Gui.TEXTURED, isHalf ? HEART_HALF : HEART_FULL, xo, yo, 9, 9, ARGB.white(flash));
 			}
 		}
 	}

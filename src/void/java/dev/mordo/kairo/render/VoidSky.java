@@ -17,6 +17,7 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.Edition;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
@@ -28,7 +29,6 @@ import org.joml.Vector3f;
 import org.joml.Vector4fc;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * Kairo Void's sky and depth fog, drawn over the finished world just before your hand: at night a cosmic sky
@@ -192,8 +192,8 @@ public final class VoidSky {
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
 			write(Std140Builder.intoBuffer(view.data()), camera, projection, sky, (float) w / h, preview);
 		}
-		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo void sky", color, Optional.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(dev.mordo.kairo.render.VoidPipelines.VOID_SKY));
+		try (RenderPass pass = Passes.open(encoder, () -> "Kairo void sky", color)) {
+			Passes.use(pass, dev.mordo.kairo.render.VoidPipelines.VOID_SKY);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("InSampler", targets.copyView, linear);
 			pass.setUniform("DepthSampler", depth, nearest);
@@ -206,8 +206,8 @@ public final class VoidSky {
 	}
 
 	private static void copy(CommandEncoder encoder, GpuTextureView copyView, GpuTextureView from, GpuSampler sampler) {
-		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo void sky copy", copyView, Optional.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.FX_COPY));
+		try (RenderPass pass = Passes.open(encoder, () -> "Kairo void sky copy", copyView)) {
+			Passes.use(pass, KairoPipelines.FX_COPY);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("InSampler", from, sampler);
 			pass.draw(3, 1, 0, 0);

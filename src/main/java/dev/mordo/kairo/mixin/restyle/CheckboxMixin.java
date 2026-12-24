@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.mordo.kairo.gui.VanillaStyle;
+import dev.mordo.kairo.port.Widgets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Checkbox;
@@ -21,6 +22,6 @@ abstract class CheckboxMixin {
 			original.call(g, pipeline, sprite, x, y, w, h, color);
 			return;
 		}
-		VanillaStyle.checkbox(g, x, y, Math.min(w, h), ((Checkbox) (Object) this).selected(), ((AbstractWidget) (Object) this).isHoveredOrFocused());
+		VanillaStyle.checkbox(g, x, y, Math.min(w, h), ((Checkbox) (Object) this).selected(), Widgets.highlighted((AbstractWidget) (Object) this));
 	}
 }

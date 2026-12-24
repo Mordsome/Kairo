@@ -37,12 +37,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the game only finds them one crash at a time. Runs in every build, for each Minecraft line.
  *
  * <p>Not covered, so look at them by hand when moving to a new Minecraft: which local a {@code @ModifyVariable} takes,
- * constants in {@code @ModifyConstant}, ordinals, and code that still fits but means something else.
+ * constants in {@code @ModifyConstant}, ordinals, and code that still fits but means something else. How many places each
+ * hook lands in is written to {@code build/tmp/test/mixin-spots.txt} (26.4: in {@code build/mc26.4}): where the two files differ,
+ * Minecraft moved some of the code, and a hook may only do half its work.
  */
 class MixinCheckTest {
 	private static final Pattern SELECTOR = Pattern.compile("(?:L([^;]+);)?([^(:*]+)?(\\*)?(\\(.*)?(?::(.+))?");
 	private final Map<String, ClassModel> classes = new HashMap<>();
 	private final List<String> problems = new ArrayList<>();
+	private final java.util.TreeMap<String, Long> spots = new java.util.TreeMap<>();
 	private int checked;
 
 	@Test
@@ -63,6 +66,7 @@ class MixinCheckTest {
 			}
 		}
 		System.out.println("Mixins: " + mixins + " classes, " + checked + " targets checked");
+		Files.write(Path.of(System.getProperty("kairo.mixinspots")), spots.entrySet().stream().map(e -> e.getKey() + " = " + e.getValue()).toList());
 		assertTrue(mixins > 80, "only " + mixins + " mixins found: is kairo.mixinclasses right?");
 		assertTrue(problems.isEmpty(), problems.size() + " mixin targets don't fit this Minecraft:\n" + String.join("\n", problems));
 	}
@@ -129,8 +133,7 @@ class MixinCheckTest {
 		if (element(a, "require") instanceof AnnotationValue.OfInt i && i.intValue() == 0) {
 			return; // allowed to find nothing
 		}
-		for (AnnotationValue v : list(element(a, "method"))) {
-			String selector = ((AnnotationValue.OfString) v).stringValue();
+		for (String selector : list(element(a, "method")).stream().map(v -> ((AnnotationValue.OfString) v).stringValue()).distinct().toList()) {
 			Matcher m = SELECTOR.matcher(selector);
 			List<MethodModel> found = !m.matches() ? List.of() : into.methods().stream()
 				.filter(t -> m.group(3) != null ? m.group(2) == null || t.methodName().stringValue().startsWith(m.group(2)) : t.methodName().equalsString(m.group(2)))
@@ -152,7 +155,10 @@ class MixinCheckTest {
 			}
 			for (AnnotationValue at : ats) {
 				if (element(((AnnotationValue.OfAnnotation) at).annotation(), "target") instanceof AnnotationValue.OfString target) {
-					need(where, found.stream().anyMatch(t -> uses(t, target.stringValue())), "use of " + target.stringValue() + " in " + selector, into);
+					long count = found.stream().mapToLong(t -> uses(t, target.stringValue())).sum();
+					need(where, count > 0, "use of " + target.stringValue() + " in " + selector, into);
+					Matcher used = SELECTOR.matcher(target.stringValue());
+					spots.merge(where + " @" + name(a) + " " + (used.matches() ? used.group(2) : target.stringValue()), count, Long::sum);
 				}
 			}
 		}
@@ -171,20 +177,20 @@ class MixinCheckTest {
 			&& (info == 0 || mine.subList(0, info).equals(theirs));
 	}
 
-	/** Whether the method's code has this call, field access or new object. */
-	private static boolean uses(MethodModel method, String target) {
+	/** How often the method's code has this call, field access or new object. */
+	private static long uses(MethodModel method, String target) {
 		Matcher m = SELECTOR.matcher(target);
 		if (!m.matches() || method.code().isEmpty()) {
-			return false;
+			return 0;
 		}
 		String owner = m.group(1);
 		String name = m.group(2);
-		return method.code().get().elementStream().anyMatch(e -> switch (e) {
+		return method.code().get().elementStream().filter(e -> switch (e) {
 			case InvokeInstruction i -> is(owner, i.owner()) && i.name().equalsString(name) && (m.group(4) == null || i.type().equalsString(m.group(4)));
 			case FieldInstruction f -> is(owner, f.owner()) && f.name().equalsString(name) && (m.group(5) == null || f.type().equalsString(m.group(5)));
 			case NewObjectInstruction n -> name == null ? is(owner, n.className()) : owner == null && n.className().asInternalName().equals(name);
 			default -> false;
-		});
+		}).count();
 	}
 
 	private static boolean is(@Nullable String owner, ClassEntry there) {

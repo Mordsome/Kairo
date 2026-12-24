@@ -45,7 +45,7 @@ public record ShulkerContents(List<ItemStack> items, int tint, boolean compact) 
 			items = merge(items);
 		}
 		DyeColor color = ((ShulkerBoxBlock) ((BlockItem) stack.getItem()).getBlock()).getColor();
-		int tint = color == null ? UNDYED : 0xFF000000 | color.getTextureDiffuseColor();
+		int tint = color == null ? UNDYED : 0xFF000000 | dev.mordo.kairo.port.Game.dyeColor(color);
 		return new ShulkerContents(items, tint, compact);
 	}
 

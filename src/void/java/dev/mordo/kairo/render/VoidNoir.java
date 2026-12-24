@@ -16,12 +16,12 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * Kairo Void "Cinematic kill": for a moment after you get a kill the world becomes a drawing (white with black
@@ -146,8 +146,8 @@ public final class VoidNoir {
 			CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
 			GpuSampler linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 			GpuSampler nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
-			try (RenderPass pass = encoder.createRenderPass(() -> "Kairo noir copy", copyView, Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.FX_COPY));
+			try (RenderPass pass = Passes.open(encoder, () -> "Kairo noir copy", copyView)) {
+				Passes.use(pass, KairoPipelines.FX_COPY);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("InSampler", mainView, linear);
 				pass.draw(3, 1, 0, 0);
@@ -161,8 +161,8 @@ public final class VoidNoir {
 					.putVec4(0.05f, camera.depthFar, 1f / width, 1f / height)
 					.putVec4(waveCentre(camera, 0), waveCentre(camera, 1), waveRadius, waveFront);
 			}
-			try (RenderPass pass = encoder.createRenderPass(() -> "Kairo noir", mainView, Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(dev.mordo.kairo.render.VoidPipelines.VOID_NOIR));
+			try (RenderPass pass = Passes.open(encoder, () -> "Kairo noir", mainView)) {
+				Passes.use(pass, dev.mordo.kairo.render.VoidPipelines.VOID_NOIR);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("InSampler", copyView, nearest);
 				pass.setUniform("DepthSampler", depthView, nearest);

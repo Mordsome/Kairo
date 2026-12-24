@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="docs/banner.png" alt="Kairo: the visuals-first client for Minecraft 26.3" width="100%">
+  <img src="docs/banner.png" alt="Kairo: the visuals-first client for Minecraft 26.3 and 26.4" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/Mordsome/Kairo/releases/latest"><img src="https://img.shields.io/github/v/release/Mordsome/Kairo?style=for-the-badge&label=download&color=7fd8ff&labelColor=0b0f17" alt="Download"></a>
-  <img src="https://img.shields.io/badge/minecraft-26.3-7fd8ff?style=for-the-badge&labelColor=0b0f17" alt="Minecraft 26.3">
+  <img src="https://img.shields.io/badge/minecraft-26.3%20%7C%2026.4-7fd8ff?style=for-the-badge&labelColor=0b0f17" alt="Minecraft 26.3 and 26.4">
   <img src="https://img.shields.io/badge/loader-fabric-ff9a52?style=for-the-badge&labelColor=0b0f17" alt="Fabric">
   <img src="https://img.shields.io/badge/needs-sodium-ff9a52?style=for-the-badge&labelColor=0b0f17" alt="Needs Sodium">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-c7d2de?style=for-the-badge&labelColor=0b0f17" alt="GPL-3.0"></a>
@@ -125,11 +125,11 @@ Want more? [Kairo Addons](https://github.com/Mordsome/KairoAddons) are small ext
 
 ## 📦 Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft Java **26.3**.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for Minecraft Java **26.4** or **26.3**.
 2. Put these in your `mods` folder:
-   - [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3
-   - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (required)
-   - `kairo-0.5.0.jar` from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
+   - [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft
+   - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for your Minecraft (required)
+   - `kairo-mc26.4-0.6.0.jar` (Minecraft 26.4) or `kairo-0.6.0.jar` (26.3) from [Releases](https://github.com/Mordsome/Kairo/releases/latest)
 3. Start the game. A short setup runs the first time. In game, press **Right Shift**.
 
 Tested on Windows.

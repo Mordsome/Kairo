@@ -54,6 +54,6 @@ public final class ChatPreview extends HudSlice {
 			chat.addClientSystemMessage(Component.literal("<Alex> gg"));
 			chat.addClientSystemMessage(Component.literal("<Alex> gg"));
 		}
-		chat.extractRenderState(g, mc.font, mc.gui.hud.getGuiTicks(), -1, -1, ChatComponent.DisplayMode.FOREGROUND, false);
+		dev.mordo.kairo.port.Gui.chat(g, chat);
 	}
 }

@@ -1,5 +1,6 @@
 package dev.mordo.kairo.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.mordo.kairo.core.ModuleManager;
 import dev.mordo.kairo.mods.InventoryGlass;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 abstract class ContainerGlassMixin {
 	@Inject(method = "extractBackground", at = @At("TAIL"))
-	private void kairo$glassPanel(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void kairo$glassPanel(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor graphics) {
 		InventoryGlass glass = ModuleManager.get(InventoryGlass.class);
 		if (glass.activeFor(this) && this instanceof AbstractContainerScreenAccessor container) {
 			glass.drawPanel(graphics, container.kairo$leftPos(), container.kairo$topPos(),

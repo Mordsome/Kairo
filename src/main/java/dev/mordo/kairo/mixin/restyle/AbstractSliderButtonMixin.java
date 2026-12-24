@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.mordo.kairo.gui.VanillaStyle;
+import dev.mordo.kairo.port.Widgets;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -27,7 +28,7 @@ abstract class AbstractSliderButtonMixin {
 			return;
 		}
 		AbstractWidget self = (AbstractWidget) (Object) this;
-		VanillaStyle.sliderTrack(g, x, y, w, h, value, self.active, self.isHoveredOrFocused());
+		VanillaStyle.sliderTrack(g, x, y, w, h, value, self.active, Widgets.highlighted(self));
 	}
 
 	@WrapOperation(method = "extractWidgetRenderState", at = @At(value = "INVOKE", target = BLIT, ordinal = 1))
@@ -37,6 +38,6 @@ abstract class AbstractSliderButtonMixin {
 			return;
 		}
 		AbstractWidget self = (AbstractWidget) (Object) this;
-		VanillaStyle.sliderHandle(g, x, y, w, h, self.active, self.isHoveredOrFocused());
+		VanillaStyle.sliderHandle(g, x, y, w, h, self.active, Widgets.highlighted(self));
 	}
 }

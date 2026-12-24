@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.mordo.kairo.core.keybinds.ClientKeybinds;
 import dev.mordo.kairo.core.keybinds.Keybind;
 import dev.mordo.kairo.gui.ClientScreens;
+import dev.mordo.kairo.render.KairoTexture;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.TestInput;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -80,6 +81,14 @@ public class VisualTour implements FabricClientGameTest {
 		}
 		if (ShowcaseTour.flag("tour-030")) {
 			new Update030Tour().run(ctx);
+			return;
+		}
+		if (ShowcaseTour.flag("tour-host")) {
+			new HostTour().run(ctx);
+			return;
+		}
+		if (ShowcaseTour.flag("tour-screens")) {
+			new GameScreensTour().run(ctx);
 			return;
 		}
 		if (ShowcaseTour.flag("tour-vk")) {
@@ -740,7 +749,7 @@ public class VisualTour implements FabricClientGameTest {
 			fillChecker(image, 0, 32, 16, 16, 0xFFB06BFF, 0xFFFF9A52);   // right pants
 			fillChecker(image, 0, 48, 16, 16, 0xFFB06BFF, 0xFFFF9A52);   // left pants
 			image.setPixel(40, 8, 0xFFFFFFFF); // marks the hat front's top-left texel
-			mc.getTextureManager().register(id, new net.minecraft.client.renderer.texture.DynamicTexture(() -> "kairo test skin", image));
+			new KairoTexture(() -> "kairo test skin", image).register(id);
 			dev.mordo.kairo.mods.Skins3D.testTexture = id;
 			mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
 		});
@@ -1736,7 +1745,7 @@ public class VisualTour implements FabricClientGameTest {
 		ctx.waitTicks(4);
 		// The keyboard's auto-repeat while B is held (these used to close the wheel).
 		for (int r = 0; r < 6; r++) {
-			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(new net.minecraft.client.input.KeyEvent(InputConstants.KEY_B, 0, 0)));
+			ctx.runOnClient(mc -> mc.gui.screen().keyPressed(Keys.event(InputConstants.KEY_B)));
 			ctx.waitTicks(1);
 		}
 		ctx.runOnClient(mc -> dev.mordo.kairo.Kairo.LOGGER.info("CHECK wheel open after repeats: {}", mc.gui.screen()));

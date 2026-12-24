@@ -4,9 +4,11 @@
 
 - **Minecraft 26.4 next to 26.3.** Every jar comes for both: `kairo-<version>.jar` for 26.3 and
   `kairo-mc26.4-<version>.jar` for 26.4, the same for Kairo Void and the three addons that come with Kairo.
-- For developers: `./gradlew build -Pmc=26.4`, versions in `versions/`, code for one Minecraft only in
-  `src/mc26.3` and `src/mc26.4`. Every build checks all mixins against that Minecraft without starting the game, and
-  fails if a jar's name and its Minecraft range disagree.
+- Kairo's settings, profiles and presets are the same on both, so a config can move between them.
+- For developers: `./gradlew build -Pmc=26.4`, versions in `versions/`. Classes that 26.4 only moved are swapped at
+  build time (`versions/26.4.renames`); what really works differently is behind small classes with the same methods in
+  `src/mc26.3` and `src/mc26.4` (package `port`, and a few mixins). Every build checks all mixins against that
+  Minecraft without starting the game, and fails if a jar's name and its Minecraft range disagree.
 
 ## 0.5.0
 

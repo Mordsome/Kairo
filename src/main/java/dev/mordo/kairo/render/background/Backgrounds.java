@@ -4,8 +4,8 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.MainMenuSettings;
 import dev.mordo.kairo.gui.FilePicker;
 import dev.mordo.kairo.gui.Toasts;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
@@ -46,7 +46,7 @@ public final class Backgrounds {
 
 	private static List<Entry> cached = List.of();
 	private static long lastScan;
-	private static final Map<String, @Nullable DynamicTexture> THUMBS = new HashMap<>();
+	private static final Map<String, @Nullable KairoTexture> THUMBS = new HashMap<>();
 	private static final Map<String, Boolean> THUMB_LOADING = new HashMap<>();
 
 	private Backgrounds() {
@@ -176,12 +176,12 @@ public final class Backgrounds {
 			}
 			int[] pixels = image == null ? null : cover(image);
 			mc.execute(() -> {
-				DynamicTexture texture = null;
+				KairoTexture texture = null;
 				if (pixels != null) {
 					com.mojang.blaze3d.platform.NativeImage img = new com.mojang.blaze3d.platform.NativeImage(THUMB_W, THUMB_H, false);
 					org.lwjgl.system.MemoryUtil.memIntBuffer(img.getPointer(), THUMB_W * THUMB_H).put(pixels);
-					texture = new DynamicTexture(() -> "Kairo background thumbnail", img);
-					mc.getTextureManager().register(thumbId(key), texture);
+					texture = new KairoTexture(() -> "Kairo background thumbnail", img);
+					texture.register(thumbId(key));
 				}
 				THUMBS.put(key, texture);
 			});
@@ -216,7 +216,7 @@ public final class Backgrounds {
 		Minecraft mc = Minecraft.getInstance();
 		for (String key : THUMBS.keySet()) {
 			if (THUMBS.get(key) != null) {
-				mc.getTextureManager().release(thumbId(key));
+				KairoTexture.release(thumbId(key));
 			}
 		}
 		THUMBS.clear();

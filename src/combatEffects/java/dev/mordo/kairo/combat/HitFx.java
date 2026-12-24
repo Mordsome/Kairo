@@ -7,6 +7,7 @@ import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.part.HitTracker;
 import dev.mordo.kairo.render.Visuals;
 import dev.mordo.kairo.render.WorldFx;
+import dev.mordo.kairo.port.Sounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -218,7 +219,7 @@ public final class HitFx implements HitTracker.Listener {
 					Vec3 d = randomDir().scale(0.3);
 					dev.mordo.kairo.render.LightParticles.add(level, blood, mid.x, mid.y, mid.z, d.x, Math.abs(d.y) + 0.1, d.z);
 				}
-				play(level, mid, SoundEvents.HONEY_BLOCK_BREAK, sound, 1f, 0.7f);
+				play(level, mid, Sounds.game("block.honey_block.break"), sound, 1f, 0.7f);
 			}
 			case VORTEX -> {
 				running.add(new Effect((lv, t) -> {
@@ -241,7 +242,7 @@ public final class HitFx implements HitTracker.Listener {
 					double z = at.z + RANDOM.nextGaussian() * 0.25;
 					dev.mordo.kairo.render.LightParticles.add(level, i % 3 == 0 ? shard : accentDust(1.5f + RANDOM.nextFloat()), x, y, z, d.x, Math.abs(d.y) * 0.6 + 0.05, d.z);
 				}
-				play(level, mid, SoundEvents.GLASS_BREAK, sound, 0.7f, 1.3f);
+				play(level, mid, Sounds.game("block.glass.break"), sound, 0.7f, 1.3f);
 			}
 			case IMPLODE -> {
 				// Everything is pulled into one point, then it bursts out with a ripple.

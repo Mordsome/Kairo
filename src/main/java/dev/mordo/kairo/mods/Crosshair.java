@@ -12,15 +12,15 @@ import dev.mordo.kairo.gui.Previewable;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.widgets.CustomWidgets;
 import dev.mordo.kairo.gui.widgets.PixelGrid;
+import dev.mordo.kairo.port.Gui;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.UiScale;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.AttackIndicatorStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.GameType;
@@ -104,11 +104,11 @@ public final class Crosshair extends Module implements Previewable {
 
 	@Override
 	public void init() {
-		HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
+		Hud.replace(VanillaHudElements.CROSSHAIR, vanilla -> (g, delta) -> {
 			if (shouldReplace()) {
 				render(g);
 			} else {
-				vanilla.extractRenderState(g, delta);
+				vanilla.draw(g, delta);
 			}
 		});
 	}
@@ -198,10 +198,10 @@ public final class Crosshair extends Module implements Previewable {
 				int y = (int) cy - 7 + 16;
 				int x = (int) cx - 8;
 				if (full) {
-					g.blitSprite(RenderPipelines.CROSSHAIR, INDICATOR_FULL, x, y, 16, 16);
+					g.blitSprite(Gui.CROSSHAIR, INDICATOR_FULL, x, y, 16, 16);
 				} else if (strength < 1) {
-					g.blitSprite(RenderPipelines.CROSSHAIR, INDICATOR_BACKGROUND, x, y, 16, 4);
-					g.blitSprite(RenderPipelines.CROSSHAIR, INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, (int) (strength * 17), 4);
+					g.blitSprite(Gui.CROSSHAIR, INDICATOR_BACKGROUND, x, y, 16, 4);
+					g.blitSprite(Gui.CROSSHAIR, INDICATOR_PROGRESS, 16, 4, 0, 0, x, y, (int) (strength * 17), 4);
 				}
 			}
 			case BAR -> {

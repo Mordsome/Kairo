@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.ModuleManager;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -62,7 +62,7 @@ public final class MediaHelper {
 	private static long retryAt;
 	private static boolean hookAdded;
 
-	private static @Nullable DynamicTexture coverTexture;
+	private static @Nullable KairoTexture coverTexture;
 	private static String coverLoaded = "";
 	private static boolean coverLoading;
 
@@ -282,14 +282,14 @@ public final class MediaHelper {
 				coverLoading = false;
 				coverLoaded = key;
 				if (coverTexture != null) {
-					Minecraft.getInstance().getTextureManager().release(COVER_ID);
+					KairoTexture.release(COVER_ID);
 					coverTexture = null;
 				}
 				if (pixels != null) {
 					NativeImage image = new NativeImage(128, 128, false);
 					org.lwjgl.system.MemoryUtil.memIntBuffer(image.getPointer(), 128 * 128).put(pixels);
-					coverTexture = new DynamicTexture(() -> "Kairo now playing cover", image);
-					Minecraft.getInstance().getTextureManager().register(COVER_ID, coverTexture);
+					coverTexture = new KairoTexture(() -> "Kairo now playing cover", image);
+					coverTexture.register(COVER_ID);
 				}
 			}));
 		}

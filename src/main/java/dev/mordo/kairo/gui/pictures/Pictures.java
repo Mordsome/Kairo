@@ -3,12 +3,12 @@ package dev.mordo.kairo.gui.pictures;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.Kairo;
+import dev.mordo.kairo.port.Gui;
 import dev.mordo.kairo.render.Colors;
+import dev.mordo.kairo.render.KairoTexture;
 import dev.mordo.kairo.render.Shapes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import org.jspecify.annotations.Nullable;
@@ -130,7 +130,7 @@ public final class Pictures {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
 		g.pose().scale(w / rw, h / rh);
-		g.blit(RenderPipelines.GUI_TEXTURED, texture.id(), 0, 0, 0, 0, rw, rh,
+		g.blit(Gui.TEXTURED, texture.id(), 0, 0, 0, 0, rw, rh,
 			texture.w(), texture.h(), texture.w(), texture.h(), ARGB.white(alpha));
 		g.pose().popMatrix();
 	}
@@ -187,7 +187,7 @@ public final class Pictures {
 				NativeImage image = new NativeImage(dw, dh, false);
 				org.lwjgl.system.MemoryUtil.memIntBuffer(image.getPointer(), dw * dh).put(done);
 				Identifier id = ClientInfo.id("picture/" + Integer.toHexString(variant.hashCode()));
-				Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Kairo picture " + key, image));
+				new KairoTexture(() -> "Kairo picture " + key, image).register(id);
 				READY.put(variant, new Texture(id, dw, dh));
 			});
 		});

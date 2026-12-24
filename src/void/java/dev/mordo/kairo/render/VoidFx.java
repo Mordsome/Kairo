@@ -17,6 +17,7 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.Edition;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MappableRingBuffer;
@@ -28,7 +29,6 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 import dev.mordo.kairo.animations.HandAnimations;
 
 /**
@@ -358,8 +358,8 @@ public final class VoidFx {
 				writeConfig(Std140Builder.intoBuffer(view.data()));
 			}
 		}
-		try (RenderPass renderPass = encoder.createRenderPass(() -> "Kairo void fx", output, Optional.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		try (RenderPass renderPass = Passes.open(encoder, () -> "Kairo void fx", output)) {
+			Passes.use(renderPass, pipeline);
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("InSampler", input, sampler);
 			if (buffer != null) {

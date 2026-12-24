@@ -2,13 +2,13 @@ package dev.mordo.kairo.gui;
 
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.ClientSettings;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Easing;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.jspecify.annotations.Nullable;
@@ -36,7 +36,7 @@ public final class Toasts {
 	}
 
 	public static void register() {
-		HudElementRegistry.addLast(ClientInfo.id("toasts"), (g, delta) -> {
+		Hud.addLast(ClientInfo.id("toasts"), (g, delta) -> {
 			if (!(Minecraft.getInstance().gui.screen() instanceof KairoScreen)) {
 				draw(g);
 			}

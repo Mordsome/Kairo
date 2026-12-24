@@ -1,8 +1,7 @@
 package dev.mordo.kairo.render;
 
 import dev.mordo.kairo.cosmetics.Geo;
-import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
+import dev.mordo.kairo.port.Pipelines;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 
@@ -18,7 +17,7 @@ public final class VoidGlow {
 
 	public static RenderType type() {
 		if (type == null) {
-			type = RenderType.create("kairo_void_glow", RenderSetup.builder(VoidPipelines.GLOW).setOitPipelines(RenderPipelines.OIT_ENTITY_EMISSIVE)
+			type = RenderType.create("kairo_void_glow", Pipelines.setup(VoidPipelines.GLOW, Pipelines.SeeThrough.ENTITY_LIGHT)
 				.withTexture("Sampler0", Geo.white()).useOverlay().sortOnUpload().createRenderSetup());
 		}
 		return type;

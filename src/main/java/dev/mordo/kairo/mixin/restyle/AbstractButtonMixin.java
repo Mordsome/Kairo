@@ -1,7 +1,9 @@
 package dev.mordo.kairo.mixin.restyle;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import dev.mordo.kairo.gui.ButtonFx;
 import dev.mordo.kairo.gui.VanillaStyle;
+import dev.mordo.kairo.port.Widgets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractButton;
@@ -30,14 +32,14 @@ abstract class AbstractButtonMixin {
 			return;
 		}
 		AbstractWidget self = (AbstractWidget) (Object) this;
-		VanillaStyle.button(g, self.getX(), self.getY(), self.getWidth(), self.getHeight(), self.active, self.isHoveredOrFocused(),
+		VanillaStyle.button(g, self.getX(), self.getY(), self.getWidth(), self.getHeight(), self.active, Widgets.highlighted(self),
 			self.getAlpha(), ButtonFx.state(this));
 		ci.cancel();
 	}
 
 	/** Intro fade and slide, and the Pop click effect, around the whole button (label included). */
 	@Inject(method = "extractWidgetRenderState", at = @At("HEAD"))
-	private void kairo$animateIn(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void kairo$animateIn(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
 		kairo$pushed = false;
 		if (!VanillaStyle.enabled()) {
 			return;
@@ -64,7 +66,7 @@ abstract class AbstractButtonMixin {
 	}
 
 	@Inject(method = "extractWidgetRenderState", at = @At("TAIL"))
-	private void kairo$animateInEnd(GuiGraphicsExtractor g, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void kairo$animateInEnd(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
 		dev.mordo.kairo.gui.Theme.clearSurface();
 		if (kairo$pushed) {
 			g.pose().popMatrix();

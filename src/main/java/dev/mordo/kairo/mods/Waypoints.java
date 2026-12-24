@@ -16,8 +16,8 @@ import dev.mordo.kairo.mods.waypoints.Waypoint;
 import dev.mordo.kairo.mods.waypoints.WaypointRenderer;
 import dev.mordo.kairo.mods.waypoints.WaypointSection;
 import dev.mordo.kairo.mods.waypoints.WaypointStore;
+import dev.mordo.kairo.port.Hud;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -73,7 +73,7 @@ public final class Waypoints extends Module implements SettingsList.HasSection {
 
 	@Override
 	public void init() {
-		HudElementRegistry.addLast(ClientInfo.id("waypoints"), (g, delta) -> {
+		Hud.addLast(ClientInfo.id("waypoints"), (g, delta) -> {
 			if (isEnabled() && !dev.mordo.kairo.core.PvpSettings.active(dev.mordo.kairo.core.PvpSettings.INSTANCE.hideWaypoints)) {
 				renderer.render(g);
 			}

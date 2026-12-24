@@ -17,11 +17,11 @@ import com.mojang.renderpearl.api.textures.GpuTextureView;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.GameVisuals;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -215,8 +215,8 @@ public final class ScreenFx {
 				writer.accept(Std140Builder.intoBuffer(view.data()));
 			}
 		}
-		try (RenderPass renderPass = encoder.createRenderPass(() -> "Kairo screen fx", output, Optional.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		try (RenderPass renderPass = Passes.open(encoder, () -> "Kairo screen fx", output)) {
+			Passes.use(renderPass, pipeline);
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("InSampler", input, sampler);
 			if (buffer != null) {

@@ -2,10 +2,10 @@ package dev.mordo.kairo.render.font;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import dev.mordo.kairo.port.GuiElement;
 import dev.mordo.kairo.render.KairoPipelines;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
@@ -13,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * A run of text in a client font, submitted to the GUI render state.
  * Each glyph's top-left is snapped to the physical pixel grid, so text at rest is pixel-exact.
  */
-final class TextElement implements GuiElementRenderState {
+final class TextElement implements GuiElement {
 	private final SizedFont font;
 	private final String text;
 	private final float x;
@@ -110,7 +110,7 @@ final class TextElement implements GuiElementRenderState {
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
+	public RenderPipeline drawnWith() {
 		return KairoPipelines.TEXT;
 	}
 

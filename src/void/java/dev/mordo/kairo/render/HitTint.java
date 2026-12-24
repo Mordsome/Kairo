@@ -3,9 +3,7 @@ package dev.mordo.kairo.render;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.core.Edition;
 import dev.mordo.kairo.core.VoidSettings;
-import dev.mordo.kairo.voidfx.mixin.OverlayTextureAccessor;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 
 /**
  * Kairo Void "Hit colour": repaints the red half of the entity overlay texture (what tints mobs and players when
@@ -24,18 +22,13 @@ public final class HitTint {
 		if (wanted == painted) {
 			return;
 		}
-		try {
-			DynamicTexture texture = ((OverlayTextureAccessor) mc.gameRenderer.overlayTexture()).kairo$texture();
-			NativeImage pixels = texture.getPixels();
-			if (pixels == null) {
-				return;
-			}
+		try (NativeImage pixels = new NativeImage(16, 8, false)) {
 			for (int y = 0; y < 8; y++) {
 				for (int x = 0; x < 16; x++) {
 					pixels.setPixel(x, y, wanted);
 				}
 			}
-			texture.upload();
+			KairoTexture.write(pixels, mc.gameRenderer.overlayTexture().getTextureView().texture(), 0, 0);
 			painted = wanted;
 		} catch (RuntimeException e) {
 			painted = wanted; // don't retry every tick

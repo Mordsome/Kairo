@@ -15,12 +15,12 @@ import dev.mordo.kairo.mods.Screenshots;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Easing;
+import dev.mordo.kairo.render.KairoTexture;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -74,7 +74,7 @@ public final class ScreenshotsPage extends PanelPage {
 	/** The picture open big, or null for the grid. */
 	private @Nullable File open;
 	private @Nullable Identifier full;
-	private @Nullable DynamicTexture fullTexture;
+	private @Nullable KairoTexture fullTexture;
 	private int fullW;
 	private int fullH;
 	private final Animation viewer = new Animation(0);
@@ -207,7 +207,7 @@ public final class ScreenshotsPage extends PanelPage {
 					NativeImage image = new NativeImage(THUMB_W, THUMB_H, false);
 					org.lwjgl.system.MemoryUtil.memIntBuffer(image.getPointer(), THUMB_W * THUMB_H).put(pixels);
 					Identifier id = ClientInfo.id("screenshot_thumb/" + Integer.toHexString(key.hashCode()));
-					Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "Kairo screenshot thumbnail", image));
+					new KairoTexture(() -> "Kairo screenshot thumbnail", image).register(id);
 					THUMBS.put(key, id);
 				}
 			});
@@ -310,12 +310,12 @@ public final class ScreenshotsPage extends PanelPage {
 				}
 				Identifier id = ClientInfo.id("screenshot_full");
 				if (fullTexture != null) {
-					Minecraft.getInstance().getTextureManager().release(id);
+					KairoTexture.release(id);
 				}
 				NativeImage image = new NativeImage(fw, fh, false);
 				org.lwjgl.system.MemoryUtil.memIntBuffer(image.getPointer(), fw * fh).put(pixels);
-				fullTexture = new DynamicTexture(() -> "Kairo screenshot", image);
-				Minecraft.getInstance().getTextureManager().register(id, fullTexture);
+				fullTexture = new KairoTexture(() -> "Kairo screenshot", image);
+				fullTexture.register(id);
 				full = id;
 				fullW = fw;
 				fullH = fh;

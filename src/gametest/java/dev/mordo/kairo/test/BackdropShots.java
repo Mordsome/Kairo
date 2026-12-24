@@ -14,7 +14,6 @@ import dev.mordo.kairo.render.background.Backgrounds;
 import dev.mordo.kairo.render.background.MenuBackground;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 import javax.imageio.ImageIO;
@@ -33,14 +32,14 @@ import java.util.List;
  */
 final class BackdropShots {
 	/** Nothing but the background. */
-	private static final class Bare extends Screen {
+	private static final class Bare extends dev.mordo.kairo.port.PortScreen {
 		Bare() {
 			super(Component.literal("background"));
 		}
 
 		@Override
-		public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-			extractPanorama(g, partialTick);
+		protected void drawScreen(GuiGraphicsExtractor g, float partialTick) {
+			drawPanorama(g, partialTick);
 		}
 	}
 

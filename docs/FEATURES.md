@@ -2,7 +2,7 @@
 
 Everything Kairo and Kairo Void can do, in detail. Back to the [README](../README.md).
 
-A visuals-focused client for **Minecraft Java 26.3** (Fabric): animated glass menus, HUD mods and PvP visual tweaks.
+A visuals-focused client for **Minecraft Java 26.3 and 26.4** (Fabric): animated glass menus, HUD mods and PvP visual tweaks.
 Visual and client-side only. No cheats, no automation, nothing extra sent to servers.
 
 By Mordsome.
@@ -541,11 +541,12 @@ For developers: the whole contract between Kairo, the addons and the launcher is
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) for 26.3.
+1. Install [Fabric Loader](https://fabricmc.net/use/) for your Minecraft (26.4 or 26.3).
 2. Put these in your `mods/` folder:
-   - [Fabric API](https://modrinth.com/mod/fabric-api) for 26.3
-   - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for 26.3 (required, installed separately)
-   - `kairo-<version>.jar` **or** `kairo-void-<version>.jar` from the [Releases](../../../releases) page (or
+   - [Fabric API](https://modrinth.com/mod/fabric-api) for your Minecraft
+   - [Sodium](https://modrinth.com/mod/sodium) 0.9.x for your Minecraft (required, installed separately)
+   - `kairo-<version>.jar` **or** `kairo-void-<version>.jar` for 26.3, `kairo-mc26.4-<version>.jar` **or**
+     `kairo-void-mc26.4-<version>.jar` for 26.4, from the [Releases](../../../releases) page (or
      `build/libs/` if you build it yourself). Not both.
 3. Launch, join a world, press **Right Shift**.
 
@@ -556,6 +557,7 @@ automatically (Loom 1.19 requires Gradle itself to run on Java 25; see `gradle/g
 
 ```bash
 ./gradlew build          # both jars in build/libs/ (kairo and kairo-void)
+./gradlew build -Pmc=26.4 --project-cache-dir .gradle/mc26.4   # the same for Minecraft 26.4, in build/mc26.4/libs/
 ./gradlew runClient      # dev client (with Sodium) in ./run
 ./gradlew runVoidClient  # the same, as Kairo Void
 ./gradlew runClientGameTest   # automated visual tour, screenshots in build/run/clientGameTest/screenshots

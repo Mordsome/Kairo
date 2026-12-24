@@ -5,6 +5,7 @@ import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import dev.mordo.kairo.mixin.ItemStackRenderStateAccessor;
 import dev.mordo.kairo.mixin.LayerRenderStateAccessor;
+import dev.mordo.kairo.port.Pipelines;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -41,7 +42,7 @@ public final class HeldOutline {
 	private static RenderType type(Identifier atlas) {
 		return TYPES.computeIfAbsent(atlas, id -> {
 			RenderPipeline pipeline = AnimationPipelines.ITEM_SILHOUETTE;
-			RenderSetup setup = RenderSetup.builder(pipeline).withTexture("Sampler0", id).createRenderSetup();
+			RenderSetup setup = Pipelines.setup(pipeline).withTexture("Sampler0", id).createRenderSetup();
 			return RenderType.create("kairo_item_silhouette", setup);
 		});
 	}

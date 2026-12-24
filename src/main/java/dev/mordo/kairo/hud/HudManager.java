@@ -5,10 +5,10 @@ import dev.mordo.kairo.core.Module;
 import dev.mordo.kairo.core.ModuleManager;
 import dev.mordo.kairo.core.PvpMode;
 import dev.mordo.kairo.gui.layout.LayoutScreen;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Easing;
 import dev.mordo.kairo.render.UiScale;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -35,7 +35,7 @@ public final class HudManager {
 		cps = ModuleManager.get(CpsHud.class);
 		// Normal and PvP layouts can differ: slide elements across instead of jumping.
 		PvpMode.addListener(active -> startGlide());
-		HudElementRegistry.addLast(ClientInfo.id("hud"), (g, delta) -> {
+		Hud.addLast(ClientInfo.id("hud"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			// The layout editor draws the elements itself (with outlines and dragging).
 			if (mc.player != null && !mc.gui.hud.isHidden() && !(mc.gui.screen() instanceof LayoutScreen)) {

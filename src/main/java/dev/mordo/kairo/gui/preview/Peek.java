@@ -61,7 +61,7 @@ public final class Peek {
 		long now = Util.getMillis();
 		var mc = net.minecraft.client.Minecraft.getInstance();
 		// Let go (even outside the window, where the release may never reach the menu): stop.
-		boolean buttonDown = mc.mouseHandler.isLeftPressed();
+		boolean buttonDown = dev.mordo.kairo.api.Pointer.down();
 		boolean holding = held && buttonDown && now - heldDrawnAt < 250;
 		if (!holding) {
 			held = false;

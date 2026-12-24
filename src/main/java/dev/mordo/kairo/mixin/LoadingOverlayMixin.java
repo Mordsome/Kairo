@@ -45,7 +45,7 @@ abstract class LoadingOverlayMixin {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"))
-	private void kairo$frameStart(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {
+	private void kairo$frameStart(CallbackInfo ci) {
 		kairo$logoDrawn = false;
 		kairo$lookDrew = false;
 	}

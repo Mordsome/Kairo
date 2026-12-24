@@ -10,17 +10,17 @@ import dev.mordo.kairo.gui.FilePicker;
 import dev.mordo.kairo.gui.Icon;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.Toasts;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Easing;
+import dev.mordo.kairo.render.KairoTexture;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.HoverEvent;
@@ -61,7 +61,7 @@ public final class Screenshots extends Module {
 	public final BooleanSetting autoCopy = add(new BooleanSetting("auto_copy", "Copy automatically", false)
 		.description("Every new screenshot goes straight to the clipboard"));
 
-	private @Nullable DynamicTexture preview;
+	private @Nullable KairoTexture preview;
 	private int previewW;
 	private int previewH;
 	private long previewStart;
@@ -74,7 +74,7 @@ public final class Screenshots extends Module {
 
 	@Override
 	public void init() {
-		HudElementRegistry.addLast(ClientInfo.id("screenshot_card"), (g, delta) -> drawPreview(g));
+		Hud.addLast(ClientInfo.id("screenshot_card"), (g, delta) -> drawPreview(g));
 	}
 
 	// ---- the chat message ----
@@ -256,8 +256,8 @@ public final class Screenshots extends Module {
 		if (preview != null) {
 			preview.close();
 		}
-		preview = new DynamicTexture(() -> "Kairo screenshot preview", image);
-		Minecraft.getInstance().getTextureManager().register(PREVIEW, preview);
+		preview = new KairoTexture(() -> "Kairo screenshot preview", image);
+		preview.register(PREVIEW);
 		previewW = w;
 		previewH = h;
 		previewName = name;

@@ -7,9 +7,10 @@ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import dev.mordo.kairo.core.ClientInfo;
+import dev.mordo.kairo.port.Pipelines;
+import dev.mordo.kairo.port.Pipelines.SeeThrough;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.oit.OitPipelineSet;
 
 /** Kairo Void's render pipelines. Compiled the first time an effect draws, so a switched-off effect never compiles one. */
 public final class VoidPipelines {
@@ -52,7 +53,7 @@ public final class VoidPipelines {
 		.build();
 
 	/** "Your look: Hologram": your own player in see-through light with scan lines (vanilla's entity vertex shader). */
-	public static final RenderPipeline HOLOGRAM = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+	public static final RenderPipeline HOLOGRAM = RenderPipeline.builder(Pipelines.ENTITY_LIGHT)
 		.withLocation(ClientInfo.id("pipeline/hologram"))
 		.withFragmentShader(ClientInfo.id("core/hologram"))
 		.withShaderDefine("NO_OVERLAY")
@@ -60,7 +61,7 @@ public final class VoidPipelines {
 		.build();
 
 	/** Plain light on both sides, over what's behind it (see VoidGlow). */
-	public static final RenderPipeline GLOW = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+	public static final RenderPipeline GLOW = RenderPipeline.builder(Pipelines.ENTITY_LIGHT)
 		.withLocation(ClientInfo.id("pipeline/void_glow"))
 		.withBindGroupLayout(BindGroupLayouts.SAMPLER1)
 		.withShaderDefine("NO_CARDINAL_LIGHTING")
@@ -71,7 +72,7 @@ public final class VoidPipelines {
 		.build();
 
 	/** Player trail "Afterimage": the same light, more solid and without scan lines. */
-	public static final RenderPipeline AFTERIMAGE = RenderPipeline.builder(RenderPipelines.ENTITY_EMISSIVE_SNIPPET)
+	public static final RenderPipeline AFTERIMAGE = RenderPipeline.builder(Pipelines.ENTITY_LIGHT)
 		.withLocation(ClientInfo.id("pipeline/afterimage"))
 		.withFragmentShader(ClientInfo.id("core/hologram"))
 		.withShaderDefine("NO_OVERLAY")
@@ -80,9 +81,9 @@ public final class VoidPipelines {
 		.build();
 
 	/** The same three with Improved Transparency: Minecraft stops with an error for a see-through type without these. */
-	public static final OitPipelineSet OIT_HOLOGRAM = OitPipelineSet.builder("kairo_hologram", hologram()).build();
-	public static final OitPipelineSet OIT_AFTERIMAGE = OitPipelineSet.builder("kairo_afterimage", hologram().withShaderDefine("AFTERIMAGE")).build();
-	public static final OitPipelineSet OIT_NETHER_PORTAL = OitPipelineSet.builder("kairo_nether_portal",
+	public static final SeeThrough OIT_HOLOGRAM = SeeThrough.of("kairo_hologram", hologram(), b -> { });
+	public static final SeeThrough OIT_AFTERIMAGE = SeeThrough.of("kairo_afterimage", hologram().withShaderDefine("AFTERIMAGE"), b -> { });
+	public static final SeeThrough OIT_NETHER_PORTAL = SeeThrough.of("kairo_nether_portal",
 		RenderPipeline.builder()
 			.withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
 			.withBindGroupLayout(BindGroupLayouts.FOG)
@@ -90,12 +91,11 @@ public final class VoidPipelines {
 			.withFragmentShader(ClientInfo.id("core/void_nether_portal"))
 			.withVertexBinding(0, com.mojang.blaze3d.vertex.DefaultVertexFormat.POSITION_TEX_COLOR)
 			.withPrimitiveTopology(PrimitiveTopology.QUADS)
-			.withCull(false))
-		.withAccumulateModifier(b -> b.withBindGroupLayout(BindGroupLayouts.GLOBALS)) // the other stages have it already
-		.build();
+			.withCull(false),
+		b -> b.withBindGroupLayout(BindGroupLayouts.GLOBALS)); // the other stages have it already
 
 	private static RenderPipeline.Builder hologram() {
-		return RenderPipeline.builder(RenderPipelines.OIT_ENTITY_SNIPPET)
+		return RenderPipeline.builder(Pipelines.SEE_THROUGH_ENTITY)
 			.withFragmentShader(ClientInfo.id("core/hologram"))
 			.withShaderDefine("EMISSIVE")
 			.withShaderDefine("NO_OVERLAY");
@@ -131,7 +131,7 @@ public final class VoidPipelines {
 		.withUniform("KairoClouds", UniformType.UNIFORM_BUFFER)
 		.build();
 
-	private static RenderPipeline.Builder clouds(String name, RenderPipeline.Snippet... base) {
+	static RenderPipeline.Builder clouds(String name, RenderPipeline.Snippet... base) {
 		return RenderPipeline.builder(base)
 			.withLocation(ClientInfo.id("pipeline/" + name))
 			.withVertexShader(ClientInfo.id("core/void_clouds"))
@@ -139,13 +139,9 @@ public final class VoidPipelines {
 			.withBindGroupLayout(CLOUD_STYLE);
 	}
 
-	/** Cloud styles, for Fancy and Fast clouds, and the same with Improved Transparency (its colour stage). */
-	public static final RenderPipeline CLOUDS = clouds("void_clouds", RenderPipelines.CLOUDS_SNIPPET).build();
-	public static final RenderPipeline FLAT_CLOUDS = clouds("void_flat_clouds", RenderPipelines.CLOUDS_SNIPPET).withCull(false).build();
-	public static final RenderPipeline OIT_CLOUDS = clouds("void_oit_clouds", RenderPipelines.OIT_CLOUDS_SNIPPET,
-		RenderPipelines.OIT_ACCUMULATE_SNIPPET).build();
-	public static final RenderPipeline OIT_FLAT_CLOUDS = clouds("void_oit_flat_clouds", RenderPipelines.OIT_CLOUDS_SNIPPET,
-		RenderPipelines.OIT_ACCUMULATE_SNIPPET).withCull(false).build();
+	/** Cloud styles, for Fancy and Fast clouds (see CloudPipelines). */
+	public static final RenderPipeline CLOUDS = clouds("void_clouds", Pipelines.CLOUDS).build();
+	public static final RenderPipeline FLAT_CLOUDS = clouds("void_flat_clouds", Pipelines.CLOUDS).withCull(false).build();
 
 	/** Portal glow: a vortex over a Nether portal (position, place in the portal, size and strength as the colour). */
 	public static final RenderPipeline NETHER_PORTAL = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)

@@ -73,12 +73,12 @@ public final class DeathLook {
 	}
 
 	/** Minecraft's own buttons, drawn our way: grey until they can be pressed. */
-	public static void buttons(GuiGraphicsExtractor g, List<Button> buttons, int mouseX, int mouseY) {
+	public static void buttons(GuiGraphicsExtractor g, List<Button> buttons, float mouseX, float mouseY) {
 		int col = color();
 		float a = shown(0.15f, 0.5f);
 		for (int i = 0; i < buttons.size(); i++) {
 			Button b = buttons.get(i);
-			if (!b.visible) {
+			if (!dev.mordo.kairo.port.Widgets.visible(b)) {
 				continue;
 			}
 			boolean lit = b.active && (b.isMouseOver(mouseX, mouseY) || b.isFocused());

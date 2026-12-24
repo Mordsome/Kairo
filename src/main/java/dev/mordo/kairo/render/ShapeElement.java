@@ -2,9 +2,9 @@ package dev.mordo.kairo.render;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import dev.mordo.kairo.port.GuiElement;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.TextureSetup;
-import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
 import org.joml.Matrix3x2fc;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  * </pre>
  * The quad is given in shape space (lx/ly) and transformed by the pose once, here, on submission.
  */
-final class ShapeElement implements GuiElementRenderState {
+final class ShapeElement implements GuiElement {
 	static final int RECT = 0;
 	static final int SECTOR = 1;
 	static final int SEGMENT = 2;
@@ -133,7 +133,7 @@ final class ShapeElement implements GuiElementRenderState {
 	}
 
 	@Override
-	public RenderPipeline pipeline() {
+	public RenderPipeline drawnWith() {
 		return pipeline;
 	}
 

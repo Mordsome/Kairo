@@ -5,11 +5,9 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.GameVisuals;
 import dev.mordo.kairo.core.GameVisuals.GlintColor;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
-import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -24,7 +22,7 @@ import dev.mordo.kairo.render.Visuals;
 public final class GlintTint {
 	private static final Identifier[] IDS = {ItemFeatureRenderer.ENCHANTED_GLINT_ITEM, ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR};
 	private static final @Nullable NativeImage[] ORIGINALS = new NativeImage[IDS.length];
-	private static final @Nullable DynamicTexture[] OURS = new DynamicTexture[IDS.length];
+	private static final @Nullable KairoTexture[] OURS = new KairoTexture[IDS.length];
 	private static int lastColor;
 	private static boolean failed;
 
@@ -36,11 +34,10 @@ public final class GlintTint {
 			return;
 		}
 		GlintColor mode = Visuals.live() ? GameVisuals.INSTANCE.glintColor.get() : GlintColor.VANILLA;
-		TextureManager textures = mc.getTextureManager();
 		if (mode == GlintColor.VANILLA) {
 			for (int i = 0; i < IDS.length; i++) {
 				if (OURS[i] != null) {
-					textures.release(IDS[i]); // the game reloads its own texture on next use
+					KairoTexture.release(IDS[i]); // the game reloads its own texture on next use
 					OURS[i] = null;
 				}
 			}
@@ -60,13 +57,13 @@ public final class GlintTint {
 						ORIGINALS[i] = NativeImage.read(in);
 					}
 				}
-				AbstractTexture current = textures.getTexture(IDS[i]);
+				Object current = KairoTexture.current(IDS[i]);
 				if (OURS[i] == null || current != OURS[i]) {
 					// First use, or a resource reload put the game's texture back.
 					NativeImage copy = new NativeImage(ORIGINALS[i].getWidth(), ORIGINALS[i].getHeight(), true);
 					copy.copyFrom(ORIGINALS[i]);
-					OURS[i] = new DynamicTexture(() -> "kairo glint", copy);
-					textures.register(IDS[i], OURS[i]);
+					OURS[i] = new KairoTexture(() -> "kairo glint", copy);
+					OURS[i].register(IDS[i]);
 					changed = true;
 				}
 				if (changed) {

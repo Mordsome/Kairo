@@ -23,19 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = FirstPersonHandsAndItemsRenderer.class, priority = 900)
 abstract class FirstPersonAnimationMixin {
-	/** Our attack animations replace vanilla's whack swing (the third swingArm call: crossbow, bundle, whack). */
-	@org.spongepowered.asm.mixin.injection.Redirect(method = "submitArmWithItem", at = @At(value = "INVOKE",
-		target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;swingArm(FLcom/mojang/blaze3d/vertex/PoseStack;ILnet/minecraft/world/entity/HumanoidArm;)V",
-		ordinal = 2))
-	private void kairo$swing(FirstPersonHandsAndItemsRenderer self, float animation, PoseStack poseStack, int invert, net.minecraft.world.entity.HumanoidArm arm) {
-		if (!HandAnimations.active()) {
-			((FirstPersonAnimationMixin) (Object) self).kairo$vanillaSwing(animation, poseStack, invert, arm);
-		}
-	}
-
-	@org.spongepowered.asm.mixin.gen.Invoker("swingArm")
-	abstract void kairo$vanillaSwing(float animation, PoseStack poseStack, int invert, net.minecraft.world.entity.HumanoidArm arm);
-
 	/** Our animation, right before the item is drawn (only in the plain holding branch: not using it, not spin-attacking). */
 	@Inject(method = "submitArmWithItem", at = @At(value = "INVOKE",
 		target = "Lnet/minecraft/client/renderer/item/ItemStackRenderState;submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;III)V",

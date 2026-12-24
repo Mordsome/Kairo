@@ -19,6 +19,10 @@
 		{
 			"config": "kairo.mixins.json",
 			"environment": "client"
+		},
+		{
+			"config": "kairo.mc.mixins.json",
+			"environment": "client"
 		}
 	],
 	"depends": {

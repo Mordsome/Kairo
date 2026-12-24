@@ -1,5 +1,6 @@
 package dev.mordo.kairo.mixin.restyle;
 
+import dev.mordo.kairo.port.Widgets;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -30,7 +31,7 @@ abstract class ClickOnReleaseMixin {
 			|| !dev.mordo.kairo.gui.VanillaStyle.enabled() || !dev.mordo.kairo.api.Addons.clickOnRelease()) {
 			return;
 		}
-		if (self.active && self.visible && self.isMouseOver(event.x(), event.y())) {
+		if (self.active && Widgets.visible(self) && self.isMouseOver(event.x(), event.y())) {
 			kairo$armed = self;
 			cir.setReturnValue(true); // taken (the screen focuses it and sends it the release), but not clicked yet
 		}
@@ -43,7 +44,7 @@ abstract class ClickOnReleaseMixin {
 			return;
 		}
 		kairo$armed = null;
-		if (self.active && self.visible && self.isMouseOver(event.x(), event.y())) {
+		if (self.active && Widgets.visible(self) && self.isMouseOver(event.x(), event.y())) {
 			self.playDownSound(Minecraft.getInstance().getSoundManager());
 			self.onClick(event, false);
 		}

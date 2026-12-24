@@ -1,0 +1,16 @@
+# Classes Minecraft 26.4 only moved or renamed: old name = new name. The build swaps them in a copy of the shared code
+# (build/mc26.4/ported), so src/ keeps 26.3's names. For anything that really works differently, use src/mc26.4 instead.
+# Drawing GUI images takes a GuiPipeline now (only in these mixins; elsewhere port/Gui.java hides it).
+com.mojang.renderpearl.api.pipeline.RenderPipeline=net.minecraft.client.gui.GuiPipeline in LoadingOverlayMixin,AbstractSliderButtonMixin,CheckboxMixin,EditBoxMixin,ScrollAreaMixin
+RenderPipeline=GuiPipeline in LoadingOverlayMixin,AbstractSliderButtonMixin,CheckboxMixin,EditBoxMixin,ScrollAreaMixin
+
+com.mojang.renderpearl.api.pipeline.RenderPipeline=com.mojang.blaze3d.pipeline.RenderPipeline
+com.mojang.renderpearl.api.vertex.VertexFormat=com.mojang.blaze3d.vertex.VertexFormat
+net.minecraft.client.renderer.RenderPipelines=net.minecraft.client.renderer.pipeline.RenderPipelines
+
+# Fabric's COLLECT_SUBMITS (the only level event Kairo listens to) hands out this one.
+net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext=net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext in OreOutline,VoidWorldFx
+LevelRenderContext=LevelSubmitContext in OreOutline,VoidWorldFx
+
+# The shader that covers the whole screen.
+core/screenquad=core/screentriangle

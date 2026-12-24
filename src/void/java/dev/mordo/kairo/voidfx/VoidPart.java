@@ -6,6 +6,7 @@ import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.part.HitTracker;
 import dev.mordo.kairo.part.KairoPart;
 import dev.mordo.kairo.part.PartHooks;
+import dev.mordo.kairo.port.Hud;
 import dev.mordo.kairo.render.Atmospheres;
 import dev.mordo.kairo.render.CrystalFx;
 import dev.mordo.kairo.render.DeathFx;
@@ -23,7 +24,6 @@ import dev.mordo.kairo.render.VoidNoir;
 import dev.mordo.kairo.render.VoidSky;
 import dev.mordo.kairo.render.VoidWorldFx;
 import dev.mordo.kairo.render.background.VoidPanorama;
-import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -87,7 +87,7 @@ public final class VoidPart implements KairoPart {
 		});
 		// Auras, glyphs, trails, hit impacts and the block overlay, drawn into the world.
 		LevelRenderEvents.COLLECT_SUBMITS.register(VoidWorldFx::submit);
-		HudElementRegistry.addLast(ClientInfo.id("kinetic_numbers"), (g, delta) -> KineticNumbers.draw(g));
-		HudElementRegistry.addLast(ClientInfo.id("constellation_names"), (g, delta) -> Constellations.draw(g));
+		Hud.addLast(ClientInfo.id("kinetic_numbers"), (g, delta) -> KineticNumbers.draw(g));
+		Hud.addLast(ClientInfo.id("constellation_names"), (g, delta) -> Constellations.draw(g));
 	}
 }

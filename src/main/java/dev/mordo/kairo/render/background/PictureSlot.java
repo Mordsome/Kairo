@@ -2,7 +2,7 @@ package dev.mordo.kairo.render.background;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.Kairo;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -30,7 +30,7 @@ final class PictureSlot {
 	private volatile boolean notReady;
 	/** How much a bright picture has to be darkened so white text on it stays readable. */
 	private volatile float readableDim;
-	private @Nullable DynamicTexture texture;
+	private @Nullable KairoTexture texture;
 	private int width = 1;
 	private int height = 1;
 	private long version = -1;
@@ -120,7 +120,7 @@ final class PictureSlot {
 			if (texture != null) {
 				texture.close();
 			}
-			texture = new DynamicTexture(() -> "Kairo backdrop picture", new NativeImage(w, h, false));
+			texture = new KairoTexture(() -> "Kairo backdrop picture", new NativeImage(w, h, false));
 			width = w;
 			height = h;
 		}
@@ -131,7 +131,7 @@ final class PictureSlot {
 		}
 	}
 
-	@Nullable DynamicTexture texture() {
+	@Nullable KairoTexture texture() {
 		return texture;
 	}
 

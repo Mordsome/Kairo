@@ -1,5 +1,6 @@
 package dev.mordo.kairo.gui;
 
+import dev.mordo.kairo.port.PortScreen;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  *     <li>The game keeps running behind (not a pause screen) and vanilla's background is skipped.</li>
  * </ul>
  */
-public abstract class KairoScreen extends Screen {
+public abstract class KairoScreen extends PortScreen {
 	/** GUI pixels per reference unit. */
 	protected float unit = 1;
 	/** Screen size in reference units. */
@@ -34,11 +35,6 @@ public abstract class KairoScreen extends Screen {
 	@Override
 	public boolean isPauseScreen() {
 		return false;
-	}
-
-	/** We draw our own backdrop, so skip vanilla's blur and gradient. */
-	@Override
-	public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
 	}
 
 	@Override
@@ -81,7 +77,7 @@ public abstract class KairoScreen extends Screen {
 	}
 
 	@Override
-	public final void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+	protected final void drawScreen(GuiGraphicsExtractor g, float partialTick) {
 		dev.mordo.kairo.gui.Theme.clearSurface();
 		updateUnit();
 		Minecraft mc = Minecraft.getInstance();
@@ -90,7 +86,7 @@ public abstract class KairoScreen extends Screen {
 		float my = (float) mc.mouseHandler.getScaledYPos(mc.getWindow()) / unit;
 		if (mc.level == null && drawsPanorama()) {
 			// No world behind us (main menu and friends): the vanilla panorama is the backdrop, and what the blur sees.
-			extractPanorama(g, partialTick);
+			drawPanorama(g, partialTick);
 		}
 		drawBackground(g, partialTick);
 		RefSpace.push(g, unit);

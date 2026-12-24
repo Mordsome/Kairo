@@ -41,7 +41,7 @@ public class HudSlice implements Previewable {
 
 	/** Draws what this slice shows, in GUI pixels (the screen's own coordinates). */
 	protected void drawSlice(GuiGraphicsExtractor g, Minecraft mc) {
-		mc.gui.hud.extractRenderState(g, mc.getDeltaTracker());
+		dev.mordo.kairo.port.Gui.hud(g);
 	}
 
 	@Override

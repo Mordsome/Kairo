@@ -7,13 +7,13 @@ import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.menu.RingSection;
 import dev.mordo.kairo.hud.HudElement;
 import dev.mordo.kairo.hud.HudManager;
+import dev.mordo.kairo.port.Gui;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.GlobalFade;
 import dev.mordo.kairo.render.Shapes;
 import dev.mordo.kairo.render.font.Fonts;
 import dev.mordo.kairo.render.font.Typeface;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ARGB;
@@ -52,7 +52,7 @@ public final class KairoIntro implements Intro {
 		cues.add(new Cue(1.7f, SoundEvents.BEACON_ACTIVATE, 1f, 0.75f));
 		for (int i = 0; i < SIX.length; i++) {
 			// One step higher each time (a whole tone).
-			cues.add(new Cue(lock(i), SoundEvents.AMETHYST_BLOCK_HIT, 0.75f * (float) Math.pow(2, i * 2 / 12.0), 0.9f));
+			cues.add(new Cue(lock(i), dev.mordo.kairo.port.Sounds.game("block.amethyst_block.hit"), 0.75f * (float) Math.pow(2, i * 2 / 12.0), 0.9f));
 		}
 		cues.add(new Cue(6.6f, SoundEvents.GENERIC_EXPLODE.value(), 0.5f, 0.3f));
 		cues.add(new Cue(7.6f, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.85f, 0.9f));
@@ -282,8 +282,8 @@ public final class KairoIntro implements Intro {
 				int hx = g.guiWidth() / 2 - 91;
 				int hy = g.guiHeight() - 22;
 				int color = ARGB.white(k * dim);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, hx, hy, 182, 22, color);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR_SELECTION, hx - 1, hy - 1, 24, 23, color);
+				g.blitSprite(Gui.TEXTURED, HOTBAR, hx, hy, 182, 22, color);
+				g.blitSprite(Gui.TEXTURED, HOTBAR_SELECTION, hx - 1, hy - 1, 24, 23, color);
 			}
 		} finally {
 			GlobalFade.value = 1;

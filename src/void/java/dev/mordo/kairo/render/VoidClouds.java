@@ -15,7 +15,6 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.core.VoidSettings.CloudStyle;
 import net.minecraft.client.renderer.MappableRingBuffer;
-import net.minecraft.client.renderer.RenderPipelines;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -76,25 +75,13 @@ public final class VoidClouds {
 		if (!ready || !wanted()) {
 			return vanilla;
 		}
-		if (vanilla == RenderPipelines.CLOUDS) {
-			return VoidPipelines.CLOUDS;
-		}
-		if (vanilla == RenderPipelines.FLAT_CLOUDS) {
-			return VoidPipelines.FLAT_CLOUDS;
-		}
-		if (vanilla == RenderPipelines.OIT_CLOUDS.accumulatePipeline()) {
-			return VoidPipelines.OIT_CLOUDS;
-		}
-		if (vanilla == RenderPipelines.OIT_FLAT_CLOUDS.accumulatePipeline()) {
-			return VoidPipelines.OIT_FLAT_CLOUDS;
-		}
-		return vanilla;
+		RenderPipeline styled = CloudPipelines.styled(vanilla);
+		return styled != null ? styled : vanilla;
 	}
 
 	/** Binds what our pipelines need on top of Minecraft's. */
 	public static void bind(RenderPass pass, RenderPipeline pipeline) {
-		if (pipeline == VoidPipelines.CLOUDS || pipeline == VoidPipelines.FLAT_CLOUDS || pipeline == VoidPipelines.OIT_CLOUDS
-			|| pipeline == VoidPipelines.OIT_FLAT_CLOUDS) {
+		if (CloudPipelines.isOurs(pipeline)) {
 			pass.setUniform("CloudMap", mapView, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
 			pass.setUniform("KairoClouds", config.currentBuffer());
 		}
@@ -114,7 +101,7 @@ public final class VoidClouds {
 					image.setPixel(x, z, cells[x + z * width] != 0 ? 0xFFFFFFFF : 0xFF000000);
 				}
 			}
-			device.createCommandEncoder().writeToTexture(map, image);
+			KairoTexture.write(image, map, 0, 0);
 		}
 		mapView = device.createTextureView(map);
 		mapCells = cells;

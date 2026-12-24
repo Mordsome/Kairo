@@ -246,9 +246,7 @@ public final class ButtonFx {
 	public static float[] cursorGui() {
 		Minecraft mc = Minecraft.getInstance();
 		var window = mc.getWindow();
-		double sx = mc.mouseHandler.xpos() * window.getGuiScaledWidth() / Math.max(1, window.getScreenWidth());
-		double sy = mc.mouseHandler.ypos() * window.getGuiScaledHeight() / Math.max(1, window.getScreenHeight());
-		return new float[]{(float) sx, (float) sy};
+		return new float[]{(float) mc.mouseHandler.getScaledXPos(window), (float) mc.mouseHandler.getScaledYPos(window)};
 	}
 
 }

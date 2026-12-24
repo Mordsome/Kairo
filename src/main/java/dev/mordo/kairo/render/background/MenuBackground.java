@@ -15,11 +15,12 @@ import dev.mordo.kairo.core.MainMenuSettings;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.Toasts;
 import dev.mordo.kairo.mods.totem.TotemPack;
+import dev.mordo.kairo.port.Passes;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.KairoPipelines;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -33,7 +34,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Locale;
-import java.util.Optional;
 
 /**
  * The menu background when there's no world: Minecraft's panorama (vanilla), a still image, an animated GIF,
@@ -49,7 +49,7 @@ public final class MenuBackground {
 	private static String loaded = "";
 	/** The player's own panorama that is in the resource pack now (empty: Minecraft's; null: not looked yet). */
 	private static @Nullable String loadedCube;
-	private static @Nullable DynamicTexture texture;
+	private static @Nullable KairoTexture texture;
 	private static int texW;
 	private static int texH;
 	private static @Nullable GifPlayer gif;
@@ -206,7 +206,7 @@ public final class MenuBackground {
 			if (texture != null) {
 				texture.close();
 			}
-			texture = new DynamicTexture(() -> "Kairo menu background", new NativeImage(w, h, false));
+			texture = new KairoTexture(() -> "Kairo menu background", new NativeImage(w, h, false));
 			texW = w;
 			texH = h;
 		}
@@ -371,8 +371,8 @@ public final class MenuBackground {
 				.putVec4(dark, 0, 0, 0);
 		}
 		var encoder = RenderSystem.getDevice().createCommandEncoder();
-		try (RenderPass pass = encoder.createRenderPass(() -> "Kairo menu background", target, Optional.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.BACKGROUND));
+		try (RenderPass pass = Passes.open(encoder, () -> "Kairo menu background", target)) {
+			Passes.use(pass, KairoPipelines.BACKGROUND);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("InSampler", picture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR));
 			pass.setUniform("BackgroundConfig", buffer);

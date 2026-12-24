@@ -4,10 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.mordo.kairo.core.ClientInfo;
-import net.minecraft.client.Minecraft;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.joml.Vector3f;
 
@@ -44,7 +43,7 @@ public final class Geo {
 					image.setPixel(x, y, 0xFFFFFFFF);
 				}
 			}
-			Minecraft.getInstance().getTextureManager().register(WHITE, new DynamicTexture(() -> "kairo cosmetics white", image));
+			new KairoTexture(() -> "kairo cosmetics white", image).register(WHITE);
 			whiteReady = true;
 		}
 		return RenderTypes.entityTranslucentCull(WHITE);

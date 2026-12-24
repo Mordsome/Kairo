@@ -143,7 +143,6 @@ public final class LookPack {
 	private static boolean upload(Minecraft mc, Map<String, Image> images) {
 		try {
 			net.minecraft.client.renderer.texture.TextureAtlas atlas = mc.getAtlasManager().getAtlasOrThrow(net.minecraft.data.AtlasIds.GUI);
-			com.mojang.renderpearl.api.commands.CommandEncoder encoder = com.mojang.blaze3d.systems.RenderSystem.getDevice().createCommandEncoder();
 			String spritePrefix = "textures/gui/sprites/";
 			for (Map.Entry<String, Image> entry : images.entrySet()) {
 				String path = entry.getKey();
@@ -161,14 +160,14 @@ public final class LookPack {
 						if (!sprite.contents().name().equals(id) || sprite.contents().width() != image.width() || sprite.contents().height() != image.height()) {
 							return false; // not in the atlas as it is on disk (animated, say): reload instead
 						}
-						encoder.writeToTexture(atlas.getTexture(), pixels, 0, 0, sprite.getX(), sprite.getY());
+						dev.mordo.kairo.render.KairoTexture.write(pixels, dev.mordo.kairo.render.KairoTexture.gpu(atlas), sprite.getX(), sprite.getY());
 					} else {
-						net.minecraft.client.renderer.texture.AbstractTexture texture = mc.getTextureManager().getTexture(
+						com.mojang.renderpearl.api.textures.GpuTexture texture = dev.mordo.kairo.render.KairoTexture.gpu(
 							net.minecraft.resources.Identifier.withDefaultNamespace(path));
-						if (texture.getTexture().getWidth(0) != image.width() || texture.getTexture().getHeight(0) != image.height()) {
+						if (texture.getWidth(0) != image.width() || texture.getHeight(0) != image.height()) {
 							return false;
 						}
-						encoder.writeToTexture(texture.getTexture(), pixels, 0, 0, 0, 0);
+						dev.mordo.kairo.render.KairoTexture.write(pixels, texture, 0, 0);
 					}
 				}
 			}

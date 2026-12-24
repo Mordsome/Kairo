@@ -187,7 +187,7 @@ public final class KairoPipelines {
 	/** Compiles every pipeline now (call once resources are loaded). Failures are logged by the cache. */
 	public static void warmUp() {
 		for (RenderPipeline pipeline : new RenderPipeline[]{SHAPE, GLASS, IMAGE, TEXT, KAWASE_DOWN, KAWASE_UP, BACKGROUND, FX_COPY, FX_GRADE, FX_BLEND, BLOOM_PREFILTER, BLOOM_ADD}) {
-			com.mojang.blaze3d.systems.RenderSystem.getCompiledPipeline(pipeline);
+			dev.mordo.kairo.port.Passes.warmUp(pipeline);
 		}
 	}
 }

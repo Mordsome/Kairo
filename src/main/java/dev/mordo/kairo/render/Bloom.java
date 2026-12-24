@@ -13,10 +13,10 @@ import com.mojang.renderpearl.api.textures.FilterMode;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
+import dev.mordo.kairo.port.Passes;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * Bloom (Visuals → Bloom): the bright parts of the frame (sky, fire, lava, torches, glowing effects) are picked out,
@@ -65,8 +65,8 @@ final class Bloom {
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
 			Std140Builder.intoBuffer(view.data()).putVec4(strength * 3.2f, 0, 0, 0);
 		}
-		try (RenderPass renderPass = encoder.createRenderPass(() -> "Kairo bloom add", main, Optional.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(KairoPipelines.BLOOM_ADD));
+		try (RenderPass renderPass = Passes.open(encoder, () -> "Kairo bloom add", main)) {
+			Passes.use(renderPass, KairoPipelines.BLOOM_ADD);
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("InSampler", from.view(), linear);
 			renderPass.setUniform("BlendConfig", buffer);
@@ -82,8 +82,8 @@ final class Bloom {
 		try (GpuBufferSlice.MappedView view = buffer.map(false, true)) {
 			Std140Builder.intoBuffer(view.data()).putVec2(0.5f / inW, 0.5f / inH).putFloat(offset);
 		}
-		try (RenderPass renderPass = encoder.createRenderPass(() -> "Kairo bloom", output.view(), Optional.empty())) {
-			renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		try (RenderPass renderPass = Passes.open(encoder, () -> "Kairo bloom", output.view())) {
+			Passes.use(renderPass, pipeline);
 			RenderSystem.bindDefaultUniforms(renderPass);
 			renderPass.setUniform("InSampler", input, sampler);
 			renderPass.setUniform("BlurConfig", buffer);

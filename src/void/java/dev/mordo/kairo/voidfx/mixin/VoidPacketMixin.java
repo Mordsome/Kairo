@@ -2,6 +2,7 @@ package dev.mordo.kairo.voidfx.mixin;
 
 import dev.mordo.kairo.render.TeleportFx;
 import dev.mordo.kairo.render.XpGlow;
+import dev.mordo.kairo.port.Game;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -24,8 +25,8 @@ abstract class VoidPacketMixin {
 		target = "Lnet/minecraft/client/multiplayer/ClientLevel;getEntity(I)Lnet/minecraft/world/entity/Entity;"))
 	private void kairo$collect(ClientboundTakeItemEntityPacket packet, CallbackInfo ci) {
 		Minecraft mc = Minecraft.getInstance();
-		if (mc.player != null && mc.level != null && packet.getPlayerId() == mc.player.getId()) {
-			XpGlow.collected(mc.level.getEntity(packet.getItemId()));
+		if (mc.player != null && mc.level != null && Game.collector(packet) == mc.player.getId()) {
+			XpGlow.collected(mc.level.getEntity(Game.collected(packet)));
 		}
 	}
 

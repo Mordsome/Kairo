@@ -8,8 +8,13 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
   `gametest`.
 - Build: `./gradlew build` (jars in `build/libs`, parts in `build/libs/parts`) for Minecraft 26.3;
   `./gradlew build -Pmc=26.4` for 26.4 (the same folders inside `build/mc26.4`). `-Pmc=26.4` works with every task.
+  Add `--project-cache-dir .gradle/mc26.4` to it: without that, building one version throws away the other one's
+  compiled classes (never its jars), which also breaks a game that is running from them.
 - Minecraft versions: `versions/<line>.properties` says what each is built with. Shared code stays in `src/<source set>`;
   only a class that really differs moves out of it into `src/mc26.3/<source set>/java` and `src/mc26.4/<source set>/java`.
+  `versions/26.4.renames` swaps names 26.4 only moved, in a copy of the code (`old=new`, or `old=new in ClassA,ClassB`);
+  the classes in package `port` have the same methods for both and hide what works differently, so use those
+  (`port.Hud`, `Passes`, `Gui`, `Widgets`, `Sounds`, `Pipelines`, `PortScreen`, `Targets`, …) instead of the game's.
   `MixinCheckTest` (part of every build) checks every mixin against that Minecraft without starting the game, and
   `checkJarNames` fails the build if a jar's name and its Minecraft range disagree.
 - Run: `./gradlew runClient` (Kairo), `./gradlew runVoidClient` (Kairo Void); `-Pparts=animations,combat-effects` and
@@ -21,6 +26,9 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
 - The first start (`gui/welcome`): `FirstStart` runs "Before we start", the intro (`Intro`: `KairoIntro`, Void's
   `VoidIntro` via `EditionStyle.intro()`) and `SetupScreen`. Intros use Minecraft's own sounds only. Nothing may make
   an `ItemStack` before the first world (check `PreviewRenderer.itemsReady()`).
+- More flags: `build/tour-screens` opens every container and most of Minecraft's own pages in Kairo's look (run it on
+  each version); `build/tour-host` opens a world on port 25599 for a second game to join. Both versions save their
+  screenshots in the same folder, and each run empties it: copy them out to compare.
 - Pictures: every choice (presets, atmospheres, skies, filters, styles, menus, HUD presets) shows a real in-game
   picture, shot by the picture test in one fixed scene: `./gradlew runClientGameTest -Ppictures
   -Pparts=animations,combat-effects`, then `./gradlew runClientGameTest -Ppictures -Pvoid`. Run both before every

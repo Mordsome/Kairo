@@ -1,7 +1,6 @@
 package dev.mordo.kairo.mixin;
 
 import dev.mordo.kairo.render.background.MenuBackground;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -12,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 abstract class ScreenPanoramaMixin {
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
-	private void kairo$customBackground(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
+	private void kairo$customBackground(CallbackInfo ci) {
 		if (MenuBackground.replacesPanorama()) {
 			MenuBackground.request();
 			ci.cancel();

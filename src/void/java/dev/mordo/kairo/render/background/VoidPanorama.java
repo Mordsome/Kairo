@@ -11,13 +11,13 @@ import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.Edition;
 import dev.mordo.kairo.core.MainMenuSettings;
 import dev.mordo.kairo.gui.Theme;
+import dev.mordo.kairo.port.Passes;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.KairoPipelines;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Optional;
 
 /**
  * Kairo Void's menu background instead of Minecraft's panorama (when no image or GIF is picked): a drawn space scene
@@ -65,8 +65,8 @@ public final class VoidPanorama {
 						Animation.reduceMotion() ? 0.15f : 1)
 					.putVec4(((accent >> 16) & 0xFF) / 255f, ((accent >> 8) & 0xFF) / 255f, (accent & 0xFF) / 255f, 1);
 			}
-			try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Kairo void panorama", target, Optional.empty())) {
-				pass.setPipeline(RenderSystem.getCompiledPipeline(dev.mordo.kairo.render.VoidPipelines.VOID_PANORAMA));
+			try (RenderPass pass = Passes.open(() -> "Kairo void panorama", target)) {
+				Passes.use(pass, dev.mordo.kairo.render.VoidPipelines.VOID_PANORAMA);
 				RenderSystem.bindDefaultUniforms(pass);
 				pass.setUniform("PanoramaConfig", buffer);
 				pass.draw(3, 1, 0, 0);

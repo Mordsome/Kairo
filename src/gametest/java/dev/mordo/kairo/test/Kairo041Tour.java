@@ -14,7 +14,6 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
@@ -79,13 +78,13 @@ final class Kairo041Tour {
 	}
 
 	/** Liquid glass samples over the world: panels, a lit button, a held (stretched) one and ring segments. */
-	static final class GlassScreen extends Screen {
+	static final class GlassScreen extends dev.mordo.kairo.port.PortScreen {
 		GlassScreen() {
 			super(Component.literal("Liquid glass"));
 		}
 
 		@Override
-		public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float a) {
+		protected void drawScreen(GuiGraphicsExtractor g, float a) {
 			int w = g.guiWidth();
 			int h = g.guiHeight();
 			float lx = Pointer.x();

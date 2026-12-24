@@ -6,7 +6,6 @@ import dev.mordo.kairo.core.VoidSettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -128,8 +127,8 @@ public final class PortalGlow {
 
 	private static RenderType type() {
 		if (type == null) {
-			type = RenderType.create("kairo_nether_portal", RenderSetup.builder(VoidPipelines.NETHER_PORTAL)
-				.setOitPipelines(VoidPipelines.OIT_NETHER_PORTAL).createRenderSetup());
+			type = RenderType.create("kairo_nether_portal", dev.mordo.kairo.port.Pipelines.setup(VoidPipelines.NETHER_PORTAL,
+				VoidPipelines.OIT_NETHER_PORTAL).createRenderSetup());
 		}
 		return type;
 	}
@@ -180,7 +179,7 @@ public final class PortalGlow {
 	 */
 	public static void end(java.util.Set<Direction> faces, BlockPos at, float low, float high, PoseStack poseStack, SubmitNodeCollector collector) {
 		if (endType == null) {
-			endType = RenderType.create("kairo_end_portal", RenderSetup.builder(VoidPipelines.END_PORTAL).createRenderSetup());
+			endType = RenderType.create("kairo_end_portal", dev.mordo.kairo.port.Pipelines.setup(VoidPipelines.END_PORTAL).createRenderSetup());
 		}
 		float strength = VoidSettings.INSTANCE.portalStrength.floatValue();
 		float speed = VoidComfort.still() ? 0.35f : 1;

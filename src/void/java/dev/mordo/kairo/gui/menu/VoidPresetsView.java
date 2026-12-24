@@ -859,7 +859,7 @@ final class VoidPresetsView {
 		protected void draw(GuiGraphicsExtractor g, float mx, float my, float fade) {
 			boolean down = yours != null;
 			if (down) {
-				if (!Minecraft.getInstance().mouseHandler.isLeftPressed() && !Peek.testHold) {
+				if (!dev.mordo.kairo.api.Pointer.down() && !Peek.testHold) {
 					end();
 				} else {
 					Peek.buttonDrawn();

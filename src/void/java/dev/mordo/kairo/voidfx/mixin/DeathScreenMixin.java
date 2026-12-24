@@ -1,7 +1,10 @@
 package dev.mordo.kairo.voidfx.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
+import dev.mordo.kairo.api.Pointer;
 import dev.mordo.kairo.gui.DeathLook;
 import dev.mordo.kairo.render.DeathFx;
+import dev.mordo.kairo.port.Widgets;
 import net.minecraft.client.gui.ActiveTextCollector;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.TextAlignment;
@@ -52,7 +55,7 @@ abstract class DeathScreenMixin extends Screen {
 	}
 
 	@Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-	private void kairo$background(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial, CallbackInfo ci) {
+	private void kairo$background(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
 		if (DeathLook.on()) {
 			DeathLook.background(g, width, height);
 			ci.cancel();
@@ -60,7 +63,7 @@ abstract class DeathScreenMixin extends Screen {
 	}
 
 	@Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
-	private void kairo$look(GuiGraphicsExtractor g, int mouseX, int mouseY, float partial, CallbackInfo ci) {
+	private void kairo$look(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
 		// A draft chat report puts a mark on the Title screen button: leave that one to Minecraft.
 		if (!DeathLook.on() || minecraft.getReportingContext().hasDraftReport()) {
 			return;
@@ -72,11 +75,11 @@ abstract class DeathScreenMixin extends Screen {
 			text.accept(TextAlignment.CENTER, width / 2, 85, causeOfDeath);
 		}
 		text.accept(TextAlignment.CENTER, width / 2, 100, deathScore);
-		DeathLook.buttons(g, exitButtons, mouseX, mouseY);
+		DeathLook.buttons(g, exitButtons, Pointer.x(), Pointer.y());
 		for (var child : children()) {
 			// Anything another mod added keeps its own look.
 			if (child instanceof net.minecraft.client.gui.components.Renderable extra && !(child instanceof Button b && exitButtons.contains(b))) {
-				extra.extractRenderState(g, mouseX, mouseY, partial);
+				Widgets.draw(g, extra);
 			}
 		}
 	}

@@ -2,9 +2,8 @@ package dev.mordo.kairo.mods.skins;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.Kairo;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.AbstractTexture;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -71,7 +70,8 @@ public final class SkinVoxels {
 		if (cached != null) {
 			return cached;
 		}
-		NativeImage image = pixels(texture, source);
+		NativeImage kept = KairoTexture.pixels(texture, source);
+		NativeImage image = kept != null ? kept : pixels(texture);
 		if (image == null) {
 			return null;
 		}
@@ -86,21 +86,17 @@ public final class SkinVoxels {
 			CACHE.put(key, meshes);
 			return meshes;
 		} finally {
-			if (!(source instanceof DynamicTexture)) {
+			if (kept == null) {
 				image.close();
 			}
 		}
 	}
 
 	private static @Nullable Object currentSource(Identifier texture) {
-		AbstractTexture tex = Minecraft.getInstance().getTextureManager().getTexture(texture);
-		return tex;
+		return KairoTexture.current(texture);
 	}
 
-	private static @Nullable NativeImage pixels(Identifier texture, Object source) {
-		if (source instanceof DynamicTexture dynamic) {
-			return dynamic.getPixels();
-		}
+	private static @Nullable NativeImage pixels(Identifier texture) {
 		// Built-in skins (Steve, Alex...) come straight from the resources.
 		try {
 			Optional<net.minecraft.server.packs.resources.Resource> resource = Minecraft.getInstance().getResourceManager().getResource(texture);

@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.NativeImage;
 import dev.mordo.kairo.Kairo;
 import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.render.Colors;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -62,7 +62,7 @@ public final class Capes {
 
 	private static @Nullable String currentKey;
 	private static @Nullable Identifier current;
-	private static @Nullable DynamicTexture currentTexture;
+	private static @Nullable KairoTexture currentTexture;
 	private static @Nullable Design currentDesign;
 	private static int currentC1;
 	private static int currentC2;
@@ -126,10 +126,10 @@ public final class Capes {
 		Identifier id = ClientInfo.id("cosmetics/cape_" + (++generation));
 		Minecraft mc = Minecraft.getInstance();
 		if (current != null) {
-			mc.getTextureManager().release(current);
+			KairoTexture.release(current);
 		}
-		DynamicTexture texture = new DynamicTexture(() -> "kairo cape", image);
-		mc.getTextureManager().register(id, texture);
+		KairoTexture texture = new KairoTexture(() -> "kairo cape", image);
+		texture.register(id);
 		currentKey = key;
 		current = id;
 		currentTexture = texture;
@@ -169,7 +169,7 @@ public final class Capes {
 	}
 
 	private static final java.util.Map<String, Identifier> PREVIEWS = new java.util.HashMap<>();
-	private static final java.util.Map<String, DynamicTexture> PREVIEW_TEXTURES = new java.util.HashMap<>();
+	private static final java.util.Map<String, KairoTexture> PREVIEW_TEXTURES = new java.util.HashMap<>();
 	private static final java.util.Map<String, Long> PREVIEW_FRAMES = new java.util.HashMap<>();
 
 	private static final java.util.Map<String, Integer> PREVIEW_COLORS = new java.util.HashMap<>();
@@ -179,7 +179,7 @@ public final class Capes {
 		String key = choice;
 		if (PREVIEWS.containsKey(key)) {
 			Identifier cached = PREVIEWS.get(key);
-			DynamicTexture live = PREVIEW_TEXTURES.get(key);
+			KairoTexture live = PREVIEW_TEXTURES.get(key);
 			Design design = design(choice);
 			int colors = color1 * 31 + color2;
 			boolean recolor = !Integer.valueOf(colors).equals(PREVIEW_COLORS.get(key));
@@ -200,7 +200,7 @@ public final class Capes {
 		if (PREVIEWS.size() > 64) {
 			for (Identifier old : PREVIEWS.values()) {
 				if (old != null) {
-					Minecraft.getInstance().getTextureManager().release(old);
+					KairoTexture.release(old);
 				}
 			}
 			PREVIEWS.clear();
@@ -212,8 +212,8 @@ public final class Capes {
 		Identifier id = null;
 		if (image != null) {
 			id = ClientInfo.id("cosmetics/cape_preview_" + (++generation));
-			DynamicTexture texture = new DynamicTexture(() -> "kairo cape preview", image);
-			Minecraft.getInstance().getTextureManager().register(id, texture);
+			KairoTexture texture = new KairoTexture(() -> "kairo cape preview", image);
+			texture.register(id);
 			PREVIEW_TEXTURES.put(key, texture);
 			PREVIEW_COLORS.put(key, color1 * 31 + color2);
 		}

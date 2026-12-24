@@ -10,7 +10,6 @@ import dev.mordo.kairo.core.ClientInfo;
 import dev.mordo.kairo.core.VoidSettings;
 import dev.mordo.kairo.gui.FilePicker;
 import dev.mordo.kairo.gui.Toasts;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.Nullable;
 import org.lwjgl.system.MemoryUtil;
@@ -36,8 +35,8 @@ public final class SkyImage {
 	private static final int MAX_H = 2048;
 
 	private static String loaded = "";
-	private static @Nullable DynamicTexture texture;
-	private static @Nullable DynamicTexture blank;
+	private static @Nullable KairoTexture texture;
+	private static @Nullable KairoTexture blank;
 	private static volatile int @Nullable [] pending;
 	private static volatile int pendingW;
 	private static volatile int pendingH;
@@ -92,7 +91,7 @@ public final class SkyImage {
 		if (blank == null) {
 			NativeImage px = new NativeImage(1, 1, false);
 			px.setPixel(0, 0, 0xFF000000);
-			blank = new DynamicTexture(() -> "Kairo sky blank", px);
+			blank = new KairoTexture(() -> "Kairo sky blank", px);
 		}
 		return blank.getTextureView();
 	}
@@ -118,7 +117,7 @@ public final class SkyImage {
 			close();
 			NativeImage img = new NativeImage(pendingW, pendingH, false);
 			MemoryUtil.memIntBuffer(img.getPointer(), pendingW * pendingH).put(px);
-			texture = new DynamicTexture(() -> "Kairo custom sky", img);
+			texture = new KairoTexture(() -> "Kairo custom sky", img);
 		}
 	}
 

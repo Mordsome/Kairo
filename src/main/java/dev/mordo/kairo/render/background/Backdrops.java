@@ -16,11 +16,12 @@ import dev.mordo.kairo.api.Backdrop;
 import dev.mordo.kairo.core.MainMenuSettings;
 import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.part.PartHooks;
+import dev.mordo.kairo.port.Passes;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.KairoPipelines;
+import dev.mordo.kairo.render.KairoTexture;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MappableRingBuffer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import org.jspecify.annotations.Nullable;
 
 import java.nio.file.Path;
@@ -29,7 +30,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Draws the backdrops addons add ({@link Backdrop}): one full-screen shader pass right before the GUI, with the mouse,
@@ -51,7 +51,7 @@ public final class Backdrops {
 	}
 
 	private static final Map<String, RenderPipeline> PIPELINES = new HashMap<>();
-	private static @Nullable DynamicTexture blank;
+	private static @Nullable KairoTexture blank;
 
 	/** The menus' own background, and the one inside Kairo's windows or over the world ({@link MenuBackdrop}). */
 	static final Backdrops MENU = new Backdrops();
@@ -110,10 +110,10 @@ public final class Backdrops {
 	private void readMouse() {
 		Minecraft mc = Minecraft.getInstance();
 		var window = mc.getWindow();
-		float w = Math.max(1, window.getScreenWidth());
-		float h = Math.max(1, window.getScreenHeight());
-		mouseX = Math.clamp((float) mc.mouseHandler.xpos() / w, 0, 1) * (w / h);
-		mouseY = Math.clamp((float) mc.mouseHandler.ypos() / h, 0, 1);
+		float w = Math.max(1, window.getGuiScaledWidth());
+		float h = Math.max(1, window.getGuiScaledHeight());
+		mouseX = Math.clamp((float) mc.mouseHandler.getScaledXPos(window) / w, 0, 1) * (w / h);
+		mouseY = Math.clamp((float) mc.mouseHandler.getScaledYPos(window) / h, 0, 1);
 	}
 
 	private void start(String id) {
@@ -275,8 +275,8 @@ public final class Backdrops {
 		// Before the pass: making a texture isn't allowed inside one.
 		GpuTextureView pictureA = view(current);
 		GpuTextureView pictureB = view(previous);
-		try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Kairo backdrop", target, Optional.empty())) {
-			pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
+		try (RenderPass pass = Passes.open(() -> "Kairo backdrop", target)) {
+			Passes.use(pass, pipeline);
 			RenderSystem.bindDefaultUniforms(pass);
 			pass.setUniform("PictureA", pictureA, sampler);
 			pass.setUniform("PictureB", pictureB, sampler);
@@ -343,7 +343,7 @@ public final class Backdrops {
 		if (blank == null) {
 			NativeImage pixel = new NativeImage(1, 1, false);
 			pixel.setPixel(0, 0, 0xFF000000);
-			blank = new DynamicTexture(() -> "Kairo backdrop blank", pixel);
+			blank = new KairoTexture(() -> "Kairo backdrop blank", pixel);
 		}
 		return blank.getTextureView();
 	}

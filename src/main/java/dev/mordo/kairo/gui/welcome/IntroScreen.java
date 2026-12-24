@@ -6,6 +6,7 @@ import dev.mordo.kairo.gui.Theme;
 import dev.mordo.kairo.gui.main.MainMenuBase;
 import dev.mordo.kairo.gui.widgets.Button;
 import dev.mordo.kairo.part.PartHooks;
+import dev.mordo.kairo.port.Sounds;
 import dev.mordo.kairo.render.Animation;
 import dev.mordo.kairo.render.Colors;
 import dev.mordo.kairo.render.Shapes;
@@ -14,7 +15,6 @@ import dev.mordo.kairo.render.font.Typeface;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.network.chat.Component;
 
@@ -107,7 +107,7 @@ public final class IntroScreen extends MainMenuBase {
 		while (cue < cues.size() && cues.get(cue).at() <= t) {
 			Intro.Cue c = cues.get(cue++);
 			if (c.at() >= lastT - 0.25f) {
-				SoundInstance sound = SimpleSoundInstance.forUI(c.sound(), c.pitch(), c.volume());
+				SoundInstance sound = Sounds.ui(c.sound(), c.pitch(), c.volume());
 				mc.getSoundManager().play(sound);
 				playing.add(sound);
 			}

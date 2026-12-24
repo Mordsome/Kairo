@@ -1,5 +1,6 @@
 package dev.mordo.kairo.mixin.restyle;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -17,7 +18,7 @@ abstract class ScreenDesktopMixin {
 	public int height;
 
 	@Inject(method = "extractPanorama", at = @At("HEAD"), cancellable = true)
-	private void kairo$desktop(GuiGraphicsExtractor g, float partialTick, CallbackInfo ci) {
+	private void kairo$desktop(CallbackInfo ci, @Local(argsOnly = true) GuiGraphicsExtractor g) {
 		dev.mordo.kairo.api.MenuLook look = dev.mordo.kairo.api.Addons.activeLook();
 		if (look == null) {
 			return;

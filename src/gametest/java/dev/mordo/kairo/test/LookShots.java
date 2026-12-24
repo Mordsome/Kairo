@@ -608,13 +608,13 @@ final class LookShots {
 	}
 
 	/** English and Polish sentences in the menu font, at the sizes the menus use and bigger. */
-	private static final class FontSample extends net.minecraft.client.gui.screens.Screen {
+	private static final class FontSample extends dev.mordo.kairo.port.PortScreen {
 		FontSample() {
 			super(net.minecraft.network.chat.Component.empty());
 		}
 
 		@Override
-		public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+		protected void drawScreen(net.minecraft.client.gui.GuiGraphicsExtractor g, float delta) {
 			g.fill(0, 0, width, height, 0xFF101420);
 			float y = 16;
 			for (float size : new float[] {7, 9, 12, 16}) {
