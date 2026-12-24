@@ -75,10 +75,17 @@ public final class MenuScreen extends KairoScreen {
 		return screen;
 	}
 
+	/** A fresh menu on a page, for coming back to after another screen; it closes to where this one would. */
+	MenuScreen reopen(Function<MenuScreen, Page> start) {
+		return openOn(start, returnTo);
+	}
+
 	/** Esc and friends close the menu, back to where it was opened from. */
 	@Override
 	public void onClose() {
-		close(returnTo);
+		// The main menu's style can change in Look: Minecraft's own title screen then, not the one it was opened from.
+		boolean old = returnTo instanceof dev.mordo.kairo.gui.main.MainMenuScreen && !ClientSettings.INSTANCE.customMainMenu.isOn();
+		close(old ? new net.minecraft.client.gui.screens.TitleScreen() : returnTo);
 	}
 
 	public WidgetHost host() {

@@ -125,7 +125,10 @@ public class VisualTour implements FabricClientGameTest {
 		if (java.nio.file.Files.exists(java.nio.file.Path.of(System.getProperty("user.dir")).resolve("../../tour-menu-only").normalize())) {
 			return; // quick runs while working on the menus
 		}
+		new BackCheck(ctx).menus();
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			ctx.waitTicks(20);
+			new BackCheck(ctx).world();
 			// The test window usually isn't focused; don't let vanilla open the pause menu over the screenshots.
 			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
 			buildScenery(world);

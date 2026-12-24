@@ -70,7 +70,10 @@ final class VoidTour {
 			ctx.takeScreenshot("void_00b_main_menu_later");
 		}
 
+		new BackCheck(ctx).menus();
 		try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
+			ctx.waitTicks(20);
+			new BackCheck(ctx).world();
 			ctx.runOnClient(mc -> mc.options.pauseOnLostFocus = false);
 			world.getConnection().waitForChunksRender();
 			ctx.waitTicks(10);

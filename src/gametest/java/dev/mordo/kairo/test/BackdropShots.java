@@ -105,7 +105,7 @@ final class BackdropShots {
 			ctx.getInput().setCursorPos(window[0] * (0.2 + 0.42 * f), window[1] * (0.62 - 0.22 * Math.sin(f * 5)));
 			ctx.waitTick();
 			if (i == 8 || i == 20) {
-				ctx.getInput().pressMouse(0);
+				ctx.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
 			}
 		}
 		ctx.waitTicks(6);

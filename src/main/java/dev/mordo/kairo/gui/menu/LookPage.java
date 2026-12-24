@@ -94,9 +94,9 @@ public final class LookPage extends PanelPage {
 		MainMenuSettings mm = MainMenuSettings.INSTANCE;
 		List<PickTile> styles = menuStyleTiles();
 		Button moreMenu = new Button("More main menu options", Icon.SLIDERS, Button.Style.SUBTLE,
-			() -> menu.close(new dev.mordo.kairo.gui.main.MainMenuSettingsScreen(new MenuScreen(m -> m.look().at(WALLPAPER))))).textSize(12);
+			() -> menu.close(new dev.mordo.kairo.gui.main.MainMenuSettingsScreen(menu.reopen(m -> m.look().at(WALLPAPER))))).textSize(12);
 		Button background = new Button("Choose a background", Icon.IMAGE, Button.Style.SUBTLE,
-			() -> menu.close(new dev.mordo.kairo.gui.main.MainMenuSettingsScreen(new MenuScreen(m -> m.look().at(WALLPAPER))))).textSize(12);
+			() -> menu.close(new dev.mordo.kairo.gui.main.MainMenuSettingsScreen(menu.reopen(m -> m.look().at(WALLPAPER))))).textSize(12);
 		section(WALLPAPER, Icon.IMAGE, "Your main menu: its style and its background.",
 			List.of(s.customMainMenu, mm.backgroundDim, mm.backgroundBlur, mm.backgroundMotion), List.of(mm.layout, mm.background))
 			.list().header((g, x, y, w, mx, my, fade, put) -> {

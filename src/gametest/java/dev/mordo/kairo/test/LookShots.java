@@ -37,6 +37,15 @@ final class LookShots {
 		if (parts.contains("migration")) {
 			migration();
 		}
+		if (parts.contains("back")) {
+			ctx.runOnClient(mc -> dev.mordo.kairo.core.ClientSettings.INSTANCE.onboarded.set(true));
+			new BackCheck(ctx).menus();
+			try (var world = ctx.worldBuilder().create()) {
+				ctx.waitTicks(20);
+				new BackCheck(ctx).world();
+			}
+			return;
+		}
 		if (parts.contains("on-menus")) {
 			new MenuBackdropShots(ctx, e).run();
 			return;

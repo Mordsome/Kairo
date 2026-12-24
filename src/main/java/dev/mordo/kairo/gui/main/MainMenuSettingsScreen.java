@@ -95,6 +95,10 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 		cardsList = SettingsList.forSettings(host, null, cards, false);
 		minecraftList = SettingsList.forSettings(host, null, List.of(m.hideTitleIcons), false);
 		editHome = new Button("Edit home screen", Icon.PENCIL, Button.Style.PRIMARY, () -> {
+			if (net.minecraft.client.Minecraft.getInstance().level != null) {
+				dev.mordo.kairo.gui.Toasts.show("Leave your world to edit the home screen", dev.mordo.kairo.gui.Theme.accent());
+				return;
+			}
 			MainMenuScreen.startEditing = true;
 			close(new MainMenuScreen());
 		}).textSize(12);
@@ -129,10 +133,14 @@ public final class MainMenuSettingsScreen extends MainMenuBase {
 		Backgrounds.rescanSoon();
 	}
 
-	/** Back to the main menu in whichever style is chosen now. */
+	/** Back to Look if it was opened from there, or to the main menu in whichever style is chosen now. */
 	@Override
 	public void onClose() {
 		UiSounds.close();
+		if (parent instanceof dev.mordo.kairo.gui.menu.MenuScreen) {
+			close(parent);
+			return;
+		}
 		boolean kairo = ClientSettings.INSTANCE.customMainMenu.isOn();
 		if (kairo) {
 			close(parent instanceof MainMenuScreen ? parent : new MainMenuScreen());
