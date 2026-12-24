@@ -134,6 +134,13 @@ tasks.named('check') { dependsOn 'checkPictures' }
 	}
 }
 
+// Add -Pjoin=<address> to runClient or runVoidClient to go straight into that server (HostTour opens one to join).
+if (providers.gradleProperty('join').isPresent()) {
+	loom.runs.configureEach {
+		programArgs '--quickPlayMultiplayer', providers.gradleProperty('join').get()
+	}
+}
+
 // Add -Pnokairo to runClient to start the same dev game without Kairo (Fabric API and Sodium only), to tell a
 // Kairo problem from a Minecraft, Sodium or driver one.
 if (providers.gradleProperty('nokairo').isPresent()) {
