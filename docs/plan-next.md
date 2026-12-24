@@ -13,12 +13,12 @@ and starts only when the owner says so. One OK covers one release.
 
 Not now: the Kairo server, the cape redesign, new Kairo Void visuals.
 
-The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the launcher 0.2.0, the addons addons-1.
+The newest public Kairo is 0.5.0 (0.4.1 and 0.4.2 were never published), the launcher 0.3.0, the addons addons-2.
 
 ## Step 1: finish 0.5.0
 
 - [x] Privacy: author and committer, hooks, unpushed commits scanned, AI credit lines removed
-- [ ] Backup bundles on another drive (made and verified; the owner picks the drive)
+- [x] Backup bundles on another drive
 - [x] Updater knows the Minecraft version, checks the jar, swaps all or nothing
 - [x] Launcher picks jars by edition and Minecraft version; one list of versions; never changes an install's Minecraft
 - [x] Jar names fixed in SPEC.md and every CLAUDE.md, old rules tested against the new names
@@ -34,10 +34,10 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 - [x] Look -> Colour -> Use an accent colour: off makes the menus white and grey, accent-only mod colours white on black
 - [x] Custom Backgrounds, a new addon in addons-2: 14 scenes, your own pictures, a background per menu, and on Kairo's windows, the ring, pause menu and inventory; Kairo's new `backdrop` and `menuBackdrops` sockets
 - [x] Back from "More main menu options" and "Choose a background" leads to Look again, also in a world
-- [ ] AppImage: built by the launcher's release workflow (needs Linux), then tested
-- [x] Test matrix below, except the launcher updating itself
+- [ ] AppImage: built by the launcher's release workflow, same app inside as the Windows one; still to be started on a real Linux PC
+- [x] Test matrix below, except the launcher's restart into its own update
 - [x] Release files checked for private details (again once the private word list is filled in)
-- [ ] The owner's OK, then publish: Kairo, KairoAddons, launcher; then test on the real releases
+- [x] Published 24 December 2026: Kairo 0.5.0, addons-2, launcher 0.3.0; Kairo and Kairo Void 0.4.0 update themselves from the real release
 - [ ] New launcher pictures for its README and website (they are from before the Addons page), taken once 0.5.0's notes are out
 
 ### Test matrix
@@ -47,7 +47,7 @@ The newest public Kairo is 0.4.0 (0.4.1 and 0.4.2 were never published), the lau
 | 1 | Fresh start: the launcher installs both editions, first start, each addon on each edition, play | Pass. Both editions with every addon (Kairo 98 on its own, as it clashes with the other looks), by hand and through launcher 0.3.0 |
 | 2 | Updating from Kairo 0.4.0, launcher 0.2.0, addons-1 | Pass. An install really played on 0.4.0 with launcher 0.2.0 and addons-1, taken over by launcher 0.3.0 |
 | 3 | Kairo 0.4.0 updates itself to 0.5.0, both editions; its addons too | Pass. The published 0.4.0 jars, both editions. 0.4.0 updates only Kairo itself: its look addons keep working, the old Animations and Combat Effects ask to be updated |
-| 4 | Launcher 0.2.0 updates a Kairo install to 0.5.0, then itself to 0.3.0 | Kairo and addons: pass, both editions. The launcher updating itself: **not tested**, it needs the signed release |
+| 4 | Launcher 0.2.0 updates a Kairo install to 0.5.0, then itself to 0.3.0 | Kairo and addons: pass, both editions. The launcher updating itself: 0.2.0 finds, downloads and accepts the signed 0.3.0 from the real release; the restart into it is still to be checked on an installed launcher |
 | 5 | Mismatched addon: the game starts, the addon is off, a toast says so | Pass. The game starts, the addon is skipped and named |
 | 6 | Old launcher 0.2.0 reads the new addons list | Pass. All 7 listed, installed and updated |
 | 7 | A pretend release with 26.3 and 26.4 jars: Kairo 0.4.0 and 0.5.0, launcher 0.2.0 and 0.3.0 | Pass. All four take the 26.3 jar |
