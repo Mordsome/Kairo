@@ -145,8 +145,8 @@
     animate ? scramble(scr, scr.dataset[ed]) : (scr.textContent = scr.dataset[ed]);
     $("#download").href = REPO.kairo + "/releases/latest"; // both jars are in Kairo's releases
     $(".rel-link").href = REPO.kairo + "/releases/latest";
-    $(".jarname").textContent = ed === "void" ? "kairo-void-0.5.0.jar" : "kairo-0.5.0.jar";
-    document.title = ed === "void" ? "Kairo Void: Kairo, turned all the way up" : "Kairo: a visual client for Minecraft 26.3";
+    $(".jarname").textContent = ed === "void" ? "kairo-void-mc26.4-0.6.0.jar" : "kairo-mc26.4-0.6.0.jar";
+    document.title = ed === "void" ? "Kairo Void: Kairo, turned all the way up" : "Kairo: a visual client for Minecraft 26.3 and 26.4";
     buildStrip(); showTour(tourIdx, false);
     try { localStorage.setItem("kairo-edition", ed); } catch (e) {}
   }

@@ -80,6 +80,7 @@ How: one codebase, built once per Minecraft version (`-Pmc=26.4`), with the few 
 - [x] Launcher 0.4.0: pick the Minecraft version for a new Kairo install; "Make a 26.4 copy"
 - [ ] Launcher 0.4.0: screens looked at, played for real on both versions
 - [ ] Launcher launch tests: a new player's Kairo installs are on 26.4 now, the tests still expect 26.3
+- [ ] Later: the README banner and the social preview still say "Minecraft 26.3"
 - [ ] Later: Minecraft's Friends and Other Players screens in Kairo's look (they keep Minecraft's own frame on both versions)
 - [ ] Release notes, READMEs, websites
 - [ ] Release order: Kairo 0.6.0 first, then the addons, then launcher 0.4.0 (it offers 26.4, so that jar must be out)
