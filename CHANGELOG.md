@@ -5,6 +5,9 @@
 - **Minecraft 26.4 next to 26.3.** Every jar comes for both: `kairo-<version>.jar` for 26.3 and
   `kairo-mc26.4-<version>.jar` for 26.4, the same for Kairo Void and the three addons that come with Kairo.
 - Kairo's settings, profiles and presets are the same on both, so a config can move between them.
+- **Fixed:** updating from 0.4.x put the theme settings back to their defaults for anyone who had changed them but
+  never finished the welcome setup (always joining a server from a shortcut, for example). A profile with anything
+  changed in it is never treated as a new player's any more.
 - For developers: `./gradlew build -Pmc=26.4`, versions in `versions/`. Classes that 26.4 only moved are swapped at
   build time (`versions/26.4.renames`); what really works differently is behind small classes with the same methods in
   `src/mc26.3` and `src/mc26.4` (package `port`, and a few mixins). Every build checks all mixins against that

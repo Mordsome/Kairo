@@ -1,7 +1,6 @@
 package dev.mordo.kairo.hud;
 
 import dev.mordo.kairo.core.Category;
-import dev.mordo.kairo.core.ClientSettings;
 import dev.mordo.kairo.core.Module;
 import dev.mordo.kairo.core.settings.BooleanSetting;
 import dev.mordo.kairo.core.settings.ColorSetting;
@@ -86,7 +85,7 @@ public final class SharedHudStyle extends Module implements SettingsList.HasSect
 	 */
 	public void move() {
 		List<HudElement> all = HudManager.elements();
-		boolean newPlayer = !ClientSettings.INSTANCE.onboarded.getNormal();
+		boolean newPlayer = dev.mordo.kairo.core.config.ConfigManager.isNewPlayer();
 		HudElement model = null;
 		boolean same = true;
 		for (HudElement element : all) {

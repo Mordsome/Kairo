@@ -149,12 +149,20 @@ final class LookShots {
 				boolean fontKept = s.menuFont.get() != ClientSettings.MenuFont.MINECRAFT;
 				Kairo.LOGGER.info("CHECK migration 0.5.0 own ring: ring {} corners {} -> {}, font not changed {}", s.ringSegments.get(), s.ringCorners.get(), ownOk, fontKept);
 
+				// Never finished the welcome setup, but changed things: not a new player, so nothing is put back.
+				Files.writeString(dir.resolve("mig050c.json"), """
+					{"configVersion": 2, "pvpMode": false, "holders": {
+					  "client": {"settings": {"onboarded": false, "accent": "#FF12AB34", "button_glow": false}}}}""");
+				dev.mordo.kairo.core.config.ConfigManager.switchProfile("mig050c");
+				boolean skippedOk = s.accent.getNormal() == 0xFF12AB34 && !s.buttonGlow.getNormal();
+				Kairo.LOGGER.info("CHECK migration 0.5.0 without the welcome setup: settings kept {}", skippedOk);
+
 				dev.mordo.kairo.core.config.ConfigManager.switchProfile("default");
-				for (String name : List.of("mig050a", "mig050b")) {
+				for (String name : List.of("mig050a", "mig050b", "mig050c")) {
 					dev.mordo.kairo.core.config.ConfigManager.deleteProfile(name);
 					Files.deleteIfExists(dir.resolve(name + ".json.v2-backup"));
 				}
-				if (!(ringOk && fontOk && noticeOk && accentOk && savedOk && backupOk && ownOk && fontKept)) {
+				if (!(ringOk && fontOk && noticeOk && accentOk && savedOk && backupOk && ownOk && fontKept && skippedOk)) {
 					throw new AssertionError("0.5.0 migration");
 				}
 			} catch (java.io.IOException ex) {

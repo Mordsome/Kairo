@@ -139,6 +139,7 @@ public final class ConfigManager {
 		try {
 			unknownHolders = new JsonObject();
 			resetAllSilently();
+			untouched = true;
 			if (Files.exists(file)) {
 				JsonObject root = readJson(file);
 				if (root == null) {
@@ -186,6 +187,7 @@ public final class ConfigManager {
 				readHolder(holder, element.getAsJsonObject());
 			}
 		}
+		untouched = allDefault();
 		unknownHolders = new JsonObject();
 		for (var entry : holders.entrySet()) {
 			if (!known.contains(entry.getKey()) && entry.getValue().isJsonObject()) {
@@ -214,6 +216,29 @@ public final class ConfigManager {
 				}
 			}
 		}
+	}
+
+	/** Whether the profile, as it was read, had nothing changed in it. */
+	private static boolean untouched = true;
+
+	/**
+	 * A player who has never set anything up: gets the edition's default theme and HUD style as they come. Someone who
+	 * never finished the welcome setup (they always join a server from a shortcut, say) but did change settings isn't
+	 * new, and keeps them all.
+	 */
+	public static boolean isNewPlayer() {
+		return untouched && !dev.mordo.kairo.core.ClientSettings.INSTANCE.onboarded.getNormal();
+	}
+
+	private static boolean allDefault() {
+		for (SettingHolder holder : ModuleManager.allHolders()) {
+			for (Setting<?> setting : holder.settings()) {
+				if (!setting.getNormal().equals(setting.getDefault())) {
+					return false;
+				}
+			}
+		}
+		return true;
 	}
 
 	private static void resetAllSilently() {

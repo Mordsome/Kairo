@@ -228,12 +228,12 @@ public final class Themes {
 
 	/**
 	 * The first start of 0.5.0 (or a profile that never had a theme): the theme whose values match your settings, else
-	 * the closest one, which then counts as edited. Nothing changes. A new player (before the first start's setup)
-	 * gets the default theme instead.
+	 * the closest one, which then counts as edited. Nothing changes. A new player (nothing set up or changed
+	 * yet) gets the default theme instead.
 	 */
 	public static void workOut() {
 		List<Theme> themes = all();
-		if (!ClientSettings.INSTANCE.onboarded.getNormal() && !themes.isEmpty()) {
+		if (dev.mordo.kairo.core.config.ConfigManager.isNewPlayer() && !themes.isEmpty()) {
 			// A new player starts on the edition's default theme (Kairo Void's Void has its glowing HUD), as it comes.
 			Theme first = themes.getFirst();
 			apply(first.values());
