@@ -86,9 +86,12 @@ final class BackdropShots {
 
 	/** Milliseconds from the start of the backdrop to its end on the graphics card (the fastest of a few frames). */
 	private double cost() {
+		if (!ctx.computeOnClient(mc -> com.mojang.blaze3d.systems.RenderSystem.getDevice().getDeviceInfo().backendName()).equals("OpenGL")) {
+			return -1; // only OpenGL can be waited for like this
+		}
 		double best = Double.MAX_VALUE;
 		for (int i = 0; i < 6; i++) {
-			ctx.runOnClient(mc -> Backdrops.timeNext = true);
+			ctx.runOnClient(mc -> Backdrops.timeNext = org.lwjgl.opengl.GL11::glFinish);
 			ctx.waitTicks(1);
 			long nanos = Backdrops.timed;
 			if (nanos > 0) {

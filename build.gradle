@@ -123,11 +123,14 @@ tasks.register('checkPictures', JavaExec) {
 }
 tasks.named('check') { dependsOn 'checkPictures' }
 
-// Add -Pvulkan to any run (runClient, runVoidClient, runClientGameTest) to start the game on Minecraft's Vulkan
-// backend instead of OpenGL. Dev runs only; players pick it in Video Settings.
-if (providers.gradleProperty('vulkan').isPresent()) {
-	loom.runs.configureEach {
-		programArgs '--graphicsBackend', 'vulkan'
+// Add -Pvulkan or -Popengl to any run (runClient, runVoidClient, runClientGameTest) to choose Minecraft's graphics
+// backend. Without it 26.3 takes OpenGL and 26.4 takes Vulkan, like for players: test both on both. Dev runs only;
+// players pick it in Video Settings.
+['vulkan', 'opengl'].each { backend ->
+	if (providers.gradleProperty(backend).isPresent()) {
+		loom.runs.configureEach {
+			programArgs '--graphicsBackend', backend
+		}
 	}
 }
 

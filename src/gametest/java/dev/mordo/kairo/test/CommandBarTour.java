@@ -52,7 +52,7 @@ final class CommandBarTour {
 				double vh = mc.getWindow().getHeight() / unit;
 				double w = Math.min(920, vw * 0.64);
 				double x = (vw - w) / 2;
-				int n = dev.mordo.kairo.gui.menu.RingSection.active().length;
+				int n = dev.mordo.kairo.gui.menu.RingSection.active().length + ((dev.mordo.kairo.api.HomeMenu.Context) menu.home()).corners().size();
 				int cols = n <= 4 ? n : (n + 1) / 2;
 				double tw = (w - 12 * (cols - 1)) / cols;
 				double top = vh * 0.22 + 64 + 18;

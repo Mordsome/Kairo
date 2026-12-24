@@ -26,6 +26,8 @@ servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
 - The first start (`gui/welcome`): `FirstStart` runs "Before we start", the intro (`Intro`: `KairoIntro`, Void's
   `VoidIntro` via `EditionStyle.intro()`) and `SetupScreen`. Intros use Minecraft's own sounds only. Nothing may make
   an `ItemStack` before the first world (check `PreviewRenderer.itemsReady()`).
+- `-Pvulkan` / `-Popengl` choose the graphics backend of any run. 26.4 takes Vulkan by itself, 26.3 OpenGL: test both on
+  both, and never call OpenGL or Vulkan directly (`NoRawGraphicsTest`).
 - More flags: `build/tour-screens` opens every container and most of Minecraft's own pages in Kairo's look (run it on
   each version); `build/tour-host` opens a world on port 25599 for a second game to join. Both versions save their
   screenshots in the same folder, and each run empties it: copy them out to compare.

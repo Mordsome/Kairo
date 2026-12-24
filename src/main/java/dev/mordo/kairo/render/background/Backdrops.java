@@ -80,8 +80,11 @@ public final class Backdrops {
 	private @Nullable Path badPicture;
 	private long retryAt;
 
-	/** For the tests: time the next draw, waiting for the graphics card (nanoseconds, in {@link #timed}). */
-	public static volatile boolean timeNext;
+	/**
+	 * For the tests: time the next draw (nanoseconds, in {@link #timed}). What's given here waits for the graphics card;
+	 * the game may run on OpenGL or Vulkan, so nothing in Kairo itself may call either of them.
+	 */
+	public static volatile @Nullable Runnable timeNext;
 	public static volatile long timed;
 
 	private final FrameData FRAME = new FrameData();
@@ -198,12 +201,13 @@ public final class Backdrops {
 			return; // addons' shaders can only be read once the game has loaded
 		}
 		try {
-			if (timeNext) {
-				timeNext = false;
-				org.lwjgl.opengl.GL11.glFinish();
+			Runnable finish = timeNext;
+			if (finish != null) {
+				timeNext = null;
+				finish.run();
 				long start = System.nanoTime();
 				draw(id, backdrop, target, width, height, plain);
-				org.lwjgl.opengl.GL11.glFinish();
+				finish.run();
 				timed = System.nanoTime() - start;
 			} else {
 				draw(id, backdrop, target, width, height, plain);
