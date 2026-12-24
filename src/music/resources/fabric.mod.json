@@ -20,7 +20,7 @@
 	},
 	"depends": {
 		"kairo": "*",
-		"minecraft": "~26.3"
+		"minecraft": "${minecraftRange}"
 	},
 	"custom": {
 		"kairo:part": { "id": "music", "kairo": "${version}" },

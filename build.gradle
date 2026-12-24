@@ -2,11 +2,36 @@ plugins {
 	id 'net.fabricmc.fabric-loom' version "${loom_version}"
 }
 
+// ---- Minecraft versions (since 0.6.0) ----
+// One codebase, one set of jars per Minecraft line. -Pmc=26.4 picks versions/26.4.properties; 26.3 is the default.
+// Code that is the same everywhere stays in src/<source set>. A class that really differs is moved out of there into
+// src/mc26.3/<source set>/java and src/mc26.4/<source set>/java, under the same name (resources work the same way).
+// 26.4 builds into build/mc26.4, so the two never mix.
+def plainLine = '26.3' // the line whose jars have no Minecraft version in their name (KairoAddons' SPEC.md, "Jar names")
+def mcLine = project.mc
+def mcFile = file("versions/${mcLine}.properties")
+if (!mcFile.exists()) {
+	throw new GradleException("Kairo isn't made for Minecraft ${mcLine}: there is no versions/${mcLine}.properties")
+}
+def mcValues = new Properties()
+mcFile.withReader('UTF-8') { mcValues.load(it) }
+['minecraft_version', 'minecraft_range', 'fabric_api_version', 'sodium_version'].each {
+	if (!mcValues.getProperty(it)?.trim()) {
+		throw new GradleException("versions/${mcLine}.properties: ${it} isn't filled in yet")
+	}
+	project.ext.set(it, mcValues.getProperty(it).trim())
+}
+def minecraftRange = project.minecraft_range
+def mcTag = mcLine == plainLine ? '' : "-mc${mcLine}"
+if (mcLine != plainLine) {
+	layout.buildDirectory = file("build/mc${mcLine}")
+}
+
 version = project.mod_version
 group = project.maven_group
 
 base {
-	archivesName = project.archives_base_name
+	archivesName = project.archives_base_name + mcTag
 }
 
 def kairoVersion = project.mod_version
@@ -118,7 +143,7 @@ if (providers.gradleProperty('nokairo').isPresent()) {
 // with its three parts, -Pmusic adds the Music addon, -Pparts=animations,combat-effects adds those to plain Kairo.
 // Add -Paddons=<jar or folder>[;<more>] to load other Kairo addons the way the launcher does (Fabric's
 // fabric.addMods), without copying them into run/mods.
-def partFile = { String task -> layout.buildDirectory.file("libs/parts/${[voidPartJar: 'kairo-void-visuals-' + project.mod_version, animationsJar: 'kairo-addon-animations-' + partVersion, combatEffectsJar: 'kairo-addon-combat-effects-' + partVersion, musicJar: 'kairo-addon-music-' + partVersion][task]}.jar").get().asFile.absolutePath }
+def partFile = { String task -> layout.buildDirectory.file("libs/parts/${[voidPartJar: "kairo-void-visuals${mcTag}-${project.mod_version}", animationsJar: "kairo-addon-animations${mcTag}-${partVersion}", combatEffectsJar: "kairo-addon-combat-effects${mcTag}-${partVersion}", musicJar: "kairo-addon-music${mcTag}-${partVersion}"][task]}.jar").get().asFile.absolutePath }
 def partTasks = { boolean asVoid ->
 	def list = asVoid ? ['voidPartJar', 'animationsJar', 'combatEffectsJar'] : []
 	if (providers.gradleProperty('parts').isPresent()) {
@@ -173,9 +198,10 @@ test {
 processResources {
 	def version = project.version
 	inputs.property "version", version
+	inputs.property "minecraftRange", minecraftRange
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		expand "version": version, "minecraftRange": minecraftRange
 	}
 }
 
@@ -210,8 +236,9 @@ voidSet.compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.o
 	tasks.named(set.processResourcesTaskName, ProcessResources) {
 		inputs.property 'version', kairoVersion
 		inputs.property 'partVersion', partVersion
+		inputs.property 'minecraftRange', minecraftRange
 		filesMatching('fabric.mod.json') {
-			expand 'version': kairoVersion, 'partVersion': partVersion
+			expand 'version': kairoVersion, 'partVersion': partVersion, 'minecraftRange': minecraftRange
 		}
 	}
 }
@@ -221,7 +248,7 @@ def partJar = { String name, String fileName, SourceSet set, String ver ->
 	tasks.register(name, Jar) {
 		group = 'build'
 		description = "Builds the ${fileName} part jar."
-		archiveBaseName = fileName
+		archiveBaseName = fileName + mcTag
 		archiveVersion = ver
 		destinationDirectory = layout.buildDirectory.dir('libs/parts')
 		from(set.output)
@@ -244,7 +271,7 @@ def builtIntoVoid = ['voidPartJar', 'animationsJar', 'combatEffectsJar']
 tasks.register('voidJar', Jar) {
 	group = 'build'
 	description = 'Builds the Kairo Void jar: Kairo with Void, Animations and Combat Effects built in.'
-	archiveBaseName = 'kairo-void'
+	archiveBaseName = 'kairo-void' + mcTag
 	dependsOn builtIntoVoid
 	def nested = builtIntoVoid.collect { tasks.named(it).flatMap { it.archiveFileName } }
 	from(sourceSets.main.output) {
@@ -285,6 +312,71 @@ tasks.withType(JavaCompile).configureEach {
 	it.options.release = 25
 	it.options.encoding = 'UTF-8'
 }
+
+// MixinCheckTest: every mixin against this Minecraft's own classes, without starting the game.
+def mixinClasses = files([sourceSets.main, voidSet, animationsSet, combatSet, musicSet].collect { it.output.classesDirs })
+tasks.named('test', Test) {
+	inputs.files(mixinClasses).withPropertyName('mixinClasses')
+	def dirs = mixinClasses
+	doFirst {
+		systemProperty 'kairo.mixinclasses', dirs.files.findAll { it.exists() }.join(File.pathSeparator)
+	}
+	testLogging {
+		showStandardStreams = true
+		exceptionFormat = 'full'
+	}
+}
+
+// The classes and resources of this Minecraft line only, next to the shared ones.
+sourceSets.configureEach { set ->
+	set.java.srcDir("src/mc${mcLine}/${set.name}/java")
+	set.resources.srcDir("src/mc${mcLine}/${set.name}/resources")
+}
+
+// The build fails if a jar's name and the Minecraft range inside it disagree: updaters and the launcher go by the name.
+tasks.register('checkJarNames') {
+	group = 'verification'
+	description = "Fails if a jar's name and the Minecraft range inside it (or inside a jar nested in it) disagree."
+	def jars = files(tasks.named('jar'), ['voidJar', 'animationsJar', 'combatEffectsJar', 'musicJar'].collect { tasks.named(it) })
+	inputs.files(jars)
+	def plain = plainLine
+	def wanted = mcLine
+	doLast {
+		def ranges
+		ranges = { InputStream input, String name ->
+			def found = [:]
+			def zip = new java.util.zip.ZipInputStream(input)
+			for (def e = zip.nextEntry; e != null; e = zip.nextEntry) {
+				if (e.name == 'fabric.mod.json') {
+					found[name] = new groovy.json.JsonSlurper().parseText(new String(zip.readAllBytes(), 'UTF-8')).depends?.minecraft
+				} else if (e.name.startsWith('META-INF/jars/') && e.name.endsWith('.jar')) {
+					found.putAll(ranges(new ByteArrayInputStream(zip.readAllBytes()), "${name} > ${e.name.substring(14)}".toString()))
+				}
+			}
+			return found
+		}
+		jars.each { File jar ->
+			def m = jar.name =~ /^kairo(?:-void|-addon-[a-z][a-z-]*?)?(?:-mc(\d+\.\d+))?-\d[0-9A-Za-z.+-]*\.jar$/
+			if (!m.matches()) {
+				throw new GradleException("${jar.name}: not a name Kairo's jars may have (KairoAddons' SPEC.md, \"Jar names\")")
+			}
+			def line = m.group(1) ?: plain
+			if (line != wanted || m.group(1) == plain) {
+				throw new GradleException("${jar.name}: the name is wrong for Minecraft ${wanted}")
+			}
+			def found = jar.withInputStream { ranges(it, jar.name) }
+			if (found.isEmpty()) {
+				throw new GradleException("${jar.name}: no fabric.mod.json inside")
+			}
+			found.each { name, range ->
+				if (range != "~${line}".toString()) {
+					throw new GradleException("${name}: named for Minecraft ${line}, but the range inside is ${range}")
+				}
+			}
+		}
+	}
+}
+tasks.named('check') { dependsOn 'checkJarNames' }
 
 // The visual tests open Void's pages and the parts' settings, so they compile against every part. At run time the
 // parts come in as mods (see above), never twice.

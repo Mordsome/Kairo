@@ -61,3 +61,24 @@ The newest public Kairo is 0.5.0 (0.4.1 and 0.4.2 were never published), the lau
 - Outfit at small sizes: some spaces between words are almost gone ("Normal mode").
 - An old Animations or Combat Effects 1.0.0 put into Kairo Void's mods folder by hand hides the built-in one.
 - Insane halves the frame rate compared with High (about 490 and 990 in the test world): see which effect costs most.
+
+## Step 2: Minecraft 26.4 (Kairo 0.6.0, launcher 0.4.0)
+
+How: one codebase, built once per Minecraft version (`-Pmc=26.4`), with the few classes that differ in `src/mc26.3` and
+`src/mc26.4`. No extra build plugin, no second project, and shared code can't drift apart.
+
+- [x] Build for two versions: `versions/`, jar names, ranges, separate build folders
+- [x] The build fails if a jar's name and its range disagree
+- [x] Mixin check without starting the game (90 classes, 405 targets; all fit 26.3)
+- [x] CI builds both and makes one release with all ten jars
+- [ ] Fabric Loader, Loom, Fabric API and Sodium versions for 26.4.1 in `versions/26.4.properties`
+- [ ] Compile against 26.4.1 and fix what the compiler and the mixin check find
+- [ ] By hand: which local each `@ModifyVariable` takes, `@ModifyConstant`, shaders, Kairo 98's repainted images
+- [ ] Game tests and pictures on both versions, and the test matrix
+- [x] Addons: optional jar per Minecraft version in the catalogue (`SPEC.md`), launcher 0.2.0 still reads the 26.3 one
+- [ ] Addons: each one tested on 26.4 before its range says so
+- [x] Launcher 0.4.0: pick the Minecraft version for a new Kairo install; "Make a 26.4 copy"
+- [ ] Launcher 0.4.0: screens looked at, played for real on both versions
+- [ ] Launcher launch tests: a new player's Kairo installs are on 26.4 now, the tests still expect 26.3
+- [ ] Release notes, READMEs, websites
+- [ ] Release order: Kairo 0.6.0 first, then the addons, then launcher 0.4.0 (it offers 26.4, so that jar must be out)

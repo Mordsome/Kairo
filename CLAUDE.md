@@ -1,12 +1,17 @@
 # Kairo (client)
 
-A visual, client-side-only Fabric client for Minecraft 26.3 (Java 25, Mojang names), in two editions from one
+A visual, client-side-only Fabric client for Minecraft 26.3 and 26.4 (Java 25, Mojang names), in two editions from one
 codebase: **Kairo** (glass menus) and **Kairo Void** (flat dark menus, heavy visuals). No cheats, nothing extra sent to
 servers. GPL-3.0. Never bundle Sodium or other mods, never ship Mojang images.
 
 - Source sets: `main` (shared), `void`, `animations`, `combatEffects`, `music` (parts, loaded through `kairo:part`),
   `gametest`.
-- Build: `./gradlew build` (jars in `build/libs`, parts in `build/libs/parts`).
+- Build: `./gradlew build` (jars in `build/libs`, parts in `build/libs/parts`) for Minecraft 26.3;
+  `./gradlew build -Pmc=26.4` for 26.4 (the same folders inside `build/mc26.4`). `-Pmc=26.4` works with every task.
+- Minecraft versions: `versions/<line>.properties` says what each is built with. Shared code stays in `src/<source set>`;
+  only a class that really differs moves out of it into `src/mc26.3/<source set>/java` and `src/mc26.4/<source set>/java`.
+  `MixinCheckTest` (part of every build) checks every mixin against that Minecraft without starting the game, and
+  `checkJarNames` fails the build if a jar's name and its Minecraft range disagree.
 - Run: `./gradlew runClient` (Kairo), `./gradlew runVoidClient` (Kairo Void); `-Pparts=animations,combat-effects` and
   `-Pmusic` add part addons to plain Kairo.
 - Test: `./gradlew runClientGameTest` and `runClientGameTest -Pvoid`. Flags are empty files in `build/` (for example

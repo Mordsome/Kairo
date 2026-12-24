@@ -1,8 +1,8 @@
 name: Build
 
-# Builds both jars (Kairo and Kairo Void) and the three part addons (Animations, Combat Effects, Music) on every push
-# and pull request.
-# A release (all five jars + SHA256SUMS.txt, text from docs/release-notes/v<version>.md) is published either by pushing a
+# Builds both jars (Kairo and Kairo Void) and the three part addons (Animations, Combat Effects, Music) for every
+# Minecraft version in versions/, on every push and pull request.
+# A release (all ten jars + one SHA256SUMS.txt, text from docs/release-notes/v<version>.md) is published either by pushing a
 # version tag like v0.2.0, or from the Actions tab: Build -> Run workflow (on main). The version is
 # mod_version in gradle.properties. The in-game updater reads that release (Kairo's jar by exact name, and the part
 # addons a player has in their mods folder); the KairoAddons catalogue takes the part addons from it too.
@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   build:
+    strategy:
+      matrix:
+        mc: [ '26.3', '26.4' ]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -30,19 +33,21 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Also checks every mixin against this Minecraft, and every jar's name against the range inside it.
       - name: Build
-        run: ./gradlew build --no-configuration-cache
+        run: ./gradlew build -Pmc=${{ matrix.mc }} --no-configuration-cache
 
       - name: Collect the jars
         run: |
+          OUT=build; [ "${{ matrix.mc }}" = "26.3" ] || OUT="build/mc${{ matrix.mc }}"
           mkdir -p dist
-          cp build/libs/kairo-[0-9]*.jar build/libs/kairo-void-[0-9]*.jar build/libs/parts/kairo-addon-*.jar dist/
+          cp "$OUT"/libs/kairo-*.jar "$OUT"/libs/parts/kairo-addon-*.jar dist/
           rm -f dist/*-sources.jar
-          (cd dist && sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          ls -l dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: kairo-jars
+          name: kairo-jars-${{ matrix.mc }}
           path: dist/*
 
   release:
@@ -56,8 +61,16 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: kairo-jars
+          pattern: kairo-jars-*
           path: dist
+          merge-multiple: true
+
+      - name: One SHA256SUMS.txt for all ten jars
+        run: |
+          cd dist
+          test "$(ls kairo-[0-9]*.jar kairo-void-[0-9]*.jar kairo-addon-*-[0-9]*.jar | grep -vc -- -mc)" = 5
+          test "$(ls *-mc26.4-*.jar | wc -l)" = 5
+          sha256sum *.jar > SHA256SUMS.txt && cat SHA256SUMS.txt
 
       - name: Check the version and release notes
         id: ver

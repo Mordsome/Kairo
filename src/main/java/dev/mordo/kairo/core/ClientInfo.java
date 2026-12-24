@@ -13,7 +13,11 @@ public final class ClientInfo {
 	public static final String FULL_NAME = Edition.isVoid() ? NAME : NAME + " Client";
 	public static final String MOD_ID = "kairo";
 	public static final String AUTHOR = "Mordsome";
-	public static final String MC_VERSION = "26.3";
+	/** The Minecraft being played, e.g. "26.3" or "26.4.1". */
+	public static final String MC_VERSION = FabricLoader.getInstance()
+		.getModContainer("minecraft")
+		.map(c -> c.getMetadata().getVersion().getFriendlyString())
+		.orElse("dev");
 
 	/** Full version from fabric.mod.json, e.g. "0.1.0". */
 	public static final String VERSION = FabricLoader.getInstance()

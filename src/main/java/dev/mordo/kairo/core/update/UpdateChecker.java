@@ -85,8 +85,7 @@ public final class UpdateChecker {
 
 	/** The Minecraft version being played. */
 	static String minecraft() {
-		return net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft")
-			.map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse(ClientInfo.MC_VERSION);
+		return ClientInfo.MC_VERSION;
 	}
 
 	/** Shows {@code release} as available without asking GitHub (the visual tour uses it to show the About page). */
