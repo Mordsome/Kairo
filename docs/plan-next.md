@@ -85,4 +85,4 @@ How: one codebase, built once per Minecraft version (`-Pmc=26.4`), with the few 
 - [ ] Later: the README banner and the social preview still say "Minecraft 26.3"
 - [ ] Later: Minecraft's Friends and Other Players screens in Kairo's look (they keep Minecraft's own frame on both versions)
 - [x] Release notes, READMEs, websites
-- [ ] Release order: Kairo 0.6.0 first, then the addons, then launcher 0.4.0 (it offers 26.4, so that jar must be out)
+- [ ] Release order: Kairo 0.6.0 and the addons minutes apart (Animations, Combat Effects and Music only load with their own Kairo), then launcher 0.4.0 (it offers 26.4, so that jar must be out)
